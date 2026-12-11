@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS fact_pronostico_lluvia (
 
 CREATE TABLE IF NOT EXISTS fact_dengue_diario (
   fecha_corte TEXT NOT NULL, ubigeo TEXT NOT NULL, confirmados INTEGER, probables INTEGER, total_casos INTEGER,
-  fallecidos INTEGER,
+  fallecidos INTEGER, con_signos_alarma INTEGER, sin_signos_alarma INTEGER, graves INTEGER,
   PRIMARY KEY (fecha_corte, ubigeo)
 );
 

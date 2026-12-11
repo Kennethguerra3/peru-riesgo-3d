@@ -11,6 +11,7 @@ on:
           - esquema
           - ubigeo
           - catalogo
+          - dengue_hist
 
 permissions:
   contents: read

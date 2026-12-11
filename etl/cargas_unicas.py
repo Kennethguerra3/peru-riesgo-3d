@@ -1,8 +1,10 @@
-"""Cargas únicas: `python -m etl.cargas_unicas --carga {esquema,ubigeo,catalogo}`.
+"""Cargas únicas: `python -m etl.cargas_unicas --carga {esquema,ubigeo,catalogo,dengue_hist}`.
 
 - `esquema`: aplica el esquema y siembra las tablas de referencia (niveles de alerta, fuentes y calendario).
 - `ubigeo`: carga `dim_ubigeo` desde los límites del INEI versionados en `etl/data/`.
 - `catalogo`: carga el catálogo sísmico del IGP (S3) y lo consolida contra `fact_sismos` por años.
+- `dengue_hist`: carga el histórico de dengue 2000-2025 agregado por año, semana y ubigeo (S15), en orden de año
+  y hasta `MAX_ESCRITURAS_CORRIDA` escrituras por corrida; repetirla continúa donde quedó.
 
 Cada carga se registra en `etl_runs` con grupo `carga_unica`. Las cargas grandes respetan el cupo
 diario de escrituras de D1: lo que no entre hoy queda para la siguiente corrida, sin duplicar.
@@ -22,13 +24,15 @@ from etl.load.d1 import BaseD1, D1Rest, aplicar_esquema
 from etl.load.semillas import lotes_semillas
 from etl.registro import texto_utc
 from etl.run import SECRETOS_CLOUDFLARE, ejecutar_grupo
-from etl.sources import s3_catalogo
+from etl.sources import s3_catalogo, s15_dengue
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
 GRUPO = "carga_unica"
 # El plan gratis de D1 admite 100 000 filas escritas por día (cada índice cuenta como una escritura más);
 # se deja margen para el resto de los grupos.
 CUPO_DIARIO = 90_000
+# Escrituras de D1 que una sola corrida de `dengue_hist` puede gastar (las siguientes corridas continúan).
+MAX_ESCRITURAS_CORRIDA = 80_000
 
 
 def cupo_del_dia(d1: BaseD1, ahora_utc: datetime) -> int:
@@ -49,11 +53,17 @@ def _extraer_catalogo(ctx: Contexto) -> list[Lote]:
     return s3_catalogo.extraer(ctx, cupo_del_dia(ctx.d1, ctx.ahora_utc))
 
 
+def _extraer_dengue_hist(ctx: Contexto) -> list[Lote]:
+    """El tope es el menor entre el máximo por corrida y lo que queda del cupo del día, en escrituras de D1."""
+    return s15_dengue.extraer_hist(ctx, min(MAX_ESCRITURAS_CORRIDA, cupo_del_dia(ctx.d1, ctx.ahora_utc)))
+
+
 # Cada carga es un paso (fuente, extractor) del ejecutor común de `etl.run`.
 CARGAS: dict[str, tuple[str, Extractor]] = {
     "esquema": ("ESQUEMA", _extraer_esquema),
     "ubigeo": ("S11", extraer_dim_ubigeo),
     "catalogo": ("S3", _extraer_catalogo),
+    "dengue_hist": ("dengue_hist", _extraer_dengue_hist),
 }
 
 

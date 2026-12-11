@@ -29,6 +29,10 @@ from conectores.s8_enfen import (  # noqa: E402
     ENFEN_API, ENFEN_PARAMS, PAGINA as PAGINA_SENAMHI_ENFEN,
     comunicados_enfen, enlaces_comunicados, es_desafio_cloudflare,
 )
+from conectores.s15_dengue import (  # noqa: E402
+    DATASET_API as DATASET_API_DENGUE, DATASET_ID as DATASET_ID_DENGUE, MAX_SALA_BYTES, SALA as SALA_DENGUE,
+    extraer_excels, fecha_corte, leer_xlsx, normalizar,
+)
 from conectores.s16_dhn_fensat import KPIS as URL_KPIS_DHN, resumir_kpis, ultima_fecha  # noqa: E402
 from http_util import Respuesta, crear_cliente, ocultar_secretos, pedir  # noqa: E402
 from models import IgpSismoReportado  # noqa: E402
@@ -53,6 +57,10 @@ __all__ = [
     "analizar_csv",
     "BASE_USGS",
     "CAJA_USGS",
+    "DATASET_API_DENGUE",
+    "DATASET_ID_DENGUE",
+    "MAX_SALA_BYTES",
+    "SALA_DENGUE",
     "IgpSismoReportado",
     "Respuesta",
     "comunicados_enfen",
@@ -62,10 +70,14 @@ __all__ = [
     "es_desafio_cloudflare",
     "extraer_avisos",
     "extraer_cabecera_comunicado",
+    "extraer_excels",
+    "fecha_corte",
     "fecha_hora_utc_igp",
     "crear_cliente",
     "leer_clave",
+    "leer_xlsx",
     "mes_de_temporada",
+    "normalizar",
     "ocultar_secretos",
     "parse_indice_texto",
     "params_wfs",

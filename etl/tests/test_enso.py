@@ -297,7 +297,7 @@ def test_enfen_pdf_sin_estado_no_inventa_nada(monkeypatch):
 
 
 # ---------------------------------------------------------------- grupos y salud
-GRUPO_DIARIO = ["S6", "S7", "S16"]
+GRUPO_DIARIO = ["S6", "S7", "S15", "S16"]
 
 
 def test_grupos_registran_las_fuentes_de_el_nino():
@@ -306,7 +306,9 @@ def test_grupos_registran_las_fuentes_de_el_nino():
 
 
 @pytest.mark.parametrize("grupo", ["diario", "cada12h"])
-def test_repetir_la_corrida_escribe_cero(grupo):
+def test_repetir_la_corrida_escribe_cero(grupo, monkeypatch):
+    # S15 (dengue) se prueba en test_dengue.py: este cliente simulado no tiene la sala diaria.
+    monkeypatch.setitem(run.GRUPOS, "diario", [p for p in run.GRUPOS["diario"] if p[0] != "S15"])
     ctx = _ctx(_cliente())
     assert run.ejecutar_grupo(grupo, ctx) == 0
     primera = _corridas(ctx.d1)

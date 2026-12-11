@@ -10,8 +10,8 @@ from etl.common.lote import Lote
 # S8: ENFEN no publica a diario (entre comunicados pasaron 14 y 17 días) y puede pasar a ritmo mensual.
 UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 10, "S8": 35}
 UMBRAL_POR_DEFECTO = 2
-# Fuentes de carga única: su dato es histórico y no vence (la Tarea 10 suma `dengue_hist`).
-SIN_VENCIMIENTO = frozenset({"S3"})
+# Fuentes de carga única: su dato es histórico y no vence.
+SIN_VENCIMIENTO = frozenset({"S3", "dengue_hist"})
 
 
 def _utc(fecha: datetime) -> datetime:

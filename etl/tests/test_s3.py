@@ -312,8 +312,8 @@ def test_carga_esquema_siembra_las_tablas_de_referencia():
     assert _corrida(d1, "ESQUEMA")["filas_escritas"] == 0
 
 
-def test_cargas_disponibles_son_solo_las_tres_de_esta_tarea():
-    assert sorted(cargas_unicas.CARGAS) == ["catalogo", "esquema", "ubigeo"]
+def test_cargas_disponibles():
+    assert sorted(cargas_unicas.CARGAS) == ["catalogo", "dengue_hist", "esquema", "ubigeo"]
 
 
 def test_ejecutar_grupo_acepta_pasos_propios_sin_tocar_los_grupos():
@@ -326,7 +326,7 @@ def test_ejecutar_grupo_acepta_pasos_propios_sin_tocar_los_grupos():
 
 def test_main_rechaza_carga_desconocida_y_exige_los_secretos(monkeypatch, capsys):
     with pytest.raises(SystemExit) as salida:
-        cargas_unicas.main(["--carga", "dengue_hist"])
+        cargas_unicas.main(["--carga", "inexistente"])
     assert salida.value.code == 2
     monkeypatch.setattr(cargas_unicas, "secreto", lambda nombre: None)
     assert cargas_unicas.main(["--carga", "catalogo"]) == 2
