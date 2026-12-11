@@ -33,14 +33,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       # Aunque falle una fuente, la salud se publica igual: ahí se ve qué falló.
       - name: Escribir la salud de las fuentes
+        id: salud
         if: ${{ !cancelled() }}
         run: python -m etl.salud --salida estado/salud.json
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Solo si el paso de salud terminó bien (sin él no hay archivo); `!cancelled()` lo deja correr aunque una fuente haya fallado.
       - name: Guardar estado/salud.json si cambió
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.salud.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -49,5 +51,6 @@ jobs:
             echo "estado/salud.json no cambió; no hay commit."
           else
             git commit -m "Actualiza el estado de salud de las fuentes"
+            git pull --rebase
             git push
           fi

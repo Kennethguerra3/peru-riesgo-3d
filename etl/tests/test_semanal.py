@@ -242,6 +242,17 @@ def test_workflow_semanal():
         assert f"{secreto}: ${{{{ secrets.{secreto} }}}}" in texto
 
 
+def test_workflow_semanal_guarda_la_salud_solo_si_se_escribio_y_hace_pull_antes_del_push():
+    texto = (RAIZ / ".github" / "workflows" / "etl-semanal.yml").read_text(encoding="utf-8")
+    pasos = texto.split("      - name: ")
+    salud = next(p for p in pasos if p.startswith("Escribir la salud"))
+    guardar = next(p for p in pasos if p.startswith("Guardar estado/salud.json"))
+    assert "id: salud" in salud
+    # Sin `!cancelled()` el paso se saltaría cuando falla una fuente; sin la salida del paso de salud, correría sin archivo.
+    assert "if: ${{ !cancelled() && steps.salud.outcome == 'success' }}" in guardar
+    assert guardar.index("git pull --rebase") < guardar.index("git push")
+
+
 # ---------------------------------------------------------------- ronda de corrección 1
 def _tablas_fragmento() -> list:
     return [filas for _, filas in sorted(FRAGMENTO["paginas"].items(), key=lambda p: int(p[0]))]
