@@ -191,9 +191,28 @@ def test_error_oculta_clave(monkeypatch, d1, ctx, grupo):
         raise httpx.ConnectError("https://api.weatherapi.com/v1/forecast.json?key=ABC123")
 
     grupo.append(("S13", cae))
-    run.ejecutar_grupo("prueba", ctx)
-    error = _corridas(d1)[0]["error"]
-    assert "ABC123" not in error and "key=***" in error
+    assert run.ejecutar_grupo("prueba", ctx) == 0
+    r = _corridas(d1)[0]
+    assert r["estado"] == "fallo_fuente"
+    assert "ABC123" not in r["error"] and "key=***" in r["error"]
+
+
+def test_error_de_red_de_la_fuente_es_fallo_fuente_y_sale_0(d1, ctx, grupo):
+    def cae(c):
+        raise httpx.ReadTimeout("tiempo agotado")
+
+    grupo.append(("S13", cae))
+    assert run.ejecutar_grupo("prueba", ctx) == 0
+    assert _corridas(d1)[0]["estado"] == "fallo_fuente"
+
+
+def test_error_d1_del_extractor_sigue_siendo_error_y_sale_1(d1, ctx, grupo):
+    def cae(c):
+        raise ErrorD1("D1 caída")
+
+    grupo.append(("S13", cae))
+    assert run.ejecutar_grupo("prueba", ctx) == 1
+    assert _corridas(d1)[0]["estado"] == "error"
 
 
 def test_error_se_corta_a_500(d1, ctx, grupo):

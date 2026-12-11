@@ -6,6 +6,8 @@ import sys
 import uuid
 from datetime import datetime, timezone
 
+import httpx
+
 from etl.common.config import secreto
 from etl.common.contexto import Contexto, Extractor
 from etl.common.errores import DescuadreTotales, FuenteNoDisponible
@@ -55,7 +57,8 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
             res["fecha"] = max(fechas, key=lambda f: f if f.tzinfo else f.replace(tzinfo=timezone.utc)) if fechas else None
         if avisos:
             res["error"] = _texto_error("; ".join(avisos))
-    except FuenteNoDisponible as exc:  # incluye FormatoCambiado y los errores de red de la fuente
+    except (FuenteNoDisponible, httpx.HTTPError) as exc:  # FormatoCambiado y errores de red de la fuente
+        # D1Rest envuelve sus errores de red en ErrorD1, así que aquí solo llegan los de la fuente.
         res.update(estado="fallo_fuente", error=_texto_error(f"{type(exc).__name__}: {exc}"))
     except DescuadreTotales as exc:
         res.update(estado="descuadre", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
