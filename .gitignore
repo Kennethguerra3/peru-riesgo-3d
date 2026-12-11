@@ -16,3 +16,9 @@ etl/_registros/
 # Respaldos de D1 (se guardan como artefactos de Actions, nunca en el repositorio) y alertas de una corrida
 respaldo/
 alertas.json
+
+# Carpetas que no se publican en el repositorio (viven solo en la PC)
+pbiviz/
+powerbi/
+web/
+api/public/
