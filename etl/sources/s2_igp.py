@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, descargar
 from etl.common.lote import Lote
 from etl.fase0_puente import IgpSismoReportado, fecha_hora_utc_igp
 from etl.registro import texto_utc
@@ -15,6 +16,7 @@ from etl.transform.sismos import SismoFuente
 
 URL_ANIO = "https://ultimosismo.igp.gob.pe/api/ultimo-sismo/ajaxb/{anio}"
 ZONA_LIMA = ZoneInfo("America/Lima")
+MAX_BYTES = 10 * MB
 AVISO_FORMATO = "IGP respondió con un formato inesperado; no se escribió nada"
 
 
@@ -57,10 +59,9 @@ def extraer(ctx: Contexto) -> list[Lote]:
     respuestas_raras = 0
     anios = _anios(ctx.ahora_utc)
     for anio in anios:
-        resp = ctx.cliente.get(URL_ANIO.format(anio=anio))
-        resp.raise_for_status()
+        resp = descargar(ctx.cliente, URL_ANIO.format(anio=anio), max_bytes=MAX_BYTES)
         try:
-            data = json.loads(resp.text)
+            data = json.loads(resp.texto())
         except ValueError:
             data = None
         nuevas = filas_igp(data) if isinstance(data, list) else []

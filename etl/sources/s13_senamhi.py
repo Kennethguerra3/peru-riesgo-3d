@@ -13,11 +13,12 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import httpx
 import shapely
 from shapely.geometry import shape
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, descargar
+from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
 from etl.fase0_puente import PAGINA_AVISOS, WFS_AVISOS, extraer_avisos, params_wfs
@@ -28,6 +29,8 @@ CLAVE = ["anio", "nro_aviso"]
 ZONA_LIMA = ZoneInfo("America/Lima")
 # Un aviso trae un mapa por día (hasta 4 en los avisos vistos); se pide mapa a mapa hasta el primero vacío.
 MAX_MAPAS = 8
+MAX_PAGINA_BYTES = 5 * MB
+MAX_WFS_BYTES = 10 * MB
 AVISO_FORMATO = "La lista de avisos de SENAMHI vino vacía o con un formato inesperado; no se escribió nada"
 
 
@@ -67,9 +70,8 @@ def _ubigeos_del_aviso(ctx: Contexto, nro: int, anio: int) -> list[str] | None:
     idx = indice_por_defecto()
     ubigeos: set[str] = set()
     for mapa in range(1, MAX_MAPAS + 1):
-        resp = ctx.cliente.get(WFS_AVISOS, params=params_wfs(nro, mapa, anio))
-        resp.raise_for_status()
-        geometrias = _geometrias(resp.text)
+        resp = descargar(ctx.cliente, WFS_AVISOS, params=params_wfs(nro, mapa, anio), max_bytes=MAX_WFS_BYTES)
+        geometrias = _geometrias(resp.texto())
         if not geometrias:
             break
         for g in geometrias:
@@ -83,10 +85,9 @@ def _vacio(aviso: str) -> list[Lote]:
 
 def extraer(ctx: Contexto) -> list[Lote]:
     """Avisos vigentes con sus zonas. Un error HTTP de la página sube como excepción."""
-    pagina = ctx.cliente.get(PAGINA_AVISOS)
-    pagina.raise_for_status()
+    pagina = descargar(ctx.cliente, PAGINA_AVISOS, max_bytes=MAX_PAGINA_BYTES)
     try:
-        avisos, niveles = extraer_avisos(pagina.text)
+        avisos, niveles = extraer_avisos(pagina.texto())
     except ValueError:  # ErrorFormato y JSON ilegible
         return _vacio(AVISO_FORMATO)
     vigentes = [a for a in avisos if a["estado"] == "v"]
@@ -107,7 +108,7 @@ def extraer(ctx: Contexto) -> list[Lote]:
         try:
             ubigeos = _ubigeos_del_aviso(ctx, fila["nro_aviso"], fila["anio"])
             motivo = None if ubigeos else "el WFS no trajo zonas"
-        except (httpx.HTTPError, ValueError) as exc:  # red, HTTP o JSON ilegible
+        except (FuenteNoDisponible, ValueError) as exc:  # red, HTTP o JSON ilegible
             ubigeos, motivo = None, f"el WFS falló ({type(exc).__name__})"
         if ubigeos:
             fila["ubigeos_json"] = json.dumps(ubigeos)

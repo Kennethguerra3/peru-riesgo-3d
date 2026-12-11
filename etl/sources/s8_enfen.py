@@ -12,9 +12,8 @@ import io
 import json
 from datetime import datetime, timezone
 
-import httpx
-
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, ErrorDescarga, descargar
 from etl.common.errores import FormatoCambiado, FuenteNoDisponible
 from etl.common.lote import Lote
 from etl.fase0_puente import (
@@ -24,6 +23,9 @@ from etl.fase0_puente import (
 
 ESTADOS_VALIDOS = frozenset(nombre for nombre, _ in ESTADOS_ENFEN)
 AVISO_FORMATO = "La API de ENFEN respondió vacío o con un formato inesperado; no se escribió nada"
+MAX_JSON_BYTES = 5 * MB
+MAX_PAGINA_BYTES = 5 * MB
+MAX_PDF_BYTES = 20 * MB
 
 
 def _texto_pdf(contenido: bytes) -> str:
@@ -55,15 +57,16 @@ def _lote(filas: list[dict], descartadas: int, aviso_vacio: str, avisos: list[st
 def _por_api(ctx: Contexto) -> tuple[Lote | None, str]:
     """Camino 1. Devuelve (lote, motivo) si la API respondió (el lote puede quedar sin filas) o (None, motivo) si no."""
     try:
-        resp = ctx.cliente.get(ENFEN_API, params=ENFEN_PARAMS)
-    except httpx.HTTPError as exc:
-        return None, f"La API de ENFEN no estuvo disponible (error de red: {type(exc).__name__})"
-    if not resp.is_success:
-        if es_desafio_cloudflare(resp.status_code, dict(resp.headers), resp.text):
-            return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status_code} con desafío de Cloudflare)"
-        return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status_code})"
+        resp = descargar(ctx.cliente, ENFEN_API, params=ENFEN_PARAMS, max_bytes=MAX_JSON_BYTES, exigir_exito=False)
+    except ErrorDescarga as exc:
+        causa = "respuesta demasiado grande" if exc.excede_tamano else "error de red"
+        return None, f"La API de ENFEN no estuvo disponible ({causa})"
+    if not resp.ok:
+        if es_desafio_cloudflare(resp.status, resp.headers, resp.texto()):
+            return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status} con desafío de Cloudflare)"
+        return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status})"
     try:
-        comunicados = comunicados_enfen(json.loads(resp.text))
+        comunicados = comunicados_enfen(json.loads(resp.texto()))
     except (ValueError, AttributeError, TypeError):
         comunicados = []
     filas, vistos, descartadas = [], set(), 0
@@ -80,20 +83,19 @@ def _por_api(ctx: Contexto) -> tuple[Lote | None, str]:
 def _por_senamhi(ctx: Contexto, antecedente: str) -> Lote:
     """Camino 2: el comunicado más reciente enlazado en SENAMHI. Si falla, `FuenteNoDisponible`."""
     try:
-        pagina = ctx.cliente.get(PAGINA_SENAMHI_ENFEN)
-        pagina.raise_for_status()
-    except httpx.HTTPError as exc:
-        raise FuenteNoDisponible(f"{antecedente} y la página de SENAMHI falló: {type(exc).__name__}") from exc
-    enlaces = [e for e in enlaces_comunicados(pagina.text, str(pagina.url)) if e["fecha_enlace"]]
+        pagina = descargar(ctx.cliente, PAGINA_SENAMHI_ENFEN, max_bytes=MAX_PAGINA_BYTES)
+    except ErrorDescarga as exc:
+        raise FuenteNoDisponible(f"{antecedente} y la página de SENAMHI falló: {exc}") from exc
+    enlaces = [e for e in enlaces_comunicados(pagina.texto(), pagina.url_final or PAGINA_SENAMHI_ENFEN) if e["fecha_enlace"]]
     if not enlaces:
         raise FormatoCambiado(f"{antecedente} y SENAMHI no trae enlaces a comunicados con fecha")
     ultimo = max(enlaces, key=lambda e: e["fecha_enlace"])
     try:
-        pdf = ctx.cliente.get(ultimo["url"])
-        pdf.raise_for_status()
-        texto = _texto_pdf(pdf.content)
-    except httpx.HTTPError as exc:
-        raise FuenteNoDisponible(f"{antecedente} y el PDF de SENAMHI falló: {type(exc).__name__}") from exc
+        pdf = descargar(ctx.cliente, ultimo["url"], max_bytes=MAX_PDF_BYTES)
+    except ErrorDescarga as exc:
+        raise FuenteNoDisponible(f"{antecedente} y el PDF de SENAMHI falló: {exc}") from exc
+    try:
+        texto = _texto_pdf(pdf.contenido)
     except Exception as exc:  # un PDF ilegible equivale a una fuente caída
         raise FormatoCambiado(f"{antecedente} y no se pudo leer el PDF de SENAMHI: {type(exc).__name__}") from exc
     cab = extraer_cabecera_comunicado(texto)

@@ -9,10 +9,12 @@ import math
 from datetime import datetime, timezone
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, descargar
 from etl.common.lote import Lote
 from etl.fase0_puente import URL_KPIS_DHN, resumir_kpis, ultima_fecha
 
 REGIONES = ("nino12", "nino34")
+MAX_BYTES = 5 * MB
 AVISO_FORMATO = "La DHN respondió vacío o con un formato inesperado; no se escribió nada"
 
 
@@ -54,10 +56,9 @@ def filas_dhn(data) -> list[dict]:
 
 def extraer(ctx: Contexto) -> list[Lote]:
     """Descarga el JSON de la DHN. Un error HTTP sube como excepción; un cuerpo vacío o raro da un lote sin filas."""
-    resp = ctx.cliente.get(URL_KPIS_DHN)
-    resp.raise_for_status()
+    resp = descargar(ctx.cliente, URL_KPIS_DHN, max_bytes=MAX_BYTES)
     try:
-        data = json.loads(resp.text)
+        data = json.loads(resp.texto())
     except ValueError:
         data = None
     filas = filas_dhn(data)

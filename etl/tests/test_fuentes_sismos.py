@@ -10,6 +10,7 @@ import pytest
 
 from etl import run
 from etl.common.contexto import Contexto
+from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import reiniciar_cache
 from etl.load.d1 import D1Local, aplicar_esquema
 from etl.registro import texto_utc
@@ -86,7 +87,7 @@ def test_extraer_respuesta_vacia_no_escribe_nada():
 
 def test_extraer_error_http_llega_como_excepcion():
     ctx = _ctx(_cliente(usgs=(503, "x")))
-    with pytest.raises(httpx.HTTPError):
+    with pytest.raises(FuenteNoDisponible):
         s1_usgs.extraer(ctx)
 
 

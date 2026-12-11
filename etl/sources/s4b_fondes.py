@@ -14,9 +14,11 @@ from __future__ import annotations
 import hashlib
 import io
 import zipfile
+import zlib
 from datetime import datetime, timezone
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, ErrorDescarga, descargar
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
 from etl.fase0_puente import (
@@ -28,6 +30,8 @@ BIBLIOTECA = BIBLIOTECA_FONDES
 MIN_DISTRITOS = MIN_DISTRITOS_FONDES  # criterio de la Fase 0: por debajo, algo se perdió al leer el PDF
 TABLA = "fact_escenarios_riesgo"
 CLAVE = ["ubigeo", "documento_sustento"]
+MAX_PAGINA_BYTES = 5 * MB
+MAX_PDF_BYTES = 100 * MB  # tope del PDF ya descomprimido (el ZIP descargado tiene el tope MAX_ZIP_FONDES)
 
 
 def _vacio(aviso: str) -> list[Lote]:
@@ -47,19 +51,27 @@ def _borrar_cortes_anteriores(d1, fecha_corte: str) -> None:
 def _leer_enlace(ctx: Contexto, url: str) -> tuple[str | None, list[dict], str | None]:
     """Descarga un ZIP de FONDES y lo lee: (fecha del corte, registros, motivo si no se pudo leer).
 
-    Un error HTTP sube como excepción; el resto de los problemas se devuelven como motivo.
+    Un error HTTP sube como excepción; el resto de los problemas (también un ZIP o un PDF demasiado grande)
+    se devuelven como motivo.
     """
-    respuesta = ctx.cliente.get(url)
-    respuesta.raise_for_status()
-    if len(respuesta.content) > MAX_ZIP_FONDES:
-        return None, [], "el ZIP supera el tamaño máximo permitido"
     try:
-        with zipfile.ZipFile(io.BytesIO(respuesta.content)) as z:
-            pdfs = [n for n in z.namelist() if n.lower().endswith(".pdf")]
+        respuesta = descargar(ctx.cliente, url, max_bytes=MAX_ZIP_FONDES)
+    except ErrorDescarga as exc:
+        if exc.excede_tamano:
+            return None, [], "el ZIP supera el tamaño máximo permitido"
+        raise
+    try:
+        with zipfile.ZipFile(io.BytesIO(respuesta.contenido)) as z:
+            pdfs = [i for i in z.infolist() if i.filename.lower().endswith(".pdf")]
             if len(pdfs) != 1:
                 return None, [], f"se esperaba 1 PDF en el ZIP y hay {len(pdfs)}"
-            datos_pdf = z.read(pdfs[0])
-    except zipfile.BadZipFile:
+            if pdfs[0].file_size > MAX_PDF_BYTES:
+                return None, [], "el PDF del ZIP supera el tamaño máximo permitido al descomprimirse"
+            with z.open(pdfs[0]) as f:  # la lectura se acota aunque el ZIP declare un tamaño menor al real
+                datos_pdf = f.read(MAX_PDF_BYTES + 1)
+            if len(datos_pdf) > MAX_PDF_BYTES:
+                return None, [], "el PDF del ZIP supera el tamaño máximo permitido al descomprimirse"
+    except (zipfile.BadZipFile, zlib.error):
         return None, [], "no es un ZIP válido"
     try:
         texto1, tablas = leer_pdf(datos_pdf)
@@ -74,9 +86,8 @@ def _leer_enlace(ctx: Contexto, url: str) -> tuple[str | None, list[dict], str |
 
 def extraer(ctx: Contexto) -> list[Lote]:
     """Filas del PDF más reciente de FONDES. Un error HTTP de la biblioteca o de un ZIP sube como excepción."""
-    pagina = ctx.cliente.get(BIBLIOTECA)
-    pagina.raise_for_status()
-    enlaces = enlaces_fondes(pagina.text)
+    pagina = descargar(ctx.cliente, BIBLIOTECA, max_bytes=MAX_PAGINA_BYTES)
+    enlaces = enlaces_fondes(pagina.texto())
     if not enlaces:
         return _vacio("La biblioteca de SIGRID no trae un enlace a FONDES; no se escribió nada")
     # El orden alfabético de los enlaces no es el de las fechas (nov26 queda antes que oct26):

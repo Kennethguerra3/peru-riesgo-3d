@@ -7,12 +7,14 @@ from datetime import datetime, timedelta, timezone
 from pydantic import ValidationError
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, descargar
 from etl.common.lote import Lote
 from etl.fase0_puente import BASE_USGS, CAJA_USGS, parse_usgs_geojson
 from etl.registro import texto_utc
 from etl.transform.sismos import SismoFuente
 
 DIAS_ATRAS = 3
+MAX_BYTES = 10 * MB
 AVISO_FORMATO = "USGS respondió con un formato inesperado; no se escribió nada"
 
 
@@ -46,10 +48,9 @@ def extraer(ctx: Contexto) -> list[Lote]:
     """Descarga USGS. Un error HTTP sube como excepción; un cuerpo vacío o raro da un lote sin filas."""
     params = {"format": "geojson", **CAJA_USGS, "orderby": "time",
               "starttime": (ctx.ahora_utc - timedelta(days=DIAS_ATRAS)).strftime("%Y-%m-%dT%H:%M:%S")}
-    resp = ctx.cliente.get(f"{BASE_USGS}/query", params=params)
-    resp.raise_for_status()
+    resp = descargar(ctx.cliente, f"{BASE_USGS}/query", params=params, max_bytes=MAX_BYTES)
     try:
-        data = json.loads(resp.text)
+        data = json.loads(resp.texto())
     except ValueError:
         data = None
     filas = filas_usgs(data) if isinstance(data, dict) else []

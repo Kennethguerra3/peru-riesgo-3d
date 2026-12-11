@@ -18,10 +18,9 @@ import math
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
-import httpx
-
 from etl.common.config import secreto
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, ErrorDescarga, descargar
 from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
@@ -33,6 +32,7 @@ TABLA = "fact_pronostico_lluvia"
 CLAVE = ["fuente", "punto", "fecha_hora_utc"]
 SIN_COMPARAR = ("actualizado_utc", "extraido_utc")
 HORAS_CACHE_S12 = 24
+MAX_BYTES = 5 * MB
 AVISO_FORMATO = "respuesta vacía o con un formato inesperado; no se escribió nada"
 
 
@@ -116,18 +116,17 @@ def _por_punto(ctx: Contexto, fuente: str, variable: str, url: str, params: Call
     errores: list[str] = []
     for punto, (lat, lon) in PUNTOS_PRONOSTICO.items():
         try:
-            resp = ctx.cliente.get(url, params=params(clave, lat, lon))
-            resp.raise_for_status()
-        except httpx.HTTPError as exc:
-            error = limpiar_texto(f"{punto}: {type(exc).__name__}: {exc}")
+            resp = descargar(ctx.cliente, url, params=params(clave, lat, lon), max_bytes=MAX_BYTES)
+        except ErrorDescarga as exc:
+            error = limpiar_texto(f"{punto}: {exc}")
             errores.append(error)
             lotes.append(Lote(fuente, TABLA, CLAVE, [], columnas_sin_comparar=SIN_COMPARAR, aviso=error))
-            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (401, 403):
+            if exc.status in (401, 403):
                 break  # clave inválida o sin activar: no gastar más llamadas
             continue
         respondio = True
         try:
-            data = json.loads(resp.text)
+            data = json.loads(resp.texto())
         except ValueError:
             data = None
         filas = filas_de(data, punto, extraido)

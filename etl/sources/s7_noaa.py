@@ -9,10 +9,12 @@ import math
 from datetime import datetime, timezone
 
 from etl.common.contexto import Contexto
+from etl.common.descarga import MB, descargar
 from etl.common.lote import Lote
 from etl.fase0_puente import URLS_NOAA, mes_de_temporada, parse_indice_texto
 
 TABLA = "fact_clima_enso"
+MAX_BYTES = 1 * MB
 CLAVE = ["indice", "anio", "periodo"]
 # (nombre en la URL de la Fase 0, índice guardado, encabezado esperado)
 SERIES = (
@@ -58,9 +60,8 @@ def extraer(ctx: Contexto) -> list[Lote]:
     """Descarga RONI y Rnino34. Un error HTTP sube como excepción; un cuerpo vacío o raro da un lote sin filas."""
     lotes = []
     for nombre, indice, encabezado in SERIES:
-        resp = ctx.cliente.get(URLS_NOAA[nombre])
-        resp.raise_for_status()
-        filas = filas_indice(resp.text, indice, encabezado, "S7")
+        resp = descargar(ctx.cliente, URLS_NOAA[nombre], max_bytes=MAX_BYTES)
+        filas = filas_indice(resp.texto(), indice, encabezado, "S7")
         aviso = f"NOAA ({indice}) respondió vacío o con columnas distintas de las esperadas; no se escribió nada"
         lotes.append(lote_indice("S7", indice, filas, aviso))
     return lotes
