@@ -1,12 +1,12 @@
 // Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
 
-import { consultarSalud, consultarSnapshot } from "./consultas";
+import { consultarSalud, consultarSismos, consultarSnapshot } from "./consultas";
 import {
   ErrorApi, TIPO_JSON, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
 } from "./respuestas";
 import type { Env, Indice, Snapshot } from "./tipos";
-import { nombreDepartamento } from "./validar";
+import { nombreDepartamento, validarSismos } from "./validar";
 
 export const VERSION = "2.0.0";
 
@@ -61,10 +61,26 @@ const rutaSnapshot: Ruta = (url, env, ahora) => ({
   },
 });
 
+// ---------------------------------------------------------------- sismos
+
+const rutaSismos: Ruta = (url, env, ahora) => {
+  const f = validarSismos(url, ahora);
+  return {
+    clave: claveCache(url, {
+      desde: f.desde, hasta: f.hasta, mag_min: f.mag_min, departamento: f.dep, zona: f.zona, limite: f.limite,
+    }),
+    producir: async () => {
+      const { total, sismos } = await consultarSismos(env.DB, f);
+      return respuestaConEtag(JSON.stringify({ total, limite: f.limite, sismos }), TIPO_JSON, 60);
+    },
+  };
+};
+
 // ---------------------------------------------------------------- enrutador
 
 function buscarRuta(ruta: string): Ruta | null {
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
+  if (ruta === "/api/v1/sismos") return rutaSismos;
   return null;
 }
 
