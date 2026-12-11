@@ -23,6 +23,10 @@ from conectores.s13_senamhi_avisos import (  # noqa: E402
 )
 from conectores.s14_openweather import BASE as BASE_OPENWEATHER, resumir_forecast5  # noqa: E402
 from conectores.s1_usgs import BASE as BASE_USGS, CAJA as CAJA_USGS  # noqa: E402
+from conectores.s4b_fondes import (  # noqa: E402
+    BIBLIOTECA as BIBLIOTECA_FONDES, MAX_ZIP_BYTES as MAX_ZIP_FONDES,
+    enlaces_fondes, fecha_actualizacion, leer_pdf, normalizar_fila, tipo_sustento,
+)
 from conectores.s6_icen import URL_HTTP as URL_ICEN  # noqa: E402
 from conectores.s7_noaa import URLS as URLS_NOAA  # noqa: E402
 from conectores.s8_enfen import (  # noqa: E402
@@ -56,7 +60,14 @@ __all__ = [
     "WFS_AVISOS",
     "analizar_csv",
     "BASE_USGS",
+    "BIBLIOTECA_FONDES",
+    "MAX_ZIP_FONDES",
     "CAJA_USGS",
+    "enlaces_fondes",
+    "fecha_actualizacion",
+    "leer_pdf",
+    "normalizar_fila",
+    "tipo_sustento",
     "DATASET_API_DENGUE",
     "DATASET_ID_DENGUE",
     "MAX_SALA_BYTES",

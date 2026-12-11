@@ -63,8 +63,9 @@ CREATE TABLE IF NOT EXISTS fact_dengue_semanal_hist (
 );
 
 CREATE TABLE IF NOT EXISTS fact_escenarios_riesgo (
-  codigo TEXT PRIMARY KEY, ubigeo TEXT, tipo_sustento TEXT, n INTEGER, departamento TEXT, provincia TEXT,
-  distrito TEXT, nivel TEXT, documento_sustento TEXT, reparada INTEGER
+  ubigeo TEXT NOT NULL, documento_sustento TEXT NOT NULL, codigo TEXT, tipo_sustento TEXT, n INTEGER,
+  departamento TEXT, provincia TEXT, distrito TEXT, nivel TEXT, reparada INTEGER, fecha_corte TEXT,
+  PRIMARY KEY (ubigeo, documento_sustento)
 );
 
 CREATE TABLE IF NOT EXISTS dim_ubigeo (

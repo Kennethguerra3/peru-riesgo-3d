@@ -15,7 +15,7 @@ from etl.common.logs import limpiar_texto, log_evento
 from etl.fase0_puente import crear_cliente
 from etl.load.d1 import D1Rest, aplicar_esquema, upsert
 from etl.registro import actualizar_salud, registrar_corrida, texto_utc
-from etl.sources import pronostico, s1_usgs, s2_igp, s6_icen, s7_noaa, s8_enfen, s13_senamhi, s15_dengue, s16_dhn, sismos
+from etl.sources import pronostico, s1_usgs, s2_igp, s4b_fondes, s6_icen, s7_noaa, s8_enfen, s13_senamhi, s15_dengue, s16_dhn, sismos
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
 # Cada tarea siguiente registra aquí sus fuentes como (nombre de la fuente, extractor).
@@ -27,7 +27,7 @@ GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
     "cada12h": [("S8", s8_enfen.extraer)],
     "diario": [("S6", s6_icen.extraer), ("S7", s7_noaa.extraer), ("S15", s15_dengue.extraer),
                ("S16", s16_dhn.extraer)],
-    "semanal": [("S11", extraer_dim_ubigeo)],
+    "semanal": [("S11", extraer_dim_ubigeo), ("S4b", s4b_fondes.extraer)],
 }
 
 MAX_ERROR = 500
