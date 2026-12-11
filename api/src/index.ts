@@ -1,12 +1,13 @@
 // Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
 
-import { consultarSalud, consultarSismos, consultarSnapshot } from "./consultas";
+import { consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot } from "./consultas";
+import departamentos from "./datos/departamentos.json";
 import {
-  ErrorApi, TIPO_JSON, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
+  ErrorApi, TIPO_GEOJSON, TIPO_JSON, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
 } from "./respuestas";
-import type { Env, Indice, Snapshot } from "./tipos";
-import { nombreDepartamento, validarSismos } from "./validar";
+import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
+import { CLAVES_NIVEL, nombreDepartamento, validarRiesgos, validarSismos } from "./validar";
 
 export const VERSION = "2.0.0";
 
@@ -76,11 +77,47 @@ const rutaSismos: Ruta = (url, env, ahora) => {
   };
 };
 
+// ---------------------------------------------------------------- riesgos.geojson
+
+const ETIQUETA_NIVEL: Record<ClaveNivel, NivelRiesgo> = {
+  muy_alto: "Muy Alto", alto: "Alto", medio: "Medio", bajo: "Bajo", muy_bajo: "Muy Bajo",
+};
+
+const rutaRiesgos: Ruta = (url, env) => {
+  const f = validarRiesgos(url);
+  return {
+    clave: claveCache(url, { departamento: f.dep, nivel: f.nivel }),
+    producir: async () => {
+      const conteos = new Map((await consultarConteoRiesgos(env.DB)).map((c) => [c.dep, c]));
+      const features = departamentos.features
+        .map((feature) => {
+          const { dep, departamento } = feature.properties as { dep: string; departamento: string };
+          const c = conteos.get(dep);
+          const n = (clave: ClaveNivel): number => Number(c?.[clave] ?? 0);
+          const nivelMax = CLAVES_NIVEL.find((clave) => n(clave) > 0);
+          return {
+            type: "Feature" as const,
+            properties: {
+              dep, departamento, muy_alto: n("muy_alto"), alto: n("alto"), medio: n("medio"), bajo: n("bajo"),
+              muy_bajo: n("muy_bajo"), total: Number(c?.total ?? 0),
+              nivel_max: nivelMax ? ETIQUETA_NIVEL[nivelMax] : null,
+            },
+            geometry: feature.geometry,
+          };
+        })
+        .filter((x) => f.dep === null || x.properties.dep === f.dep)
+        .filter((x) => f.nivel === null || x.properties[f.nivel] > 0);
+      return respuestaConEtag(JSON.stringify({ type: "FeatureCollection", features }), TIPO_GEOJSON, 3600);
+    },
+  };
+};
+
 // ---------------------------------------------------------------- enrutador
 
 function buscarRuta(ruta: string): Ruta | null {
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
   if (ruta === "/api/v1/sismos") return rutaSismos;
+  if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
   return null;
 }
 
