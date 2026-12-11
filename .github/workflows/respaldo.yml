@@ -1,11 +1,11 @@
 name: Respaldo diario de D1
 
 # Exporta la base D1 a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
-# El archivo nunca se sube al repositorio. 06:23 UTC son las 01:23 en Lima.
+# El archivo nunca se sube al repositorio. 06:29 UTC son las 01:29 en Lima: queda entre las corridas de sismos de las :22 y las :37, porque la exportación bloquea D1.
 # Mientras corre la exportación, D1 no atiende otras consultas (lo dice la documentación de Cloudflare).
 on:
   schedule:
-    - cron: "23 6 * * *"
+    - cron: "29 6 * * *"
   workflow_dispatch:
 
 permissions:

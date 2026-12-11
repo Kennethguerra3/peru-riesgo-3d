@@ -15,7 +15,7 @@ Todas las horas de `cron` de GitHub están en UTC. Lima está cinco horas atrás
 | GitHub Actions | `etl-semanal.yml` (ETL semanal) | lunes 15:53 | distritos del INEI (S11) y escenarios de FONDES (S4b); después actualiza `estado/salud.json` |
 | GitHub Actions | `etl-carga-unica.yml` (ETL carga única) | solo a mano | cargas grandes que se hacen una vez (ver la sección 5) |
 | GitHub Actions | `alertas.yml` (Alertas) | al terminar cualquiera de los seis anteriores, y a mano | abre o cierra los issues con la etiqueta `alerta` |
-| GitHub Actions | `respaldo.yml` (Respaldo diario de D1) | 06:23 (01:23 en Lima) | exporta la base D1 y la guarda 30 días como artefacto del workflow |
+| GitHub Actions | `respaldo.yml` (Respaldo diario de D1) | 06:29 (01:29 en Lima) | exporta la base D1 y la guarda 30 días como artefacto del workflow |
 | PC del proyecto (Windows) | tarea `peru-riesgo-3d SENAMHI` | cada 6 horas desde las 00:47 hora local | trae los avisos de SENAMHI (S13) con `scripts/senamhi-pc.ps1` |
 
 La tarea de Windows existe porque el servidor de SENAMHI no responde a GitHub Actions y sí a una conexión en el Perú. Si la PC está apagada, los avisos no se actualizan; la tarea se pone al día cuando la PC vuelve a estar encendida. Su registro queda en `etl/_registros/senamhi-pc.log` (no se sube al repositorio). Para crearla o recrearla se corre una vez, en PowerShell y desde la carpeta del proyecto:

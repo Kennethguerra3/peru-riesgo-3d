@@ -39,7 +39,7 @@ Los horarios de `cron` de GitHub están en UTC. Lima está cinco horas atrás.
 | `etl-semanal.yml` | `semanal` | lunes a las 15:53 | distritos del INEI y escenarios de riesgo de FONDES; después escribe `estado/salud.json` y lo sube si cambió |
 | `etl-carga-unica.yml` | `carga_unica` | solo a mano | las cargas únicas y la verificación |
 | `alertas.yml` | (no es un grupo) | al terminar cualquiera de los anteriores, y a mano | `python -m etl.alertas` y `python -m etl.publicar_alertas`: issues con la etiqueta `alerta` para fuentes con 3 corridas seguidas sin `ok` y sismos rojos de las últimas 6 horas |
-| `respaldo.yml` | (no es un grupo) | 06:23 | `python -m etl.respaldo`: exporta D1 a un `.sql.gz` y lo guarda 30 días como artefacto |
+| `respaldo.yml` | (no es un grupo) | 06:29 | `python -m etl.respaldo`: exporta D1 a un `.sql.gz` y lo guarda 30 días como artefacto |
 
 Los avisos de SENAMHI (`senamhi_pc`) no corren en GitHub: el servidor de SENAMHI no respondió a GitHub Actions en ninguna corrida del 2026-12-11 y sí responde desde una conexión en el Perú. Los trae una tarea programada de Windows en la PC del proyecto, cada 6 horas desde las 00:47 hora local, con `scripts/senamhi-pc.ps1`. Para crearla se corre una vez `scripts/instalar-tarea-senamhi.ps1`. El script lee `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` y `CLOUDFLARE_API_TOKEN` de las variables de usuario de Windows y deja su registro en `etl/_registros/`, que no se versiona. Si la PC está apagada, los avisos no se actualizan y la salud de S13 lo muestra como desactualizada.
 
