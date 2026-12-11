@@ -37,8 +37,9 @@ class Asignacion:
     """Resultado de ubicar un punto.
 
     - `ubigeo`: distrito que contiene el punto; si cae fuera de todos, el distrito más cercano
-      (solo cuando el punto está dentro de la zona, es decir, en el mar); None si queda fuera de la zona.
-    - `en_mar`: el punto no cae en ningún distrito y sí en la zona sísmica.
+      (en el mar de la zona o en un hueco interior del dato, como un lago); None si queda fuera de la zona.
+    - `en_mar`: el punto está en la zona sísmica, fuera de todo distrito y fuera del territorio
+      con sus huecos interiores rellenos (un lago no es mar).
     - `distancia_km`: 0,0 si cae dentro de un distrito; si no, distancia al distrito más cercano
       (medida en EPSG:32718).
     """
@@ -54,6 +55,12 @@ def cargar_distritos(ruta: Path) -> list[tuple[dict, shapely.Geometry]]:
     return [(f["properties"], shape(f["geometry"])) for f in datos["features"]]
 
 
+def rellenar_huecos(geom: shapely.Geometry) -> shapely.Geometry:
+    """Unión de los contornos exteriores: rellena los huecos interiores (lagos y vacíos del dato)."""
+    poligonos = list(geom.geoms) if geom.geom_type == "MultiPolygon" else [geom]
+    return shapely.union_all([shapely.Polygon(p.exterior) for p in poligonos])
+
+
 class IndiceUbigeo:
     """Índice espacial (STRtree) de distritos más la geometría de la zona sísmica."""
 
@@ -62,7 +69,10 @@ class IndiceUbigeo:
         self._geoms = np.array([g for _, g in distritos], dtype=object)
         self._arbol = STRtree(self._geoms)
         self._zona = zona
+        # Territorio con sus huecos interiores rellenos: un punto aquí es tierra aunque no caiga en un distrito.
+        self._tierra = rellenar_huecos(shapely.union_all(self._geoms))
         shapely.prepare(self._zona)
+        shapely.prepare(self._tierra)
 
     @classmethod
     def desde_archivos(cls, distritos: Path, zona: Path) -> "IndiceUbigeo":
@@ -98,8 +108,10 @@ class IndiceUbigeo:
             d = float(np.hypot(x1 - x0, y1 - y0))
             if d < distancia_m:
                 mejor, distancia_m = int(i), d
-        en_mar = self.zona_peru(lon, lat)
-        return Asignacion(self._ubigeos[mejor] if en_mar else None, en_mar, round(distancia_m / 1000, 3))
+        en_tierra = bool(shapely.intersects_xy(self._tierra, lon, lat))  # hueco interior, como un lago
+        en_mar = self.zona_peru(lon, lat) and not en_tierra
+        ubigeo = self._ubigeos[mejor] if (en_mar or en_tierra) else None
+        return Asignacion(ubigeo, en_mar, round(distancia_m / 1000, 3))
 
 
 @cache

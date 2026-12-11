@@ -38,7 +38,7 @@ from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import log_evento
 from etl.common.lote import Lote
 from etl.fase0_puente import crear_cliente, dkan, pedir
-from etl.transform.ubigeo import RUTA_DISTRITOS, RUTA_ZONA, cargar_distritos
+from etl.transform.ubigeo import RUTA_DISTRITOS, RUTA_ZONA, cargar_distritos, rellenar_huecos
 
 DATASET_LIMITES = "limites-departamentales"
 NOMBRE_ZIP = "DISTRITOS_LIMITES.zip"
@@ -125,6 +125,9 @@ def _escribir_geojson(ruta: Path, features: list[dict]) -> int:
 
 def _construir_zona(union_nacional: shapely.Geometry, union_simplificada: shapely.Geometry, ruta_tierra: Path) -> shapely.Geometry:
     """Unión nacional ∪ (anillo de 370,4 km − (tierra mundial − unión nacional)), simplificada."""
+    # Los huecos interiores del dato del INEI (lagos) son territorio peruano: no deben restarse como tierra extranjera.
+    union_nacional = rellenar_huecos(union_nacional)
+    union_simplificada = rellenar_huecos(union_simplificada)
     a_metros = Transformer.from_crs(4326, EPSG_METRICO, always_xy=True)
     a_grados = Transformer.from_crs(EPSG_METRICO, 4326, always_xy=True)
     base = union_nacional.simplify(TOLERANCIA_ZONA, preserve_topology=True)

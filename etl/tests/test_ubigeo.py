@@ -66,6 +66,15 @@ def test_punto_en_mar_lejos_de_la_zona_queda_sin_ubigeo(idx):
     assert a.ubigeo is None and not a.en_mar
 
 
+@pytest.mark.parametrize("lon,lat", [(-76.12, -11.02), (-70.06, -15.17)], ids=["lago_junin", "titicaca"])
+def test_hueco_interior_del_inei_es_tierra_dentro_de_la_zona(idx, lon, lat):
+    assert idx.zona_peru(lon, lat)
+    a = idx.asignar(lon, lat)
+    assert a.ubigeo is not None
+    assert not a.en_mar
+    assert a.distancia_km > 0
+
+
 def test_asignacion_es_un_dataclass_con_tres_campos():
     a = Asignacion(ubigeo="150101", en_mar=False, distancia_km=0.0)
     assert (a.ubigeo, a.en_mar, a.distancia_km) == ("150101", False, 0.0)
