@@ -59,6 +59,7 @@ def pdf_del_fragmento(monkeypatch):
     texto = {"valor": FRAGMENTO["texto_pagina1"]}
     tablas = [filas for _, filas in sorted(FRAGMENTO["paginas"].items(), key=lambda p: int(p[0]))]
     monkeypatch.setattr(s4b_fondes, "leer_pdf", lambda datos: (texto["valor"], tablas))
+    monkeypatch.setattr(s4b_fondes, "MIN_DISTRITOS", 10)  # el fragmento tiene muy pocos distritos
     return texto
 
 
@@ -239,3 +240,82 @@ def test_workflow_semanal():
     assert "git diff --cached --quiet" in texto and "set -x" not in texto
     for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN"):
         assert f"{secreto}: ${{{{ secrets.{secreto} }}}}" in texto
+
+
+# ---------------------------------------------------------------- ronda de corrección 1
+def _tablas_fragmento() -> list:
+    return [filas for _, filas in sorted(FRAGMENTO["paginas"].items(), key=lambda p: int(p[0]))]
+
+
+def test_el_minimo_de_distritos_es_el_de_la_fase0():
+    from conectores.s4b_fondes import MIN_DISTRITOS
+    assert s4b_fondes.MIN_DISTRITOS == MIN_DISTRITOS == 1800
+
+
+def test_un_pdf_por_debajo_del_minimo_no_escribe_ni_borra_el_corte_anterior(monkeypatch, pdf_del_fragmento):
+    ctx = _ctx(_cliente())
+    assert _paso(ctx) == 0
+    antes = ctx.d1.consultar(f"SELECT * FROM {TABLA} ORDER BY ubigeo, documento_sustento").filas
+    monkeypatch.setattr(s4b_fondes, "MIN_DISTRITOS", 1800)  # el mínimo real; el fragmento trae muchos menos
+    pdf_del_fragmento["valor"] = FRAGMENTO["texto_pagina1"].replace("05 de noviembre", "20 de diciembre")
+    assert _paso(ctx) == 0
+    corrida = _corrida(ctx.d1)
+    assert corrida["estado"] == "sin_datos" and "mínimo es 1800" in corrida["error"]
+    assert ctx.d1.consultar(f"SELECT * FROM {TABLA} ORDER BY ubigeo, documento_sustento").filas == antes
+
+
+def _cliente_dos_enlaces(a: str, b: str) -> httpx.Client:
+    html = "".join(f'<a href="{u}">x</a>' for u in (a, b))
+
+    def manejar(req: httpx.Request) -> httpx.Response:
+        if str(req.url) == s4b_fondes.BIBLIOTECA:
+            return httpx.Response(200, text=html)
+        return httpx.Response(200, content=_zip()) if str(req.url) in (a, b) else httpx.Response(404)
+    return httpx.Client(transport=httpx.MockTransport(manejar))
+
+
+def test_con_varios_enlaces_gana_la_fecha_mayor_aunque_sea_la_primera_alfabeticamente(monkeypatch, pdf_del_fragmento):
+    base = "https://sigrid.cenepred.gob.pe/sigridv3/storage/fondes/"
+    nov, octu = base + "FONDES_nov26.zip", base + "FONDES_oct26.zip"
+    assert sorted([nov, octu])[-1] == octu  # el último alfabético es el más viejo
+    texto_oct = FRAGMENTO["texto_pagina1"].replace("05 de noviembre del 2026", "15 de octubre del 2026")
+    llamadas = []
+
+    def leer(datos):
+        llamadas.append(1)
+        return (texto_oct if len(llamadas) == 1 else FRAGMENTO["texto_pagina1"]), _tablas_fragmento()
+    monkeypatch.setattr(s4b_fondes, "leer_pdf", leer)  # 1.º enlace en HTML = oct, 2.º = nov
+    ctx = _ctx(_cliente_dos_enlaces(nov, octu))
+    assert _paso(ctx) == 0
+    assert len(llamadas) == 2
+    assert {f["fecha_corte"] for f in ctx.d1.consultar(f"SELECT fecha_corte FROM {TABLA}").filas} == {"2026-11-05"}
+
+
+def test_un_enlace_sin_fecha_se_ignora_si_hay_otro_con_fecha(monkeypatch, pdf_del_fragmento):
+    base = "https://sigrid.cenepred.gob.pe/sigridv3/storage/fondes/"
+    llamadas = []
+
+    def leer(datos):
+        llamadas.append(1)
+        return ("sin fecha" if len(llamadas) == 1 else FRAGMENTO["texto_pagina1"]), _tablas_fragmento()
+    monkeypatch.setattr(s4b_fondes, "leer_pdf", leer)
+    lote = s4b_fondes.extraer(_ctx(_cliente_dos_enlaces(base + "a.zip", base + "b.zip")))[0]
+    assert lote.filas and {f["fecha_corte"] for f in lote.filas} == {"2026-11-05"}
+
+
+def test_dos_enlaces_con_la_misma_fecha_y_contenido_distinto_no_escriben(monkeypatch, pdf_del_fragmento):
+    base = "https://sigrid.cenepred.gob.pe/sigridv3/storage/fondes/"
+    tablas = _tablas_fragmento()
+    llamadas = []
+
+    def leer(datos):
+        llamadas.append(1)
+        return FRAGMENTO["texto_pagina1"], (tablas if len(llamadas) == 1 else tablas[:-1])
+    monkeypatch.setattr(s4b_fondes, "leer_pdf", leer)
+    lote = s4b_fondes.extraer(_ctx(_cliente_dos_enlaces(base + "a.zip", base + "b.zip")))[0]
+    assert not lote.filas and "misma fecha" in lote.aviso
+
+
+def test_el_umbral_de_s4b_es_el_de_los_datos_mensuales():
+    from etl.registro import UMBRAL_DIAS
+    assert UMBRAL_DIAS["S4b"] == 45 == UMBRAL_DIAS["S6"]

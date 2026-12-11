@@ -24,7 +24,7 @@ from conectores.s13_senamhi_avisos import (  # noqa: E402
 from conectores.s14_openweather import BASE as BASE_OPENWEATHER, resumir_forecast5  # noqa: E402
 from conectores.s1_usgs import BASE as BASE_USGS, CAJA as CAJA_USGS  # noqa: E402
 from conectores.s4b_fondes import (  # noqa: E402
-    BIBLIOTECA as BIBLIOTECA_FONDES, MAX_ZIP_BYTES as MAX_ZIP_FONDES,
+    BIBLIOTECA as BIBLIOTECA_FONDES, MAX_ZIP_BYTES as MAX_ZIP_FONDES, MIN_DISTRITOS as MIN_DISTRITOS_FONDES,
     enlaces_fondes, fecha_actualizacion, leer_pdf, normalizar_fila, tipo_sustento,
 )
 from conectores.s6_icen import URL_HTTP as URL_ICEN  # noqa: E402
@@ -62,6 +62,7 @@ __all__ = [
     "BASE_USGS",
     "BIBLIOTECA_FONDES",
     "MAX_ZIP_FONDES",
+    "MIN_DISTRITOS_FONDES",
     "CAJA_USGS",
     "enlaces_fondes",
     "fecha_actualizacion",

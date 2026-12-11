@@ -8,7 +8,7 @@ from etl.common.lote import Lote
 
 # Días sin dato nuevo a partir de los cuales una fuente se marca como desactualizada.
 # S8: ENFEN no publica a diario (entre comunicados pasaron 14 y 17 días) y puede pasar a ritmo mensual.
-UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 10, "S8": 35}
+UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 45, "S8": 35}
 UMBRAL_POR_DEFECTO = 2
 # Fuentes de carga única: su dato es histórico y no vence.
 SIN_VENCIMIENTO = frozenset({"S3", "dengue_hist"})
