@@ -129,8 +129,11 @@ def _vacio(aviso: str) -> list[Lote]:
     return [Lote("S15", TABLA_DIARIO, CLAVE_DIARIO, [], aviso=aviso)]
 
 
-def _sumar(filas: list[dict], columnas: tuple[str, ...]) -> tuple[dict, int]:
+def _sumar(filas: list[dict], columnas: tuple[str, ...], estricto: bool = False) -> tuple[dict, int]:
     """Suma por columna solo las celdas legibles; None si ninguna se lee. Devuelve también cuántas celdas fueron ilegibles.
+
+    Con `estricto=True` basta una celda ilegible en el grupo para que esa columna quede None (la suma parcial
+    no se publica). Se usa donde la tabla no se cuadra contra ningún total (forma clínica).
 
     Una celda ilegible (vacía, '-', 's/d', '1.5'...) nunca vale 0: ese 0 sería un dato inventado.
     """
@@ -138,7 +141,7 @@ def _sumar(filas: list[dict], columnas: tuple[str, ...]) -> tuple[dict, int]:
     for c in columnas:
         valores = [f[c] for f in filas if f.get(c) is not None]
         ilegibles += len(filas) - len(valores)
-        suma[c] = sum(valores) if valores else None
+        suma[c] = sum(valores) if valores and not (estricto and len(valores) < len(filas)) else None
     return suma, ilegibles
 
 
@@ -225,7 +228,7 @@ def _forma_clinica(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> d
             por_ubigeo.setdefault(ubigeo, []).append(fila)
     ilegibles, por_forma = 0, {}
     for u, filas in por_ubigeo.items():
-        por_forma[u], n = _sumar(filas, columnas)
+        por_forma[u], n = _sumar(filas, columnas, estricto=True)
         ilegibles += n
     if ilegibles:
         avisos.append(_aviso_ilegibles("la tabla de forma clínica", ilegibles))

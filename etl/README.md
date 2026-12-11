@@ -4,7 +4,7 @@ Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Pe
 
 Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos. Hay una excepción: el pronóstico de WeatherAPI (S12) no puede conservarse más de 24 horas por sus condiciones de uso, así que al empezar cada corrida borra las filas extraídas hace más de 24 horas, aunque la descarga falle o venga vacía.
 
-Toda descarga pasa por `etl/common/descarga.py`: reintenta ante 429, 5xx y errores de red con esperas de 1, 2 y 4 segundos y corta cuerpos que superan el tope de tamaño de cada fuente. Si no se recupera, la fuente queda en `fallo_fuente`.
+Las descargas de S1, S2, S4b, S6, S7, S8, S12, S13, S14 y S16 pasan por `etl/common/descarga.py`: reintenta ante 429, 5xx y errores de red con esperas de 1, 2 y 4 segundos y corta cuerpos que superan el tope de tamaño de cada fuente. S3, S11 y S15 llaman a `pedir` (Fase 0) directamente: reintenta igual, pero sin ese tope salvo la sala de dengue. Si una descarga no se recupera, el resultado depende de la fuente: la mayoría queda en `fallo_fuente`; S8 recurre al comunicado de SENAMHI; S13 conserva las zonas anteriores de cada aviso y avisa; S4b deja el lote vacío, con aviso, si el ZIP o el PDF supera el tamaño permitido; S12 y S14 y el WFS de S13 dejan de pedir tras el primer fallo de red para no pasarse del tiempo del job.
 
 ## Cómo correrlo en local
 

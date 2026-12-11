@@ -576,3 +576,22 @@ def test_total_cero_no_dispara_la_advertencia(dim_real):
     corrida = _corrida(ctx.d1, "S15", "diario")
     assert "1 fila sin ubigeo" in corrida["error"] and "ADVERTENCIA" not in corrida["error"]
     assert "ADVERTENCIA" not in s15_dengue._aviso_sin_ubigeo("la tabla", [{"total_casos": 0}], 0)
+
+
+def test_forma_clinica_con_celdas_legibles_e_ilegibles_no_publica_la_suma_parcial(dim_real):
+    """Dos filas del mismo distrito: si una celda del grupo es ilegible, el valor de esa columna queda vacío."""
+    formas = [ENC_FORMA, FORMAS[0], ["AMAZONAS", "BAGUA", "BAGUA", "300", "600", "1.5", "900"],
+              ["AMAZONAS", "BAGUA", "BAGUA", "11", "19", "6", "36"], FORMAS[2]]
+    ctx = _ctx(dim_real, _cliente_sala(_html(formas=formas)))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert "1 celda ilegible" in corrida["error"] and "forma clínica" in corrida["error"]
+    fila = ctx.d1.consultar("SELECT * FROM fact_dengue_diario WHERE ubigeo = '010201'").filas[0]
+    assert (fila["con_signos_alarma"], fila["sin_signos_alarma"]) == (311, 619)   # grupos completos: se suman
+    assert fila["graves"] is None   # no se publica 6 como si fuera el total
+
+
+def test_sumar_estricto_deja_none_si_alguna_celda_del_grupo_es_ilegible():
+    filas = [{"a": 1, "b": 2}, {"a": None, "b": 3}]
+    assert s15_dengue._sumar(filas, ("a", "b"), estricto=True) == ({"a": None, "b": 5}, 1)
+    assert s15_dengue._sumar(filas, ("a", "b")) == ({"a": 1, "b": 5}, 1)
