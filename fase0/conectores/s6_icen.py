@@ -23,7 +23,7 @@ def validar(ctx: Contexto) -> ResultadoFuente:
     principal = rs if rs.ok else rh
     if not principal.ok:
         return ResultadoFuente(id="S6", nombre="ICEN (IGP)", url_principal=URL_HTTP, peticiones=peticiones,
-                               **campos_http(principal), veredicto="APTA CON FALLBACK",
+                               **campos_http(principal), veredicto="DESCARTADA",
                                motivo="Ni HTTP ni HTTPS respondieron. Fallback: S7 (RONI/Rnino34 de NOAA) y carga manual del ICEN desde el comunicado ENFEN.",
                                detalles=detalles, errores=[rs.error or "", rh.error or ""])
     texto = principal.texto()

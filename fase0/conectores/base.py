@@ -57,9 +57,46 @@ def campos_http(resp: Respuesta) -> dict[str, Any]:
     }
 
 
+def nombre_archivo_seguro(url: str) -> str:
+    """Nombre de archivo local a partir de una URL remota, sin rutas ni '..'."""
+    from urllib.parse import unquote
+    nombre = unquote(url.rsplit("/", 1)[-1]).replace("\\", "/").rsplit("/", 1)[-1]
+    import re
+    # Solo letras, dígitos, punto, guion y guion bajo: evita ':' (unidad o flujo NTFS en Windows).
+    nombre = re.sub(r"[^A-Za-z0-9._-]", "_", nombre).strip(". ")
+    return nombre or "descarga.bin"
+
+
 def antiguedad_dias(fecha: datetime | None, ahora: datetime) -> float | None:
     if fecha is None:
         return None
     if fecha.tzinfo is None:
         fecha = fecha.replace(tzinfo=timezone.utc)
     return round((ahora - fecha).total_seconds() / 86400, 2)
+
+
+def leer_clave(nombre: str) -> str | None:
+    """Clave de API desde el entorno o, en Windows, desde HKCU\\Environment (setx). Nunca se registra en logs."""
+    import os
+    valor = os.environ.get(nombre)
+    if valor:
+        return valor.strip()
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+            return str(winreg.QueryValueEx(k, nombre)[0]).strip() or None
+    except (ImportError, OSError):
+        return None
+
+
+def quitar_secreto(obj, secreto: str | None):
+    """Devuelve una copia de obj (dict, list o str) con el secreto reemplazado por ***."""
+    if not secreto:
+        return obj
+    if isinstance(obj, str):
+        return obj.replace(secreto, "***")
+    if isinstance(obj, list):
+        return [quitar_secreto(x, secreto) for x in obj]
+    if isinstance(obj, dict):
+        return {k: quitar_secreto(v, secreto) for k, v in obj.items()}
+    return obj

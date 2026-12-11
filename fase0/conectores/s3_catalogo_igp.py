@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timezone
 
 from conectores import dkan
-from conectores.base import Contexto, antiguedad_dias, campos_http
+from conectores.base import Contexto, antiguedad_dias, campos_http, nombre_archivo_seguro
 from http_util import crear_cliente, pedir
 from models import Esquema, ResultadoFuente
 
@@ -102,7 +102,7 @@ def validar(ctx: Contexto) -> ResultadoFuente:
                                    peticiones=peticiones, **campos_http(rs), veredicto="MANUAL",
                                    motivo="El dataset no tiene recurso CSV.", detalles=detalles)
         recurso = csvs[0]
-        destino = ctx.dir_descargas / "s3" / recurso.url.rsplit("/", 1)[-1].replace("%20", "_")
+        destino = ctx.dir_descargas / "s3" / nombre_archivo_seguro(recurso.url)
         rd = pedir(c, recurso.url, destino=destino)
         peticiones.append(rd.resumen())
     if not rd.ok:
@@ -112,6 +112,13 @@ def validar(ctx: Contexto) -> ResultadoFuente:
     contenido = destino.read_bytes()
     analisis = analizar_csv(contenido)
     detalles["csv"] = {k: v for k, v in analisis.items()}
+    esperadas = {"FECHA_UTC", "HORA_UTC", "LATITUD", "LONGITUD", "PROFUNDIDAD", "MAGNITUD"}
+    faltan = sorted(esperadas - {h.strip().upper() for h in analisis.get("encabezados") or []})
+    if not analisis.get("n_filas") or faltan:
+        return ResultadoFuente(id="S3", nombre="IGP Catálogo sísmico (datosabiertos.gob.pe)", url_principal=recurso.url,
+                               peticiones=peticiones, **campos_http(rd), veredicto="DESCARTADA",
+                               motivo=f"El archivo descargado no es el catálogo esperado (filas={analisis.get('n_filas')}, columnas faltantes={faltan}).",
+                               detalles=detalles)
     detalles["archivo_local_ignorado_por_git"] = str(destino.relative_to(ctx.dir_base))
     if ctx.guardar_fixtures:
         lineas = contenido.decode(analisis["codificacion"].replace("utf-8", "utf-8-sig")).splitlines()

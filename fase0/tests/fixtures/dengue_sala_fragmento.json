@@ -1,0 +1,214 @@
+{
+  "corte": {
+    "fecha": "2026-12-10",
+    "hora": "08:00",
+    "literal": "Acumulado al 10-12-2026  Hora de corte: 08:00"
+  },
+  "tablas": {
+    "indicadores_dengue_diario.xlsx": [
+      [
+        "N°",
+        "Departamento",
+        "Confirmados",
+        "Probables",
+        "Total de casos",
+        "%",
+        "Incidencia x 100 mil",
+        "En investigación",
+        "Relacionados a dengue",
+        "Total de fallecidos",
+        "% de fallecidos",
+        "Letalidad (%)"
+      ],
+      [
+        "1",
+        "AMAZONAS",
+        "3575",
+        "166",
+        "3741",
+        "2.4",
+        "855.15",
+        "0",
+        "6",
+        "6",
+        "2.5",
+        "0.16"
+      ],
+      [
+        "2",
+        "ANCASH",
+        "5298",
+        "1032",
+        "6330",
+        "4.1",
+        "526.88",
+        "3",
+        "10",
+        "13",
+        "5.5",
+        "0.21"
+      ],
+      [
+        "3",
+        "APURIMAC",
+        "10",
+        "11",
+        "21",
+        "0",
+        "5",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "4",
+        "AREQUIPA",
+        "3",
+        "11",
+        "14",
+        "0",
+        "0.85",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "5",
+        "AYACUCHO",
+        "85",
+        "12",
+        "97",
+        "0.1",
+        "14.59",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "indicadores_dengue_diario_distrito.xlsx": [
+      [
+        "Departamento",
+        "Provincia",
+        "Distrito",
+        "Casos*",
+        "Incidencia* x100mil",
+        "Fallecidos*"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "ARAMANGO",
+        "153",
+        "1548.43",
+        "0"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "BAGUA",
+        "936",
+        "3071.17",
+        "1"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "COPALLIN",
+        "54",
+        "1196.81",
+        "0"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "EL PARCO",
+        "16",
+        "1200.3",
+        "0"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "IMAZA",
+        "365",
+        "1034.61",
+        "0"
+      ]
+    ],
+    "casos_dengue_forma_clinica.xlsx": [
+      [
+        "Departamento",
+        "Provincia",
+        "Distrito",
+        "Con signos de alarma",
+        "Sin signos de alarma",
+        "Grave",
+        "Total"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "ARAMANGO",
+        "28",
+        "125",
+        "0",
+        "153"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "BAGUA",
+        "311",
+        "619",
+        "6",
+        "936"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "COPALLIN",
+        "9",
+        "44",
+        "1",
+        "54"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "EL PARCO",
+        "7",
+        "9",
+        "0",
+        "16"
+      ],
+      [
+        "AMAZONAS",
+        "BAGUA",
+        "IMAZA",
+        "20",
+        "345",
+        "0",
+        "365"
+      ]
+    ],
+    "defunciones_dengue.xlsx": [
+      [
+        "edad",
+        "sexo",
+        "grupo_edad",
+        "departamento",
+        "provincia",
+        "distrito",
+        "tipo_dx",
+        "diagnostic",
+        "fecha_def"
+      ]
+    ]
+  }
+}

@@ -63,11 +63,13 @@ def validar(ctx: Contexto) -> ResultadoFuente:
         mas_reciente = datetime.fromisoformat(resumen["mas_reciente"]["fecha_utc"])
     coincide = conteo is not None and conteo.count == len(fc.features)
     detalles["count_coincide_con_query"] = coincide
-    veredicto = "APTA"
+    veredicto = "APTA" if coincide else "APTA CON FALLBACK"
     motivo = (f"HTTP {r.status}, {len(fc.features)} eventos validados contra el modelo; "
               f"endpoint count={'%d' % conteo.count if conteo else 'no disponible'}.")
     if conteo is None:
         motivo += " El endpoint count no respondió como se esperaba."
+    elif not coincide:
+        motivo += " El endpoint count no coincide con query (puede deberse a un sismo nuevo entre ambas llamadas)."
     return ResultadoFuente(
         **base,
         n_registros=len(fc.features),

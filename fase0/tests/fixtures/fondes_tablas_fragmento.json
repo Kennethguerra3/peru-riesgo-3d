@@ -1,0 +1,3394 @@
+{
+  "texto_pagina1": "Relación de distritos actualizados en peligro y/o riesgo alto y/o riesgo muy alto en el marco del FONDES\nActualizado al 05 de noviembre del 2026\nNIVEL DE PELIGRO Y/O\nN° DEPARTAMENTO PROVINCIA DISTRITO UBIGEO RIESGO SIGRID DOCUMENTO SUSTENTO\n(actualizado)\n1 AMAZONAS CHACHAPOYAS CHACHAPOYAS 010101 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n2 AMAZONAS CHACHAPOYAS ASUNCION 010102 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n3 AMAZONAS CHACHAPOYAS BALSAS 010103 Medio Oficio N° 00072-2026-CENEPRED/J\n4 AMAZONAS CHACHAPOYAS CHETO 010104 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n5 AMAZONAS CHACHAPOYAS CHILIQUIN 010105 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n6 AMAZONAS CHACHAPOYAS CHUQUIBAMBA 010106 Medio Oficio N° 00072-2026-CENEPRED/J\n7 AMAZONAS CHACHAPOYAS GRANADA 010107 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n8 AMAZONAS CHACHAPOYAS HUANCAS 010108 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n9 AMAZONAS CHACHAPOYAS LA JALCA 010109 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n10 AMAZONAS CHACHAPOYAS LEIMEBAMBA 010110 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n11 AMAZONAS CHACHAPOYAS LEVANTO 010111 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n12 AMAZONAS CHACHAPOYAS MAGDALENA 010112 Muy Alto Estudio de evaluación de riesgo\n13 AMAZONAS CHACHAPOYAS MARISCAL CASTILLA 010113 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n14 AMAZONAS CHACHAPOYAS MOLINOPAMPA 010114 Muy Alto Oficio N° 0537-2026-ANA-J\n15 AMAZONAS CHACHAPOYAS MONTEVIDEO 010115 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n16 AMAZONAS CHACHAPOYAS OLLEROS 010116 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n17 AMAZONAS CHACHAPOYAS QUINJALCA 010117 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n18 AMAZONAS CHACHAPOYAS SAN FRANCISCO DE DAGUAS 010118 Muy Alto Estudio de evaluación de riesgo\n19 AMAZONAS CHACHAPOYAS SAN ISIDRO DE MAINO 010119 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n20 AMAZONAS CHACHAPOYAS SOLOCO 010120 Muy Alto Oficio N° 00072-2026-CENEPRED/J\n21 AMAZONAS CHACHAPOYAS SONCHE 010121 Muy Alto Oficio N° 0809-2026-ANA-J\n22 AMAZONAS BAGUA BAGUA 010201 Alto Oficio N° 00072-2026-CENEPRED/J\n23 AMAZONAS BAGUA ARAMANGO 010202 Alto Oficio N° 00072-2026-CENEPRED/J\n24 AMAZONAS BAGUA COPALLIN 010203 Medio Oficio N° 00072-2026-CENEPRED/J\n25 AMAZONAS BAGUA EL PARCO 010204 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n26 AMAZONAS BAGUA IMAZA 010205 Muy Alto Oficio N° 00072-2026-CENEPRED/J\n27 AMAZONAS BAGUA LA PECA 010206 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n28 AMAZONAS BONGARA JUMBILLA 010301 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n29 AMAZONAS BONGARA CHISQUILLA 010302 Alto Oficio N° 0861-2026-ANA-J\n30 AMAZONAS BONGARA CHURUJA 010303 Bajo Oficio N° 00072-2026-CENEPRED/J\n31 AMAZONAS BONGARA COROSHA 010304 Bajo Oficio N° 00072-2026-CENEPRED/J\n32 AMAZONAS BONGARA CUISPES 010305 Bajo Oficio N° 00072-2026-CENEPRED/J\n33 AMAZONAS BONGARA FLORIDA 010306 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n34 AMAZONAS BONGARA JAZAN 010307 Alto Estudio de evaluación de riesgo\n35 AMAZONAS BONGARA RECTA 010308 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n36 AMAZONAS BONGARA SAN CARLOS 010309 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n37 AMAZONAS BONGARA SHIPASBAMBA 010310 Muy Alto Oficio N° 00072-2026-CENEPRED/J\n38 AMAZONAS BONGARA VALERA 010311 Muy Alto Oficio N° 0465-2026-ANA-J\n39 AMAZONAS BONGARA YAMBRASBAMBA 010312 Alto Oficio N° 0537-2026-ANA-J\n40 AMAZONAS CONDORCANQUI NIEVA 010401 Alto Oficio N° 00072-2026-CENEPRED/J\n41 AMAZONAS CONDORCANQUI EL CENEPA 010402 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n42 AMAZONAS CONDORCANQUI RIO SANTIAGO 010403 Bajo Oficio N° 00072-2026-CENEPRED/J\n43 AMAZONAS LUYA LAMUD 010501 Bajo Oficio N° 00072-2026-CENEPRED/J\n44 AMAZONAS LUYA CAMPORREDONDO 010502 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n45 AMAZONAS LUYA COCABAMBA 010503 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n46 AMAZONAS LUYA COLCAMAR 010504 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n47 AMAZONAS LUYA CONILA 010505 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n48 AMAZONAS LUYA INGUILPATA 010506 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n49 AMAZONAS LUYA LONGUITA 010507 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n50 AMAZONAS LUYA LONYA CHICO 010508 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n51 AMAZONAS LUYA LUYA 010509 Muy Alto Oficio N° 00072-2026-CENEPRED/J\n52 AMAZONAS LUYA LUYA VIEJO 010510 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n53 AMAZONAS LUYA MARIA 010511 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n54 AMAZONAS LUYA OCALLI 010512 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n55 AMAZONAS LUYA OCUMAL 010513 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n56 AMAZONAS LUYA PISUQUIA 010514 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n57 AMAZONAS LUYA PROVIDENCIA 010515 Bajo Oficio N° 00072-2026-CENEPRED/J\n58 AMAZONAS LUYA SAN CRISTOBAL 010516 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n59 AMAZONAS LUYA SAN FRANCISCO DEL YESO 010517 Muy Alto Oficio N° 00072-2026-CENEPRED/J\n60 AMAZONAS LUYA SAN JERONIMO 010518 Muy Bajo Oficio N° 00072-2026-CENEPRED/J\n61 AMAZONAS LUYA SAN JUAN DE LOPECANCHA 010519 Bajo Oficio N° 00072-2026-CENEPRED/J",
+  "paginas": {
+    "1": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "CHACHAPOYAS",
+        "010101",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "2",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "ASUNCION",
+        "010102",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "3",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "BALSAS",
+        "010103",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "4",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "CHETO",
+        "010104",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "5",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "CHILIQUIN",
+        "010105",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "6",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "CHUQUIBAMBA",
+        "010106",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "7",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "GRANADA",
+        "010107",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "8",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "HUANCAS",
+        "010108",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "9",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "LA JALCA",
+        "010109",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "10",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "LEIMEBAMBA",
+        "010110",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "11",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "LEVANTO",
+        "010111",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "12",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "MAGDALENA",
+        "010112",
+        "Muy Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "13",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "MARISCAL CASTILLA",
+        "010113",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "14",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "MOLINOPAMPA",
+        "010114",
+        "Muy Alto",
+        "Oficio N° 0537-2026-ANA-J"
+      ],
+      [
+        "15",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "MONTEVIDEO",
+        "010115",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "16",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "OLLEROS",
+        "010116",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "17",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "QUINJALCA",
+        "010117",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "18",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "SAN FRANCISCO DE DAGUAS",
+        "010118",
+        "Muy Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "19",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "SAN ISIDRO DE MAINO",
+        "010119",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "20",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "SOLOCO",
+        "010120",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "21",
+        "AMAZONAS",
+        "CHACHAPOYAS",
+        "SONCHE",
+        "010121",
+        "Muy Alto",
+        "Oficio N° 0809-2026-ANA-J"
+      ],
+      [
+        "22",
+        "AMAZONAS",
+        "BAGUA",
+        "BAGUA",
+        "010201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "23",
+        "AMAZONAS",
+        "BAGUA",
+        "ARAMANGO",
+        "010202",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "24",
+        "AMAZONAS",
+        "BAGUA",
+        "COPALLIN",
+        "010203",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "25",
+        "AMAZONAS",
+        "BAGUA",
+        "EL PARCO",
+        "010204",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "26",
+        "AMAZONAS",
+        "BAGUA",
+        "IMAZA",
+        "010205",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "27",
+        "AMAZONAS",
+        "BAGUA",
+        "LA PECA",
+        "010206",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "28",
+        "AMAZONAS",
+        "BONGARA",
+        "JUMBILLA",
+        "010301",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "29",
+        "AMAZONAS",
+        "BONGARA",
+        "CHISQUILLA",
+        "010302",
+        "Alto",
+        "Oficio N° 0861-2026-ANA-J"
+      ],
+      [
+        "30",
+        "AMAZONAS",
+        "BONGARA",
+        "CHURUJA",
+        "010303",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "31",
+        "AMAZONAS",
+        "BONGARA",
+        "COROSHA",
+        "010304",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "32",
+        "AMAZONAS",
+        "BONGARA",
+        "CUISPES",
+        "010305",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "33",
+        "AMAZONAS",
+        "BONGARA",
+        "FLORIDA",
+        "010306",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "34",
+        "AMAZONAS",
+        "BONGARA",
+        "JAZAN",
+        "010307",
+        "Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "35",
+        "AMAZONAS",
+        "BONGARA",
+        "RECTA",
+        "010308",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "36",
+        "AMAZONAS",
+        "BONGARA",
+        "SAN CARLOS",
+        "010309",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "37",
+        "AMAZONAS",
+        "BONGARA",
+        "SHIPASBAMBA",
+        "010310",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "38",
+        "AMAZONAS",
+        "BONGARA",
+        "VALERA",
+        "010311",
+        "Muy Alto",
+        "Oficio N° 0465-2026-ANA-J"
+      ],
+      [
+        "39",
+        "AMAZONAS",
+        "BONGARA",
+        "YAMBRASBAMBA",
+        "010312",
+        "Alto",
+        "Oficio N° 0537-2026-ANA-J"
+      ],
+      [
+        "40",
+        "AMAZONAS",
+        "CONDORCANQUI",
+        "NIEVA",
+        "010401",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "41",
+        "AMAZONAS",
+        "CONDORCANQUI",
+        "EL CENEPA",
+        "010402",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "42",
+        "AMAZONAS",
+        "CONDORCANQUI",
+        "RIO SANTIAGO",
+        "010403",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "43",
+        "AMAZONAS",
+        "LUYA",
+        "LAMUD",
+        "010501",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "44",
+        "AMAZONAS",
+        "LUYA",
+        "CAMPORREDONDO",
+        "010502",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "45",
+        "AMAZONAS",
+        "LUYA",
+        "COCABAMBA",
+        "010503",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "46",
+        "AMAZONAS",
+        "LUYA",
+        "COLCAMAR",
+        "010504",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "47",
+        "AMAZONAS",
+        "LUYA",
+        "CONILA",
+        "010505",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "48",
+        "AMAZONAS",
+        "LUYA",
+        "INGUILPATA",
+        "010506",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "49",
+        "AMAZONAS",
+        "LUYA",
+        "LONGUITA",
+        "010507",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "50",
+        "AMAZONAS",
+        "LUYA",
+        "LONYA CHICO",
+        "010508",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "51",
+        "AMAZONAS",
+        "LUYA",
+        "LUYA",
+        "010509",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "52",
+        "AMAZONAS",
+        "LUYA",
+        "LUYA VIEJO",
+        "010510",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "53",
+        "AMAZONAS",
+        "LUYA",
+        "MARIA",
+        "010511",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "54",
+        "AMAZONAS",
+        "LUYA",
+        "OCALLI",
+        "010512",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "55",
+        "AMAZONAS",
+        "LUYA",
+        "OCUMAL",
+        "010513",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "56",
+        "AMAZONAS",
+        "LUYA",
+        "PISUQUIA",
+        "010514",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "57",
+        "AMAZONAS",
+        "LUYA",
+        "PROVIDENCIA",
+        "010515",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "58",
+        "AMAZONAS",
+        "LUYA",
+        "SAN CRISTOBAL",
+        "010516",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "59",
+        "AMAZONAS",
+        "LUYA",
+        "SAN FRANCISCO DEL YESO",
+        "010517",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "60",
+        "AMAZONAS",
+        "LUYA",
+        "SAN JERONIMO",
+        "010518",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "61",
+        "AMAZONAS",
+        "LUYA",
+        "SAN JUAN DE LOPECANCHA",
+        "010519",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "8": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "428",
+        "AREQUIPA",
+        "ISLAY",
+        "MOLLENDO",
+        "040701",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "429",
+        "AREQUIPA",
+        "ISLAY",
+        "COCACHACRA",
+        "040702",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "430",
+        "AREQUIPA",
+        "ISLAY",
+        "DEAN VALDIVIA",
+        "040703",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "431",
+        "AREQUIPA",
+        "ISLAY",
+        "ISLAY",
+        "040704",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "432",
+        "AREQUIPA",
+        "ISLAY",
+        "MEJIA",
+        "040705",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "433",
+        "AREQUIPA",
+        "ISLAY",
+        "PUNTA DE BOMBON",
+        "040706",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "434",
+        "AREQUIPA",
+        "LA UNION",
+        "COTAHUASI",
+        "040801",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "435",
+        "AREQUIPA",
+        "LA UNION",
+        "ALCA",
+        "040802",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "436",
+        "AREQUIPA",
+        "LA UNION",
+        "CHARCANA",
+        "040803",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "437",
+        "AREQUIPA",
+        "LA UNION",
+        "HUAYNACOTAS",
+        "040804",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "438",
+        "AREQUIPA",
+        "LA UNION",
+        "PAMPAMARCA",
+        "040805",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "439",
+        "AREQUIPA",
+        "LA UNION",
+        "PUYCA",
+        "040806",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "440",
+        "AREQUIPA",
+        "LA UNION",
+        "QUECHUALLA",
+        "040807",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "441",
+        "AREQUIPA",
+        "LA UNION",
+        "SAYLA",
+        "040808",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "442",
+        "AREQUIPA",
+        "LA UNION",
+        "TAURIA",
+        "040809",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "443",
+        "AREQUIPA",
+        "LA UNION",
+        "TOMEPAMPA",
+        "040810",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "444",
+        "AREQUIPA",
+        "LA UNION",
+        "TORO",
+        "040811",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "445",
+        "AYACUCHO",
+        "HUAMANGA",
+        "AYACUCHO",
+        "050101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "446",
+        "AYACUCHO",
+        "HUAMANGA",
+        "ACOCRO",
+        "050102",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "447",
+        "AYACUCHO",
+        "HUAMANGA",
+        "ACOS VINCHOS",
+        "050103",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "448",
+        "AYACUCHO",
+        "HUAMANGA",
+        "CARMEN ALTO",
+        "050104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "449",
+        "AYACUCHO",
+        "HUAMANGA",
+        "CHIARA",
+        "050105",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "450",
+        "AYACUCHO",
+        "HUAMANGA",
+        "OCROS",
+        "050106",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "451",
+        "AYACUCHO",
+        "HUAMANGA",
+        "PACAYCASA",
+        "050107",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "452",
+        "AYACUCHO",
+        "HUAMANGA",
+        "QUINUA",
+        "050108",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "453",
+        "AYACUCHO",
+        "HUAMANGA",
+        "SAN JOSE DE TICLLAS",
+        "050109",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "454",
+        "AYACUCHO",
+        "HUAMANGA",
+        "SAN JUAN BAUTISTA",
+        "050110",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "455",
+        "AYACUCHO",
+        "HUAMANGA",
+        "SANTIAGO DE PISCHA",
+        "050111",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "456",
+        "AYACUCHO",
+        "HUAMANGA",
+        "SOCOS",
+        "050112",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "457",
+        "AYACUCHO",
+        "HUAMANGA",
+        "TAMBILLO",
+        "050113",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "458",
+        "AYACUCHO",
+        "HUAMANGA",
+        "VINCHOS",
+        "050114",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "459",
+        "AYACUCHO",
+        "HUAMANGA",
+        "JESUS NAZARENO",
+        "050115",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "460",
+        "AYACUCHO",
+        "HUAMANGA",
+        "ANDRES AVELINO CACERES DORRE",
+        "GAR0A5Y0116",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "461",
+        "AYACUCHO",
+        "CANGALLO",
+        "CANGALLO",
+        "050201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "462",
+        "AYACUCHO",
+        "CANGALLO",
+        "CHUSCHI",
+        "050202",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "463",
+        "AYACUCHO",
+        "CANGALLO",
+        "LOS MOROCHUCOS",
+        "050203",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "464",
+        "AYACUCHO",
+        "CANGALLO",
+        "MARIA PARADO DE BELLIDO",
+        "050204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "465",
+        "AYACUCHO",
+        "CANGALLO",
+        "PARAS",
+        "050205",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "466",
+        "AYACUCHO",
+        "CANGALLO",
+        "TOTOS",
+        "050206",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "467",
+        "AYACUCHO",
+        "HUANCA SANCOS",
+        "SANCOS",
+        "050301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "468",
+        "AYACUCHO",
+        "HUANCA SANCOS",
+        "CARAPO",
+        "050302",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "469",
+        "AYACUCHO",
+        "HUANCA SANCOS",
+        "SACSAMARCA",
+        "050303",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "470",
+        "AYACUCHO",
+        "HUANCA SANCOS",
+        "SANTIAGO DE LUCANAMARCA",
+        "050304",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "471",
+        "AYACUCHO",
+        "HUANTA",
+        "HUANTA",
+        "050401",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "472",
+        "AYACUCHO",
+        "HUANTA",
+        "AYAHUANCO",
+        "050402",
+        "Muy Alto",
+        "Oficio N° 1425-2025-ANA-J"
+      ],
+      [
+        "473",
+        "AYACUCHO",
+        "HUANTA",
+        "HUAMANGUILLA",
+        "050403",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "474",
+        "AYACUCHO",
+        "HUANTA",
+        "IGUAIN",
+        "050404",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "475",
+        "AYACUCHO",
+        "HUANTA",
+        "LURICOCHA",
+        "050405",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "476",
+        "AYACUCHO",
+        "HUANTA",
+        "SANTILLANA",
+        "050406",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "477",
+        "AYACUCHO",
+        "HUANTA",
+        "SIVIA",
+        "050407",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "478",
+        "AYACUCHO",
+        "HUANTA",
+        "LLOCHEGUA",
+        "050408",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "479",
+        "AYACUCHO",
+        "HUANTA",
+        "CANAYRE",
+        "050409",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "480",
+        "AYACUCHO",
+        "HUANTA",
+        "UCHURACCAY",
+        "050410",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "481",
+        "AYACUCHO",
+        "HUANTA",
+        "PUCACOLPA",
+        "050411",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "482",
+        "AYACUCHO",
+        "HUANTA",
+        "CHACA",
+        "050412",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "483",
+        "AYACUCHO",
+        "HUANTA",
+        "PUTIS",
+        "050413",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "484",
+        "AYACUCHO",
+        "LA MAR",
+        "SAN MIGUEL",
+        "050501",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "485",
+        "AYACUCHO",
+        "LA MAR",
+        "ANCO",
+        "050502",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "486",
+        "AYACUCHO",
+        "LA MAR",
+        "AYNA",
+        "050503",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "487",
+        "AYACUCHO",
+        "LA MAR",
+        "CHILCAS",
+        "050504",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "488",
+        "AYACUCHO",
+        "LA MAR",
+        "CHUNGUI",
+        "050505",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "20": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1160",
+        "JUNIN",
+        "YAULI",
+        "SANTA BARBARA DE CARHUACAYA",
+        "N 120807",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1161",
+        "JUNIN",
+        "YAULI",
+        "SANTA ROSA DE SACCO",
+        "120808",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1162",
+        "JUNIN",
+        "YAULI",
+        "SUITUCANCHA",
+        "120809",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1163",
+        "JUNIN",
+        "YAULI",
+        "YAULI",
+        "120810",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1164",
+        "JUNIN",
+        "CHUPACA",
+        "CHUPACA",
+        "120901",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1165",
+        "JUNIN",
+        "CHUPACA",
+        "AHUAC",
+        "120902",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1166",
+        "JUNIN",
+        "CHUPACA",
+        "CHONGOS BAJO",
+        "120903",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1167",
+        "JUNIN",
+        "CHUPACA",
+        "HUACHAC",
+        "120904",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1168",
+        "JUNIN",
+        "CHUPACA",
+        "HUAMANCACA CHICO",
+        "120905",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1169",
+        "JUNIN",
+        "CHUPACA",
+        "SAN JUAN DE ISCOS",
+        "120906",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1170",
+        "JUNIN",
+        "CHUPACA",
+        "SAN JUAN DE JARPA",
+        "120907",
+        "Alto",
+        "Oficio N° 0115-2026-ANA-J"
+      ],
+      [
+        "1171",
+        "JUNIN",
+        "CHUPACA",
+        "TRES DE DICIEMBRE",
+        "120908",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1172",
+        "JUNIN",
+        "CHUPACA",
+        "YANACANCHA",
+        "120909",
+        "Alto",
+        "Oficio N° 0115-2026-ANA-J"
+      ],
+      [
+        "1173",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "TRUJILLO",
+        "130101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1174",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "EL PORVENIR",
+        "130102",
+        "Muy Alto",
+        "Oficio N° 0097-2026-ANA-J"
+      ],
+      [
+        "1175",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "FLORENCIA DE MORA",
+        "130103",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1176",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "HUANCHACO",
+        "130104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1177",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "LA ESPERANZA",
+        "130105",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1178",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "LAREDO",
+        "130106",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1179",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "MOCHE",
+        "130107",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1180",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "POROTO",
+        "130108",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1181",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "SALAVERRY",
+        "130109",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1182",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "SIMBAL",
+        "130110",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1183",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "VICTOR LARCO HERRERA",
+        "130111",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1184",
+        "LA LIBERTAD",
+        "TRUJILLO",
+        "ALTO TRUJILLO",
+        "130112",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1185",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "ASCOPE",
+        "130201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1186",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "CHICAMA",
+        "130202",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1187",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "CHOCOPE",
+        "130203",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1188",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "MAGDALENA DE CAO",
+        "130204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1189",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "PAIJAN",
+        "130205",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1190",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "RAZURI",
+        "130206",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1191",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "SANTIAGO DE CAO",
+        "130207",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1192",
+        "LA LIBERTAD",
+        "ASCOPE",
+        "CASA GRANDE",
+        "130208",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1193",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "BOLIVAR",
+        "130301",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1194",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "BAMBAMARCA",
+        "130302",
+        "Muy Alto",
+        "Oficio N° 1450-2025-ANA-J"
+      ],
+      [
+        "1195",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "CONDORMARCA",
+        "130303",
+        "Muy Alto",
+        "Oficio N° 1450-2025-ANA-J"
+      ],
+      [
+        "1196",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "LONGOTEA",
+        "130304",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1197",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "UCHUMARCA",
+        "130305",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1198",
+        "LA LIBERTAD",
+        "BOLIVAR",
+        "UCUNCHA",
+        "130306",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1199",
+        "LA LIBERTAD",
+        "CHEPEN",
+        "CHEPEN",
+        "130401",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1200",
+        "LA LIBERTAD",
+        "CHEPEN",
+        "PACANGA",
+        "130402",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1201",
+        "LA LIBERTAD",
+        "CHEPEN",
+        "PUEBLO NUEVO",
+        "130403",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1202",
+        "LA LIBERTAD",
+        "JULCAN",
+        "JULCAN",
+        "130501",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1203",
+        "LA LIBERTAD",
+        "JULCAN",
+        "CALAMARCA",
+        "130502",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1204",
+        "LA LIBERTAD",
+        "JULCAN",
+        "CARABAMBA",
+        "130503",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1205",
+        "LA LIBERTAD",
+        "JULCAN",
+        "HUASO",
+        "130504",
+        "Muy Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "1206",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "OTUZCO",
+        "130601",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1207",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "AGALLPAMPA",
+        "130602",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1208",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "CHARAT",
+        "130604",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1209",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "HUARANCHAL",
+        "130605",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1210",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "LA CUESTA",
+        "130606",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1211",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "MACHE",
+        "130608",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1212",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "PARANDAY",
+        "130610",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1213",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "SALPO",
+        "130611",
+        "Alto",
+        "Oficio N° 1294-2026-ANA-J"
+      ],
+      [
+        "1214",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "SINSICAP",
+        "130613",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1215",
+        "LA LIBERTAD",
+        "OTUZCO",
+        "USQUIL",
+        "130614",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1216",
+        "LA LIBERTAD",
+        "PACASMAYO",
+        "SAN PEDRO DE LLOC",
+        "130701",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1217",
+        "LA LIBERTAD",
+        "PACASMAYO",
+        "GUADALUPE",
+        "130702",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1218",
+        "LA LIBERTAD",
+        "PACASMAYO",
+        "JEQUETEPEQUE",
+        "130703",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1219",
+        "LA LIBERTAD",
+        "PACASMAYO",
+        "PACASMAYO",
+        "130704",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1220",
+        "LA LIBERTAD",
+        "PACASMAYO",
+        "SAN JOSE",
+        "130705",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "21": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1221",
+        "LA LIBERTAD",
+        "PATAZ",
+        "TAYABAMBA",
+        "130801",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1222",
+        "LA LIBERTAD",
+        "PATAZ",
+        "BULDIBUYO",
+        "130802",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1223",
+        "LA LIBERTAD",
+        "PATAZ",
+        "CHILLIA",
+        "130803",
+        "Alto",
+        "Oficio N° 1490-2025-ANA-J"
+      ],
+      [
+        "1224",
+        "LA LIBERTAD",
+        "PATAZ",
+        "HUANCASPATA",
+        "130804",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1225",
+        "LA LIBERTAD",
+        "PATAZ",
+        "HUAYLILLAS",
+        "130805",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1226",
+        "LA LIBERTAD",
+        "PATAZ",
+        "HUAYO",
+        "130806",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1227",
+        "LA LIBERTAD",
+        "PATAZ",
+        "ONGON",
+        "130807",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1228",
+        "LA LIBERTAD",
+        "PATAZ",
+        "PARCOY",
+        "130808",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1229",
+        "LA LIBERTAD",
+        "PATAZ",
+        "PATAZ",
+        "130809",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1230",
+        "LA LIBERTAD",
+        "PATAZ",
+        "PIAS",
+        "130810",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1231",
+        "LA LIBERTAD",
+        "PATAZ",
+        "SANTIAGO DE CHALLAS",
+        "130811",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1232",
+        "LA LIBERTAD",
+        "PATAZ",
+        "TAURIJA",
+        "130812",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1233",
+        "LA LIBERTAD",
+        "PATAZ",
+        "URPAY",
+        "130813",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1234",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "HUAMACHUCO",
+        "130901",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1235",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "CHUGAY",
+        "130902",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1236",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "COCHORCO",
+        "130903",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1237",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "CURGOS",
+        "130904",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1238",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "MARCABAL",
+        "130905",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1239",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "SANAGORAN",
+        "130906",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1240",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "SARIN",
+        "130907",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1241",
+        "LA LIBERTAD",
+        "SANCHEZ CARRION",
+        "SARTIMBAMBA",
+        "130908",
+        "Muy Alto",
+        "Oficio N° 1161-2026-ANA-J"
+      ],
+      [
+        "1242",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "SANTIAGO DE CHUCO",
+        "131001",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1243",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "ANGASMARCA",
+        "131002",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1244",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "CACHICADAN",
+        "131003",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1245",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "MOLLEBAMBA",
+        "131004",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1246",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "MOLLEPATA",
+        "131005",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1247",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "QUIRUVILCA",
+        "131006",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1248",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "SANTA CRUZ DE CHUCA",
+        "131007",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1249",
+        "LA LIBERTAD",
+        "SANTIAGO DE CHUCO",
+        "SITABAMBA",
+        "131008",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1250",
+        "LA LIBERTAD",
+        "GRAN CHIMU",
+        "CASCAS",
+        "131101",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1251",
+        "LA LIBERTAD",
+        "GRAN CHIMU",
+        "LUCMA",
+        "131102",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1252",
+        "LA LIBERTAD",
+        "GRAN CHIMU",
+        "MARMOT",
+        "131103",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1253",
+        "LA LIBERTAD",
+        "GRAN CHIMU",
+        "SAYAPULLO",
+        "131104",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1254",
+        "LA LIBERTAD",
+        "VIRU",
+        "VIRU",
+        "131201",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1255",
+        "LA LIBERTAD",
+        "VIRU",
+        "CHAO",
+        "131202",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1256",
+        "LA LIBERTAD",
+        "VIRU",
+        "GUADALUPITO",
+        "131203",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1257",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "CHICLAYO",
+        "140101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1258",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "CHONGOYAPE",
+        "140102",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1259",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "ETEN",
+        "140103",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1260",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "ETEN PUERTO",
+        "140104",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1261",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "JOSE LEONARDO ORTIZ",
+        "140105",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1262",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "LA VICTORIA",
+        "140106",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1263",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "LAGUNAS",
+        "140107",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1264",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "MONSEFU",
+        "140108",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1265",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "NUEVA ARICA",
+        "140109",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1266",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "OYOTUN",
+        "140110",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1267",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "PICSI",
+        "140111",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1268",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "PIMENTEL",
+        "140112",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1269",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "REQUE",
+        "140113",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1270",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "SANTA ROSA",
+        "140114",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1271",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "SAÑA",
+        "140115",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1272",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "CAYALTI",
+        "140116",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1273",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "PATAPO",
+        "140117",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1274",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "POMALCA",
+        "140118",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1275",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "PUCALA",
+        "140119",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1276",
+        "LAMBAYEQUE",
+        "CHICLAYO",
+        "TUMAN",
+        "140120",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1277",
+        "LAMBAYEQUE",
+        "FERREÑAFE",
+        "FERREÑAFE",
+        "140201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1278",
+        "LAMBAYEQUE",
+        "FERREÑAFE",
+        "CAÑARIS",
+        "140202",
+        "Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "1279",
+        "LAMBAYEQUE",
+        "FERREÑAFE",
+        "INCAHUASI",
+        "140203",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1280",
+        "LAMBAYEQUE",
+        "FERREÑAFE",
+        "MANUEL ANTONIO MESONES MUR",
+        "O 140204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1281",
+        "LAMBAYEQUE",
+        "FERREÑAFE",
+        "PITIPO",
+        "140205",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "26": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1526",
+        "MADRE DE DIOS",
+        "MANU",
+        "MADRE DE DIOS",
+        "170203",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1527",
+        "MADRE DE DIOS",
+        "MANU",
+        "HUEPETUHE",
+        "170204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1528",
+        "MADRE DE DIOS",
+        "TAHUAMANU",
+        "IÑAPARI",
+        "170301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1529",
+        "MADRE DE DIOS",
+        "TAHUAMANU",
+        "IBERIA",
+        "170302",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1530",
+        "MADRE DE DIOS",
+        "TAHUAMANU",
+        "TAHUAMANU",
+        "170303",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1531",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "MOQUEGUA",
+        "180101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1532",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "CARUMAS",
+        "180102",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1533",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "CUCHUMBAYA",
+        "180103",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1534",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "SAMEGUA",
+        "180104",
+        "Muy Alto",
+        "Oficio N° 1155-2026-ANA-J"
+      ],
+      [
+        "1535",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "SAN CRISTOBAL",
+        "180105",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1536",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "TORATA",
+        "180106",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1537",
+        "MOQUEGUA",
+        "MARISCAL NIETO",
+        "SAN ANTONIO",
+        "180107",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1538",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "OMATE",
+        "180201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1539",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "CHOJATA",
+        "180202",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1540",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "COALAQUE",
+        "180203",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1541",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "ICHUÑA",
+        "180204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1542",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "LA CAPILLA",
+        "180205",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1543",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "LLOQUE",
+        "180206",
+        "Muy Alto",
+        "Oficio N° 1489-2025-ANA-J"
+      ],
+      [
+        "1544",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "MATALAQUE",
+        "180207",
+        "Muy Alto",
+        "Oficio N° 1155-2026-ANA-J"
+      ],
+      [
+        "1545",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "PUQUINA",
+        "180208",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1546",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "QUINISTAQUILLAS",
+        "180209",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1547",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "UBINAS",
+        "180210",
+        "Muy Alto",
+        "Oficio N° 0243-2026-ANA-J"
+      ],
+      [
+        "1548",
+        "MOQUEGUA",
+        "GENERAL SANCHEZ CERRO",
+        "YUNGA",
+        "180211",
+        "Muy Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "1549",
+        "MOQUEGUA",
+        "ILO",
+        "ILO",
+        "180301",
+        "Alto",
+        "Oficio N° 1186-2026-ANA-J"
+      ],
+      [
+        "1550",
+        "MOQUEGUA",
+        "ILO",
+        "EL ALGARROBAL",
+        "180302",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1551",
+        "MOQUEGUA",
+        "ILO",
+        "PACOCHA",
+        "180303",
+        "Alto",
+        "Estudio de evaluación de riesgo"
+      ],
+      [
+        "1552",
+        "PASCO",
+        "PASCO",
+        "CHAUPIMARCA",
+        "190101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1553",
+        "PASCO",
+        "PASCO",
+        "HUACHON",
+        "190102",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1554",
+        "PASCO",
+        "PASCO",
+        "HUARIACA",
+        "190103",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1555",
+        "PASCO",
+        "PASCO",
+        "HUAYLLAY",
+        "190104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1556",
+        "PASCO",
+        "PASCO",
+        "NINACACA",
+        "190105",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1557",
+        "PASCO",
+        "PASCO",
+        "PALLANCHACRA",
+        "190106",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1558",
+        "PASCO",
+        "PASCO",
+        "PAUCARTAMBO",
+        "190107",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1559",
+        "PASCO",
+        "PASCO",
+        "SAN FRANCISCO DE ASIS DE YARU",
+        "SYAC1A9N0108",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1560",
+        "PASCO",
+        "PASCO",
+        "SIMON BOLIVAR",
+        "190109",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1561",
+        "PASCO",
+        "PASCO",
+        "TICLACAYAN",
+        "190110",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1562",
+        "PASCO",
+        "PASCO",
+        "TINYAHUARCO",
+        "190111",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1563",
+        "PASCO",
+        "PASCO",
+        "VICCO",
+        "190112",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1564",
+        "PASCO",
+        "PASCO",
+        "YANACANCHA",
+        "190113",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1565",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "YANAHUANCA",
+        "190201",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1566",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "CHACAYAN",
+        "190202",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1567",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "GOYLLARISQUIZGA",
+        "190203",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1568",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "PAUCAR",
+        "190204",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1569",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "SAN PEDRO DE PILLAO",
+        "190205",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1570",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "SANTA ANA DE TUSI",
+        "190206",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1571",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "TAPUC",
+        "190207",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1572",
+        "PASCO",
+        "DANIEL ALCIDES CARRION",
+        "VILCABAMBA",
+        "190208",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1573",
+        "PASCO",
+        "OXAPAMPA",
+        "OXAPAMPA",
+        "190301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1574",
+        "PASCO",
+        "OXAPAMPA",
+        "CHONTABAMBA",
+        "190302",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1575",
+        "PASCO",
+        "OXAPAMPA",
+        "HUANCABAMBA",
+        "190303",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1576",
+        "PASCO",
+        "OXAPAMPA",
+        "PALCAZU",
+        "190304",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1577",
+        "PASCO",
+        "OXAPAMPA",
+        "POZUZO",
+        "190305",
+        "Alto",
+        "Oficio N° 0618-2026-ANA-J"
+      ],
+      [
+        "1578",
+        "PASCO",
+        "OXAPAMPA",
+        "PUERTO BERMUDEZ",
+        "190306",
+        "Alto",
+        "Oficio N° 0813-2026-ANA-J"
+      ],
+      [
+        "1579",
+        "PASCO",
+        "OXAPAMPA",
+        "VILLA RICA",
+        "190307",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1580",
+        "PASCO",
+        "OXAPAMPA",
+        "CONSTITUCION",
+        "190308",
+        "Muy Alto",
+        "Oficio N° 0866-2026-ANA-J"
+      ],
+      [
+        "1581",
+        "PIURA",
+        "PIURA",
+        "PIURA",
+        "200101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1582",
+        "PIURA",
+        "PIURA",
+        "CASTILLA",
+        "200104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1583",
+        "PIURA",
+        "PIURA",
+        "CATACAOS",
+        "200105",
+        "Muy Alto",
+        "Oficio N° 0127-2026-ANA-J"
+      ],
+      [
+        "1584",
+        "PIURA",
+        "PIURA",
+        "CURA MORI",
+        "200107",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1585",
+        "PIURA",
+        "PIURA",
+        "EL TALLAN",
+        "200108",
+        "Muy Alto",
+        "Oficio N° 0774-2026-ANA-J"
+      ],
+      [
+        "1586",
+        "PIURA",
+        "PIURA",
+        "LA ARENA",
+        "200109",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "31": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1831",
+        "SAN MARTIN",
+        "TOCACHE",
+        "SHUNTE",
+        "221004",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1832",
+        "SAN MARTIN",
+        "TOCACHE",
+        "UCHIZA",
+        "221005",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1833",
+        "SAN MARTIN",
+        "TOCACHE",
+        "SANTA LUCIA",
+        "221006",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1834",
+        "TACNA",
+        "TACNA",
+        "TACNA",
+        "230101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1835",
+        "TACNA",
+        "TACNA",
+        "ALTO DE LA ALIANZA",
+        "230102",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1836",
+        "TACNA",
+        "TACNA",
+        "CALANA",
+        "230103",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1837",
+        "TACNA",
+        "TACNA",
+        "CIUDAD NUEVA",
+        "230104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1838",
+        "TACNA",
+        "TACNA",
+        "INCLAN",
+        "230105",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1839",
+        "TACNA",
+        "TACNA",
+        "PACHIA",
+        "230106",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1840",
+        "TACNA",
+        "TACNA",
+        "PALCA",
+        "230107",
+        "Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1841",
+        "TACNA",
+        "TACNA",
+        "POCOLLAY",
+        "230108",
+        "Alto",
+        "Oficio N° 0018-2026-ANA-J"
+      ],
+      [
+        "1842",
+        "TACNA",
+        "TACNA",
+        "SAMA",
+        "230109",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1843",
+        "TACNA",
+        "TACNA",
+        "CORONEL GREGORIO ALBARRACIN",
+        "LAN2C3H01IP1A0",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1844",
+        "TACNA",
+        "TACNA",
+        "LA YARADA LOS PALOS",
+        "230111",
+        "Alto",
+        "Oficio N° 0018-2026-ANA-J"
+      ],
+      [
+        "1845",
+        "TACNA",
+        "CANDARAVE",
+        "CANDARAVE",
+        "230201",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1846",
+        "TACNA",
+        "CANDARAVE",
+        "CAIRANI",
+        "230202",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1847",
+        "TACNA",
+        "CANDARAVE",
+        "CAMILACA",
+        "230203",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1848",
+        "TACNA",
+        "CANDARAVE",
+        "CURIBAYA",
+        "230204",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1849",
+        "TACNA",
+        "CANDARAVE",
+        "HUANUARA",
+        "230205",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1850",
+        "TACNA",
+        "CANDARAVE",
+        "QUILAHUANI",
+        "230206",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1851",
+        "TACNA",
+        "JORGE BASADRE",
+        "LOCUMBA",
+        "230301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1852",
+        "TACNA",
+        "JORGE BASADRE",
+        "ILABAYA",
+        "230302",
+        "Medio",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1853",
+        "TACNA",
+        "JORGE BASADRE",
+        "ITE",
+        "230303",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1854",
+        "TACNA",
+        "TARATA",
+        "TARATA",
+        "230401",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1855",
+        "TACNA",
+        "TARATA",
+        "HEROES ALBARRACIN",
+        "230402",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1856",
+        "TACNA",
+        "TARATA",
+        "ESTIQUE",
+        "230403",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1857",
+        "TACNA",
+        "TARATA",
+        "ESTIQUE-PAMPA",
+        "230404",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1858",
+        "TACNA",
+        "TARATA",
+        "SITAJARA",
+        "230405",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1859",
+        "TACNA",
+        "TARATA",
+        "SUSAPAYA",
+        "230406",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1860",
+        "TACNA",
+        "TARATA",
+        "TARUCACHI",
+        "230407",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1861",
+        "TACNA",
+        "TARATA",
+        "TICACO",
+        "230408",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1862",
+        "TUMBES",
+        "TUMBES",
+        "TUMBES",
+        "240101",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1863",
+        "TUMBES",
+        "TUMBES",
+        "CORRALES",
+        "240102",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1864",
+        "TUMBES",
+        "TUMBES",
+        "LA CRUZ",
+        "240103",
+        "Muy Alto",
+        "Oficio N° 1332-2026-ANA-J"
+      ],
+      [
+        "1865",
+        "TUMBES",
+        "TUMBES",
+        "PAMPAS DE HOSPITAL",
+        "240104",
+        "Muy Alto",
+        "Oficio N° 1161-2026-ANA-J"
+      ],
+      [
+        "1866",
+        "TUMBES",
+        "TUMBES",
+        "SAN JACINTO",
+        "240105",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1867",
+        "TUMBES",
+        "TUMBES",
+        "SAN JUAN DE LA VIRGEN",
+        "240106",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1868",
+        "TUMBES",
+        "CONTRALMIRANTE VILLAR",
+        "ZORRITOS",
+        "240201",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1869",
+        "TUMBES",
+        "CONTRALMIRANTE VILLAR",
+        "CASITAS",
+        "240202",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1870",
+        "TUMBES",
+        "CONTRALMIRANTE VILLAR",
+        "CANOAS DE PUNTA SAL",
+        "240203",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1871",
+        "TUMBES",
+        "ZARUMILLA",
+        "ZARUMILLA",
+        "240301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1872",
+        "TUMBES",
+        "ZARUMILLA",
+        "AGUAS VERDES",
+        "240302",
+        "Muy Alto",
+        "Oficio N° 1161-2026-ANA-J"
+      ],
+      [
+        "1873",
+        "TUMBES",
+        "ZARUMILLA",
+        "MATAPALO",
+        "240303",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1874",
+        "TUMBES",
+        "ZARUMILLA",
+        "PAPAYAL",
+        "240304",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1875",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "CALLERIA",
+        "250101",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1876",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "CAMPOVERDE",
+        "250102",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1877",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "IPARIA",
+        "250103",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1878",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "MASISEA",
+        "250104",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1879",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "YARINACOCHA",
+        "250105",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1880",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "NUEVA REQUENA",
+        "250106",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1881",
+        "UCAYALI",
+        "CORONEL PORTILLO",
+        "MANANTAY",
+        "250107",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1882",
+        "UCAYALI",
+        "ATALAYA",
+        "RAIMONDI",
+        "250201",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1883",
+        "UCAYALI",
+        "ATALAYA",
+        "SEPAHUA",
+        "250202",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1884",
+        "UCAYALI",
+        "ATALAYA",
+        "TAHUANIA",
+        "250203",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1885",
+        "UCAYALI",
+        "ATALAYA",
+        "YURUA",
+        "250204",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1886",
+        "UCAYALI",
+        "PADRE ABAD",
+        "PADRE ABAD",
+        "250301",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1887",
+        "UCAYALI",
+        "PADRE ABAD",
+        "IRAZOLA",
+        "250302",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1888",
+        "UCAYALI",
+        "PADRE ABAD",
+        "CURIMANA",
+        "250303",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1889",
+        "UCAYALI",
+        "PADRE ABAD",
+        "NESHUYA",
+        "250304",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1890",
+        "UCAYALI",
+        "PADRE ABAD",
+        "ALEXANDER VON HUMBOLDT",
+        "250305",
+        "Muy Bajo",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1891",
+        "UCAYALI",
+        "PADRE ABAD",
+        "HUIPOCA",
+        "250306",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ],
+    "32": [
+      [
+        "N°",
+        "DEPARTAMENTO",
+        "PROVINCIA",
+        "DISTRITO",
+        "UBIGEO",
+        "NIVEL DE PELIGRO Y/O\nRIESGO SIGRID\n(actualizado)",
+        "DOCUMENTO SUSTENTO"
+      ],
+      [
+        "1892",
+        "UCAYALI",
+        "PADRE ABAD",
+        "BOQUERON",
+        "250307",
+        "Muy Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ],
+      [
+        "1893",
+        "UCAYALI",
+        "PURUS",
+        "PURUS",
+        "250401",
+        "Alto",
+        "Oficio N° 00072-2026-CENEPRED/J"
+      ]
+    ]
+  }
+}

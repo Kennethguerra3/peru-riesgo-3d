@@ -28,11 +28,17 @@ from conectores import (  # noqa: E402
     s2_igp_censis,
     s3_catalogo_igp,
     s4_sigrid_arcgis,
+    s4b_fondes,
     s5_sigrid_doc,
     s6_icen,
     s7_noaa,
     s8_enfen,
     s11_limites,
+    s12_weatherapi,
+    s13_senamhi_avisos,
+    s14_openweather,
+    s15_dengue,
+    s16_dhn_fensat,
 )
 from conectores.base import Contexto  # noqa: E402
 from http_util import MAX_REINTENTOS, TIMEOUT_S, USER_AGENT  # noqa: E402
@@ -44,11 +50,17 @@ CONECTORES = {
     "S2": s2_igp_censis.validar,
     "S3": s3_catalogo_igp.validar,
     "S4": s4_sigrid_arcgis.validar,
+    "S4b": s4b_fondes.validar,
     "S5": s5_sigrid_doc.validar,
     "S6": s6_icen.validar,
     "S7": s7_noaa.validar,
     "S8": s8_enfen.validar,
     "S11": s11_limites.validar,
+    "S12": s12_weatherapi.validar,
+    "S13": s13_senamhi_avisos.validar,
+    "S14": s14_openweather.validar,
+    "S15": s15_dengue.validar,
+    "S16": s16_dhn_fensat.validar,
 }
 MAX_CONCURRENCIA = 3  # ≤ 4 según las reglas de cortesía
 
@@ -69,17 +81,22 @@ def ejecutar(id_fuente: str, ctx: Contexto) -> ResultadoFuente:
 
 
 def criterio_salida(resultados: dict[str, ResultadoFuente]) -> dict:
-    requeridas = ["S1", "S4", "S7"]
-    estado = {k: (resultados[k].veredicto if k in resultados else "NO EJECUTADA") for k in requeridas}
-    cumple_aptas = all(v == "APTA" for v in estado.values())
+    # S4 (SIGRID ArcGIS REST) exige token: la reemplaza S4b (PDF FONDES), que por ser un PDF
+    # solo puede llegar a APTA CON FALLBACK (decisión de la persona, 11/12/2026).
+    aceptados = {"S1": {"APTA"}, "S4b": {"APTA", "APTA CON FALLBACK"}, "S7": {"APTA"}}
+    estado = {k: (resultados[k].veredicto if k in resultados else "NO EJECUTADA") for k in aceptados}
+    cumple_aptas = all(estado[k] in aceptados[k] for k in aceptados)
     decisiones = {k: (resultados[k].veredicto if k in resultados else "NO EJECUTADA") for k in ("S2", "S6", "S8")}
-    cumple_decisiones = all(v != "NO EJECUTADA" for v in decisiones.values())
+    def documentada(k: str) -> bool:
+        r = resultados.get(k)
+        return r is not None and not r.motivo.startswith("Error no controlado")
+    cumple_decisiones = all(documentada(k) for k in decisiones)
     return {
-        "regla": "S1, S4 y S7 en APTA; decisión documentada para S2, S6 y S8",
+        "regla": "S1 y S7 en APTA, S4b en APTA o APTA CON FALLBACK; decisión documentada para S2, S6 y S8",
         "veredictos_requeridos": estado,
         "decisiones_documentadas": decisiones,
         "cumple": cumple_aptas and cumple_decisiones,
-        "incumplimientos": [f"{k} = {v}" for k, v in estado.items() if v != "APTA"],
+        "incumplimientos": [f"{k} = {v}" for k, v in estado.items() if v not in aceptados[k]],
     }
 
 
@@ -97,7 +114,8 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
 
     ctx = Contexto(dir_base=DIR_BASE, guardar_fixtures=args.guardar_fixtures)
-    ids = [s.strip().upper() for s in args.solo.split(",")] if args.solo else list(CONECTORES)
+    por_mayuscula = {k.upper(): k for k in CONECTORES}
+    ids = [por_mayuscula.get(s.strip().upper(), s.strip()) for s in args.solo.split(",")] if args.solo else list(CONECTORES)
     inicio = datetime.now(timezone.utc)
     with ThreadPoolExecutor(max_workers=MAX_CONCURRENCIA) as pool:
         resultados = dict(zip(ids, pool.map(lambda i: ejecutar(i, ctx), ids)))

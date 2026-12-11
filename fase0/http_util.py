@@ -33,6 +33,21 @@ PAUSAS_POR_HOST: dict[str, float] = {
     "sigrid.cenepred.gob.pe": 0.6,
 }
 _ultimo_acceso: dict[str, float] = {}
+
+PARAMS_SECRETOS = {"key", "appid", "apikey", "api_key", "token", "access_token"}
+
+
+def ocultar_secretos(url: str | None) -> str | None:
+    """Reemplaza por *** el valor de los parámetros de la URL que llevan claves de API."""
+    if not url:
+        return url
+    partes = urlsplit(url)
+    if not partes.query:
+        return url
+    from urllib.parse import parse_qsl, urlencode, urlunsplit
+    pares = [(k, "***" if k.lower() in PARAMS_SECRETOS else v) for k, v in parse_qsl(partes.query, keep_blank_values=True)]
+    return urlunsplit(partes._replace(query=urlencode(pares, safe="*:<>,")))
+
 _candado = threading.Lock()
 
 
@@ -84,9 +99,9 @@ class Respuesta:
     def resumen(self) -> dict[str, Any]:
         """Metadatos serializables de la petición (sin el cuerpo)."""
         return {
-            "url": self.url,
+            "url": ocultar_secretos(self.url),
             "metodo": self.metodo,
-            "url_final": self.url_final,
+            "url_final": ocultar_secretos(self.url_final),
             "status": self.status,
             "latencia_ms": self.latencia_ms,
             "ssl_valido": self.ssl_valido,
@@ -147,6 +162,7 @@ def pedir(
     url_completa = str(httpx.URL(url, params=params)) if params else url
     resp = Respuesta(url=url_completa, metodo=metodo)
     es_https = urlsplit(url_completa).scheme == "https"
+    url_log = ocultar_secretos(url_completa)
 
     for intento in range(1, MAX_REINTENTOS + 2):
         resp.intentos = intento
@@ -191,12 +207,12 @@ def pedir(
             if resp.status in (429,) or (resp.status is not None and resp.status >= 500):
                 if intento <= MAX_REINTENTOS:
                     espera = BACKOFF_BASE_S * (2 ** (intento - 1))
-                    log.warning("HTTP %s en %s; reintento %d en %.0f s", resp.status, url_completa, intento, espera)
+                    log.warning("HTTP %s en %s; reintento %d en %.0f s", resp.status, url_log, intento, espera)
                     time.sleep(espera)
                     continue
             if resp.status is not None and resp.status >= 400 and resp.error is None:
                 resp.error = f"HTTP {resp.status}"
-            log.info("%s %s -> %s (%.0f ms, %s bytes)", metodo, url_completa, resp.status, resp.latencia_ms or 0, resp.tamano_bytes)
+            log.info("%s %s -> %s (%.0f ms, %s bytes)", metodo, url_log, resp.status, resp.latencia_ms or 0, resp.tamano_bytes)
             return resp
         except httpx.HTTPError as exc:  # errores de red, timeout, SSL
             resp.latencia_ms = round((time.perf_counter() - inicio) * 1000, 1)
@@ -205,9 +221,9 @@ def pedir(
                 resp.ssl_valido = False
             if intento <= MAX_REINTENTOS:
                 espera = BACKOFF_BASE_S * (2 ** (intento - 1))
-                log.warning("Error en %s (%s); reintento %d en %.0f s", url_completa, resp.error, intento, espera)
+                log.warning("Error en %s (%s); reintento %d en %.0f s", url_log, resp.error, intento, espera)
                 time.sleep(espera)
                 continue
-            log.error("Falló %s tras %d intentos: %s", url_completa, intento, resp.error)
+            log.error("Falló %s tras %d intentos: %s", url_log, intento, resp.error)
             return resp
     return resp

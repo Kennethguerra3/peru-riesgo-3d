@@ -3,10 +3,9 @@ from __future__ import annotations
 
 import struct
 import zipfile
-from urllib.parse import unquote
 
 from conectores import dkan
-from conectores.base import Contexto, campos_http
+from conectores.base import Contexto, campos_http, nombre_archivo_seguro
 from conectores.s3_catalogo_igp import analizar_csv
 from http_util import crear_cliente, pedir
 from models import ResultadoFuente
@@ -90,8 +89,8 @@ def validar(ctx: Contexto) -> ResultadoFuente:
                         "error": rh.error}
                 es_zip = rec.url.lower().endswith(".zip")
                 es_csv = rec.url.lower().endswith(".csv")
-                if rh.ok and (es_zip and (rh.content_length_header or 0) <= MAX_ZIP_BYTES or es_csv):
-                    destino = ctx.dir_descargas / "s11" / unquote(rec.url.rsplit("/", 1)[-1]).replace(" ", "_")
+                if rh.ok and (es_zip and rh.content_length_header is not None and rh.content_length_header <= MAX_ZIP_BYTES or es_csv):
+                    destino = ctx.dir_descargas / "s11" / nombre_archivo_seguro(rec.url)
                     rd = pedir(c, rec.url, destino=destino)
                     peticiones.append(rd.resumen())
                     item["descarga_status"] = rd.status

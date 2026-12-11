@@ -1,166 +1,191 @@
-2026-12-11 00:53:07,914 INFO validador: === Validando S1 ===
-2026-12-11 00:53:07,915 INFO validador: === Validando S2 ===
-2026-12-11 00:53:07,916 INFO validador: === Validando S3 ===
-2026-12-11 00:53:08,830 INFO validador.http: GET https://ultimosismo.igp.gob.pe/ -> 200 (299 ms, 2565 bytes)
-2026-12-11 00:53:08,910 INFO validador.http: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-18.5&maxlatitude=0&minlongitude=-82&maxlongitude=-68&orderby=time&starttime=2026-11-11T05%3A53%3A07 -> 200 (385 ms, 18839 bytes)
-2026-12-11 00:53:08,997 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=catalogo+sismico -> 404 (476 ms, 22114 bytes)
-2026-12-11 00:53:09,045 INFO validador.http: GET https://ultimosismo.igp.gob.pe/ultimo-sismo/sismos-reportados -> 200 (214 ms, 2565 bytes)
-2026-12-11 00:53:09,087 INFO validador.http: GET https://earthquake.usgs.gov/fdsnws/event/1/count?format=geojson&minlatitude=-18.5&maxlatitude=0&minlongitude=-82&maxlongitude=-68&starttime=2026-11-11T05%3A53%3A07 -> 200 (177 ms, 31 bytes)
-2026-12-11 00:53:09,092 INFO validador: Fixture guardado: usgs_query_fragmento.json
-2026-12-11 00:53:09,093 INFO validador: Fixture guardado: usgs_count.json
-2026-12-11 00:53:09,095 INFO validador: === S1: APTA — HTTP 200, 26 eventos validados contra el modelo; endpoint count=26.
-2026-12-11 00:53:09,095 INFO validador: === Validando S4 ===
-2026-12-11 00:53:09,191 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=sismico -> 404 (194 ms, 22094 bytes)
-2026-12-11 00:53:09,218 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CM1CPLS2.js -> 200 (171 ms, 266247 bytes)
-2026-12-11 00:53:09,304 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BNblUMX7.js -> 200 (84 ms, 67355 bytes)
-2026-12-11 00:53:09,383 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=cat%C3%A1logo+s%C3%ADsmico -> 404 (192 ms, 22126 bytes)
-2026-12-11 00:53:09,412 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/b10j0y7B.js -> 200 (108 ms, 274100 bytes)
-2026-12-11 00:53:09,484 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/-4mHSe-4.js -> 200 (71 ms, 5122 bytes)
-2026-12-11 00:53:09,508 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services?f=json -> 200 (43 ms, 193 bytes)
-2026-12-11 00:53:09,553 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cce6g7mE.js -> 200 (68 ms, 526 bytes)
-2026-12-11 00:53:09,623 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CyC5eEqp.js -> 200 (69 ms, 769 bytes)
-2026-12-11 00:53:09,639 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_list -> 200 (256 ms, 282896 bytes)
-2026-12-11 00:53:09,694 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/kuDKrCI0.js -> 200 (70 ms, 293 bytes)
-2026-12-11 00:53:09,735 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=cat%C3%A1logo-s%C3%ADsmico-desde-1960-instituto-geof%C3%ADsico-del-per%C3%BA-igp -> 200 (90 ms, 5173 bytes)
-2026-12-11 00:53:09,762 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CNOWkvzk.js -> 200 (69 ms, 2535 bytes)
-2026-12-11 00:53:09,832 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CmrvagTg.js -> 200 (69 ms, 347 bytes)
-2026-12-11 00:53:09,902 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BL9dXOm_.js -> 200 (70 ms, 468 bytes)
-2026-12-11 00:53:09,971 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BIWNz3vK.js -> 200 (68 ms, 471 bytes)
-2026-12-11 00:53:10,040 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DhCjNgTI.js -> 200 (69 ms, 591 bytes)
-2026-12-11 00:53:10,077 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/info?f=json -> 200 (14 ms, 264 bytes)
-2026-12-11 00:53:10,097 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/IGP_catalogo_sismico_1960_%202025_Dataset.csv -> 200 (361 ms, 1318883 bytes)
-2026-12-11 00:53:10,197 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BylLUCJ9.js -> 200 (157 ms, 894 bytes)
-2026-12-11 00:53:10,443 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DRhYCHEH.js -> 200 (230 ms, 7024 bytes)
-2026-12-11 00:53:10,444 INFO validador: Fixture guardado: igp_catalogo_fragmento.csv
-2026-12-11 00:53:10,445 INFO validador: === S3: APTA — CSV descargado (1318883 bytes, 24289 filas). Capa histórica estática (título del dataset: 'Catálogo Sísmico desde 1960 - [Instituto Geofísico del Perú - IGP]'); se usa como base histórica, no como feed. La API package_search no existe; el acceso es por package_list/package_show.
-2026-12-11 00:53:10,445 INFO validador: === Validando S5 ===
-2026-12-11 00:53:10,513 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D8luSAiu.js -> 200 (70 ms, 2624 bytes)
-2026-12-11 00:53:10,582 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/cRsZedBv.js -> 200 (69 ms, 5069 bytes)
-2026-12-11 00:53:10,661 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C8Q0lqKO.js -> 200 (78 ms, 61133 bytes)
-2026-12-11 00:53:10,693 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/BID?f=json -> 200 (15 ms, 51 bytes)
-2026-12-11 00:53:10,732 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DsdKQXtJ.js -> 200 (71 ms, 17035 bytes)
-2026-12-11 00:53:10,804 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DwlSbg_f.js -> 200 (72 ms, 3919 bytes)
-2026-12-11 00:53:10,872 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CcZjF53A.js -> 200 (68 ms, 145 bytes)
-2026-12-11 00:53:10,942 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cfe4isbR.js -> 200 (70 ms, 4430 bytes)
-2026-12-11 00:53:11,013 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/xc6p1QbE.js -> 200 (70 ms, 11448 bytes)
-2026-12-11 00:53:11,084 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BawwbUXL.js -> 200 (70 ms, 7240 bytes)
-2026-12-11 00:53:11,152 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CN0_gVc5.js -> 200 (69 ms, 934 bytes)
-2026-12-11 00:53:11,221 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CU2F7VH7.js -> 200 (69 ms, 9454 bytes)
-2026-12-11 00:53:11,293 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/FEN?f=json -> 200 (15 ms, 51 bytes)
-2026-12-11 00:53:11,293 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/2vDReQEG.js -> 200 (72 ms, 25583 bytes)
-2026-12-11 00:53:11,368 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CjhKL1tP.js -> 200 (69 ms, 712 bytes)
-2026-12-11 00:53:11,438 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BpJKkgRa.js -> 200 (70 ms, 9576 bytes)
-2026-12-11 00:53:11,514 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BJ83btQ6.js -> 200 (75 ms, 40005 bytes)
-2026-12-11 00:53:11,584 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BImjBtxR.js -> 200 (70 ms, 1891 bytes)
-2026-12-11 00:53:11,654 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C7bCQVfh.js -> 200 (69 ms, 529 bytes)
-2026-12-11 00:53:11,728 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BGyZchdc.js -> 200 (73 ms, 15413 bytes)
-2026-12-11 00:53:11,800 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Dwlexa1o.js -> 200 (72 ms, 22919 bytes)
-2026-12-11 00:53:11,870 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DQlNq47q.js -> 200 (71 ms, 12971 bytes)
-2026-12-11 00:53:11,941 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/lRKcP022.js -> 200 (70 ms, 1323 bytes)
-2026-12-11 00:53:12,011 INFO validador.http: HEAD https://sigrid.cenepred.gob.pe/sigridv3/documento/21520/descargar -> 200 (132 ms, 14444140 bytes)
-2026-12-11 00:53:12,011 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/491VFag6.js -> 200 (70 ms, 2647 bytes)
-2026-12-11 00:53:12,080 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DVlqR1vm.js -> 200 (70 ms, 3426 bytes)
-2026-12-11 00:53:12,150 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DLt8cVHL.js -> 200 (69 ms, 2052 bytes)
-2026-12-11 00:53:12,222 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BebMfgmf.js -> 200 (72 ms, 5132 bytes)
-2026-12-11 00:53:12,293 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/B-yxQ5eR.js -> 200 (69 ms, 4457 bytes)
-2026-12-11 00:53:12,379 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Q-Fm5TEr.js -> 200 (87 ms, 149895 bytes)
-2026-12-11 00:53:12,450 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cpj98o6Y.js -> 200 (69 ms, 236 bytes)
-2026-12-11 00:53:12,495 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/FONDES?f=json -> 200 (16 ms, 51 bytes)
-2026-12-11 00:53:12,549 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DJyJqHwk.js -> 200 (99 ms, 262873 bytes)
-2026-12-11 00:53:12,645 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D4VOems9.js -> 200 (95 ms, 206236 bytes)
-2026-12-11 00:53:12,724 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D4k_ikNW.js -> 200 (70 ms, 3343 bytes)
-2026-12-11 00:53:12,798 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C2eJqgqv.js -> 200 (73 ms, 2011 bytes)
-2026-12-11 00:53:12,866 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DU6CIJ0p.js -> 200 (69 ms, 879 bytes)
-2026-12-11 00:53:12,953 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C210bVOb.js -> 200 (86 ms, 149253 bytes)
-2026-12-11 00:53:13,078 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo -> 200 (69 ms, 492 bytes)
-2026-12-11 00:53:13,081 INFO validador: Fixture guardado: igp_ultimo_sismo.json
-2026-12-11 00:53:13,150 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/inicio -> 200 (69 ms, 94 bytes)
-2026-12-11 00:53:13,151 INFO validador: Fixture guardado: igp_inicio.json
-2026-12-11 00:53:13,257 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/ajaxb/2026 -> 200 (105 ms, 596871 bytes)
-2026-12-11 00:53:13,265 INFO validador: Fixture guardado: igp_ajaxb_fragmento.json
-2026-12-11 00:53:13,439 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/sismo/2690 -> 404 (174 ms, 80 bytes)
-2026-12-11 00:53:13,469 INFO validador: === S2: APTA CON FALLBACK — La ruta /ultimo-sismo/ajaxb/${encodeURIComponent(r)} (descubierta en los bundles JS) devolvió JSON con 858 sismos del año, 858 válidos contra el modelo. Es una API interna no documentada de la SPA: puede cambiar sin aviso; fallback: S1 USGS.
-2026-12-11 00:53:13,469 INFO validador: === Validando S6 ===
-2026-12-11 00:53:13,697 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/INDECI?f=json -> 200 (16 ms, 51 bytes)
-2026-12-11 00:53:13,859 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/documento/21520/descargar -> 200 (779 ms, 14444140 bytes)
-2026-12-11 00:53:14,385 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MEF?f=json -> 200 (94 ms, 51 bytes)
-2026-12-11 00:53:14,964 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MIDIS?f=json -> 200 (62 ms, 51 bytes)
-2026-12-11 00:53:15,571 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MINJUS?f=json -> 200 (63 ms, 51 bytes)
-2026-12-11 00:53:16,227 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores?f=json -> 200 (94 ms, 51 bytes)
-2026-12-11 00:53:16,841 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid?f=json -> 200 (101 ms, 51 bytes)
-2026-12-11 00:53:17,320 INFO validador: === S5: MANUAL — Descarga directa OK (PDF). Es un mapa estático en PDF, sin geometrías consultables: requiere georreferenciar/digitalizar a mano para usarlo como capa; no es un feed.
-2026-12-11 00:53:17,320 INFO validador: === Validando S7 ===
-2026-12-11 00:53:17,367 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/Utilities?f=json -> 200 (25 ms, 105 bytes)
-2026-12-11 00:53:17,960 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/VIVIENDA?f=json -> 200 (23 ms, 51 bytes)
-2026-12-11 00:53:18,477 INFO validador.http: GET https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt -> 200 (830 ms, 14768 bytes)
-2026-12-11 00:53:18,556 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer?f=json -> 200 (27 ms, 3210 bytes)
-2026-12-11 00:53:18,634 INFO validador.http: GET https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt -> 200 (156 ms, 14800 bytes)
-2026-12-11 00:53:18,638 INFO validador: Fixture guardado: noaa_roni_fragmento.txt
-2026-12-11 00:53:18,643 INFO validador: Fixture guardado: noaa_rnino34_fragmento.txt
-2026-12-11 00:53:18,645 INFO validador: === S7: APTA — RONI (922 filas, formato temporada_anio_anomalia (SEAS YR ANOM)) y Rnino34 (924 filas, formato anio_mes_anomalia (YR MTH ANOM)) parseados.
-2026-12-11 00:53:18,645 INFO validador: === Validando S8 ===
-2026-12-11 00:53:19,141 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0?f=json -> 200 (15 ms, 8307 bytes)
-2026-12-11 00:53:19,144 INFO validador: Fixture guardado: arcgis_layer_info.json
-2026-12-11 00:53:19,762 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0/query?where=1%3D1&outFields=%2A&resultRecordCount=1&f=geojson -> 200 (30 ms, 297 bytes)
-2026-12-11 00:53:20,353 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (22 ms, 14 bytes)
-2026-12-11 00:53:20,355 INFO validador: Fixture guardado: arcgis_query_geojson.json
-2026-12-11 00:53:20,356 INFO validador: Fixture guardado: arcgis_count.json
-2026-12-11 00:53:20,382 INFO validador.http: GET https://www.senamhi.gob.pe/?p=fenomeno-el-nino -> 200 (1370 ms, 79310 bytes)
-2026-12-11 00:53:20,571 INFO validador.http: GET https://www.senamhi.gob.pe/load/file/02204SENA-227.pdf -> 200 (150 ms, 612444 bytes)
-2026-12-11 00:53:21,015 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1?f=json -> 200 (56 ms, 4012 bytes)
-2026-12-11 00:53:21,016 INFO validador: Fixture guardado: enfen_comunicado_pagina1.txt
-2026-12-11 00:53:21,018 INFO validador: === S8: APTA CON FALLBACK — Comunicado N° 21-2026 del 2026-11-30: estado 'Alerta de El Niño costero' (frase literal: "Alerta de El Niño Costero1"). Depende de raspar HTML y PDF: fallback carga manual.
-2026-12-11 00:53:21,018 INFO validador: === Validando S11 ===
-2026-12-11 00:53:21,634 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1/query?where=1%3D1&outFields=%2A&resultRecordCount=1&f=geojson -> 200 (80 ms, 258384 bytes)
-2026-12-11 00:53:21,726 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=limites-departamentales -> 200 (355 ms, 2844 bytes)
-2026-12-11 00:53:21,807 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/DEPARTAMENTOS_LIMITES.zip -> 200 (80 ms, 4039979 bytes)
-2026-12-11 00:53:22,177 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (21 ms, 11 bytes)
-2026-12-11 00:53:22,772 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2?f=json -> 200 (21 ms, 3103 bytes)
-2026-12-11 00:53:23,382 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2/query?where=1%3D1&outFields=%2A&resultRecordCount=1&f=geojson -> 200 (23 ms, 3126 bytes)
-2026-12-11 00:53:23,785 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/DEPARTAMENTOS_LIMITES.zip -> 200 (1977 ms, 4039979 bytes)
-2026-12-11 00:53:23,878 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/DISTRITOS_LIMITES.zip -> 200 (80 ms, 18752137 bytes)
-2026-12-11 00:53:23,973 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (22 ms, 12 bytes)
-2026-12-11 00:53:24,557 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/js/config/viewer.js -> 200 (13 ms, 49664 bytes)
-2026-12-11 00:53:25,159 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/Cartografia_Base_Cache/MapServer?f=json -> 200 (15 ms, 99 bytes)
-2026-12-11 00:53:25,760 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/golo/d06_mp_cajabamba_covid/MapServer?f=json -> 200 (15 ms, 104 bytes)
-2026-12-11 00:53:26,361 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/MIDIS_Pension65/MapServer?f=json -> 200 (16 ms, 101 bytes)
-2026-12-11 00:53:26,961 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/min_cultura/MapServer?f=json -> 200 (15 ms, 97 bytes)
-2026-12-11 00:53:27,560 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/senasa/MapServer?f=json -> 200 (15 ms, 92 bytes)
-2026-12-11 00:53:28,161 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Peligros/MapServer?f=json -> 200 (14 ms, 62 bytes)
-2026-12-11 00:53:28,163 INFO validador: Fixture guardado: arcgis_error_token_required.json
-2026-12-11 00:53:28,762 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Riesgos/MapServer?f=json -> 200 (14 ms, 62 bytes)
-2026-12-11 00:53:29,362 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Elementos_Expuestos/MapServer?f=json -> 200 (16 ms, 62 bytes)
-2026-12-11 00:53:29,617 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/DISTRITOS_LIMITES.zip -> 200 (5738 ms, 18752137 bytes)
-2026-12-11 00:53:29,716 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=ubigeos-c%C3%B3digos-de-ubicaci%C3%B3n-geogr%C3%A1fica-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-inei -> 200 (90 ms, 4800 bytes)
-2026-12-11 00:53:29,797 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/NORMA_DEL_CODIGO_UBIGEO.pdf -> 200 (81 ms, 148043 bytes)
-2026-12-11 00:53:29,966 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_CENEPRED/MapServer?f=json -> 200 (19 ms, 62 bytes)
-2026-12-11 00:53:30,100 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/Data_Muestra_ubigeos.csv -> 200 (303 ms, 2317 bytes)
-2026-12-11 00:53:30,401 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/Data_Muestra_ubigeos.csv -> 200 (300 ms, 2317 bytes)
-2026-12-11 00:53:30,435 INFO validador.http: HEAD https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip -> 200 (31 ms, 22577 bytes)
-2026-12-11 00:53:30,497 INFO validador.http: GET https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip -> 200 (60 ms, 22577 bytes)
-2026-12-11 00:53:30,568 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_Complementaria/MapServer?f=json -> 200 (16 ms, 62 bytes)
-2026-12-11 00:53:30,595 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/UBIGEO%202022_1891%20distritos.xlsx -> 200 (82 ms, 109193 bytes)
-2026-12-11 00:53:30,595 INFO validador: === S11: APTA — Dataset 'Limites Departamentales' (grupo: Instituto Geográfico Nacional - IGN) con 2 shapefile(s) verificados (descargados y abiertos): Límites Departamentales (25 registros); Limites Distritales (1891 registros). No se encontró un recurso de límites provinciales en la plataforma. Dataset de ubigeo del INEI: recursos [Norma del Código Ubigeo (pdf), Data de muestra de los Ubigeos (csv), Data completa de los Ubigeos (zip), Data Completa - Ubigeos (xlsx)]; el CSV 'Data de muestra de los Ubigeos' tiene 39 filas. El ZIP 'Data completa de los Ubigeos' (https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip) contiene un CSV con 1907 filas no vacías, de las cuales 16 no tienen código (notas al pie).
-2026-12-11 00:53:31,169 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/prevaed/MapServer?f=json -> 200 (16 ms, 62 bytes)
-2026-12-11 00:53:31,776 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/sigrid_collect/MapServer?f=json -> 200 (22 ms, 62 bytes)
-2026-12-11 00:53:31,780 INFO validador: === S4: DESCARTADA — El catálogo anónimo solo publica 3 capa(s) de ejemplo (SampleWorldCities); las carpetas temáticas aparecen vacías y 7 servicios del visor (Cartografia_Peligros, Cartografia_Riesgos, etc.) responden 499 'Token Required'. Sin credenciales no hay acceso automatizable.
-2026-12-11 00:53:34,860 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 1 en 1 s
-2026-12-11 00:53:56,920 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 2 en 2 s
-2026-12-11 00:54:20,022 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 3 en 4 s
-2026-12-11 00:54:45,088 ERROR validador.http: Falló https://met.igp.gob.pe/datos/ICEN.txt tras 4 intentos: ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder
-2026-12-11 00:54:45,111 INFO validador.http: GET http://met.igp.gob.pe/datos/ICEN.txt -> 200 (23 ms, 15870 bytes)
-2026-12-11 00:54:45,117 INFO validador: Fixture guardado: icen_fragmento.txt
-2026-12-11 00:54:45,118 INFO validador: === S6: APTA CON FALLBACK — Solo responde por HTTP (sin TLS); HTTPS falló: ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder. 921 registros mensuales; último 2026-09 = 4.5. Fallback: S7 (NOAA) y carga manual desde el comunicado ENFEN.
+2026-12-11 08:29:31,303 INFO validador: === Validando S1 ===
+2026-12-11 08:29:31,307 INFO validador: === Validando S2 ===
+2026-12-11 08:29:31,309 INFO validador: === Validando S3 ===
+2026-12-11 08:29:32,690 INFO validador.http: GET https://ultimosismo.igp.gob.pe/ -> 200 (335 ms, 2565 bytes)
+2026-12-11 08:29:32,752 INFO validador.http: GET https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-18.5&maxlatitude=0&minlongitude=-82&maxlongitude=-68&orderby=time&starttime=2026-11-11T13:29:31 -> 200 (393 ms, 18839 bytes)
+2026-12-11 08:29:32,852 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=catalogo+sismico -> 404 (492 ms, 22114 bytes)
+2026-12-11 08:29:32,866 INFO validador.http: GET https://ultimosismo.igp.gob.pe/ultimo-sismo/sismos-reportados -> 200 (176 ms, 2565 bytes)
+2026-12-11 08:29:32,929 INFO validador.http: GET https://earthquake.usgs.gov/fdsnws/event/1/count?format=geojson&minlatitude=-18.5&maxlatitude=0&minlongitude=-82&maxlongitude=-68&starttime=2026-11-11T13:29:31 -> 200 (176 ms, 31 bytes)
+2026-12-11 08:29:32,941 INFO validador: === S1: APTA — HTTP 200, 26 eventos validados contra el modelo; endpoint count=26.
+2026-12-11 08:29:32,942 INFO validador: === Validando S4 ===
+2026-12-11 08:29:33,043 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CM1CPLS2.js -> 200 (174 ms, 266247 bytes)
+2026-12-11 08:29:33,047 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=sismico -> 404 (194 ms, 22094 bytes)
+2026-12-11 08:29:33,127 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BNblUMX7.js -> 200 (82 ms, 67355 bytes)
+2026-12-11 08:29:33,235 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/b10j0y7B.js -> 200 (109 ms, 274100 bytes)
+2026-12-11 08:29:33,243 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_search?q=cat%C3%A1logo+s%C3%ADsmico -> 404 (195 ms, 22126 bytes)
+2026-12-11 08:29:33,307 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/-4mHSe-4.js -> 200 (70 ms, 5122 bytes)
+2026-12-11 08:29:33,378 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cce6g7mE.js -> 200 (70 ms, 526 bytes)
+2026-12-11 08:29:33,448 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CyC5eEqp.js -> 200 (70 ms, 769 bytes)
+2026-12-11 08:29:33,501 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_list -> 200 (258 ms, 282896 bytes)
+2026-12-11 08:29:33,518 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/kuDKrCI0.js -> 200 (70 ms, 293 bytes)
+2026-12-11 08:29:33,560 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services?f=json -> 200 (78 ms, 193 bytes)
+2026-12-11 08:29:33,589 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CNOWkvzk.js -> 200 (70 ms, 2535 bytes)
+2026-12-11 08:29:33,602 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=cat%C3%A1logo-s%C3%ADsmico-desde-1960-instituto-geof%C3%ADsico-del-per%C3%BA-igp -> 200 (92 ms, 5173 bytes)
+2026-12-11 08:29:33,659 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CmrvagTg.js -> 200 (70 ms, 347 bytes)
+2026-12-11 08:29:33,729 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BL9dXOm_.js -> 200 (70 ms, 468 bytes)
+2026-12-11 08:29:33,800 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BIWNz3vK.js -> 200 (71 ms, 471 bytes)
+2026-12-11 08:29:33,871 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DhCjNgTI.js -> 200 (70 ms, 591 bytes)
+2026-12-11 08:29:33,942 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BylLUCJ9.js -> 200 (70 ms, 894 bytes)
+2026-12-11 08:29:34,013 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DRhYCHEH.js -> 200 (71 ms, 7024 bytes)
+2026-12-11 08:29:34,086 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D8luSAiu.js -> 200 (72 ms, 2624 bytes)
+2026-12-11 08:29:34,095 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/info?f=json -> 200 (12 ms, 264 bytes)
+2026-12-11 08:29:34,157 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/cRsZedBv.js -> 200 (70 ms, 5069 bytes)
+2026-12-11 08:29:34,236 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C8Q0lqKO.js -> 200 (79 ms, 61133 bytes)
+2026-12-11 08:29:34,278 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/IGP_catalogo_sismico_1960_%202025_Dataset.csv -> 200 (675 ms, 1318883 bytes)
+2026-12-11 08:29:34,417 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DsdKQXtJ.js -> 200 (180 ms, 17035 bytes)
+2026-12-11 08:29:34,559 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DwlSbg_f.js -> 200 (132 ms, 3919 bytes)
+2026-12-11 08:29:34,667 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CcZjF53A.js -> 200 (107 ms, 145 bytes)
+2026-12-11 08:29:34,682 INFO validador: === S3: APTA — CSV descargado (1318883 bytes, 24289 filas). Capa histórica estática (título del dataset: 'Catálogo Sísmico desde 1960 - [Instituto Geofísico del Perú - IGP]'); se usa como base histórica, no como feed. La API package_search no existe; el acceso es por package_list/package_show.
+2026-12-11 08:29:34,683 INFO validador: === Validando S4b ===
+2026-12-11 08:29:34,711 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/BID?f=json -> 200 (15 ms, 51 bytes)
+2026-12-11 08:29:34,737 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cfe4isbR.js -> 200 (70 ms, 4430 bytes)
+2026-12-11 08:29:34,808 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/xc6p1QbE.js -> 200 (71 ms, 11448 bytes)
+2026-12-11 08:29:34,879 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BawwbUXL.js -> 200 (71 ms, 7240 bytes)
+2026-12-11 08:29:34,950 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CN0_gVc5.js -> 200 (70 ms, 934 bytes)
+2026-12-11 08:29:35,121 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CU2F7VH7.js -> 200 (171 ms, 9454 bytes)
+2026-12-11 08:29:35,194 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/2vDReQEG.js -> 200 (72 ms, 25583 bytes)
+2026-12-11 08:29:35,263 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/CjhKL1tP.js -> 200 (69 ms, 712 bytes)
+2026-12-11 08:29:35,308 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/FEN?f=json -> 200 (13 ms, 51 bytes)
+2026-12-11 08:29:35,335 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BpJKkgRa.js -> 200 (71 ms, 9576 bytes)
+2026-12-11 08:29:35,411 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BJ83btQ6.js -> 200 (76 ms, 40005 bytes)
+2026-12-11 08:29:35,482 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BImjBtxR.js -> 200 (70 ms, 1891 bytes)
+2026-12-11 08:29:35,552 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C7bCQVfh.js -> 200 (69 ms, 529 bytes)
+2026-12-11 08:29:35,624 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BGyZchdc.js -> 200 (72 ms, 15413 bytes)
+2026-12-11 08:29:35,697 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Dwlexa1o.js -> 200 (73 ms, 22919 bytes)
+2026-12-11 08:29:35,769 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DQlNq47q.js -> 200 (72 ms, 12971 bytes)
+2026-12-11 08:29:35,840 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/lRKcP022.js -> 200 (70 ms, 1323 bytes)
+2026-12-11 08:29:35,911 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/491VFag6.js -> 200 (70 ms, 2647 bytes)
+2026-12-11 08:29:35,981 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DVlqR1vm.js -> 200 (71 ms, 3426 bytes)
+2026-12-11 08:29:36,019 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/documento/biblioteca -> 200 (122 ms, 112346 bytes)
+2026-12-11 08:29:36,052 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DLt8cVHL.js -> 200 (70 ms, 2052 bytes)
+2026-12-11 08:29:36,123 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/BebMfgmf.js -> 200 (70 ms, 5132 bytes)
+2026-12-11 08:29:36,195 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/B-yxQ5eR.js -> 200 (71 ms, 4457 bytes)
+2026-12-11 08:29:36,285 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Q-Fm5TEr.js -> 200 (91 ms, 149895 bytes)
+2026-12-11 08:29:36,358 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/Cpj98o6Y.js -> 200 (71 ms, 236 bytes)
+2026-12-11 08:29:36,456 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DJyJqHwk.js -> 200 (98 ms, 262873 bytes)
+2026-12-11 08:29:36,513 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/FONDES?f=json -> 200 (14 ms, 51 bytes)
+2026-12-11 08:29:36,552 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D4VOems9.js -> 200 (95 ms, 206236 bytes)
+2026-12-11 08:29:36,624 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/D4k_ikNW.js -> 200 (71 ms, 3343 bytes)
+2026-12-11 08:29:36,694 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C2eJqgqv.js -> 200 (70 ms, 2011 bytes)
+2026-12-11 08:29:36,766 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/DU6CIJ0p.js -> 200 (72 ms, 879 bytes)
+2026-12-11 08:29:36,860 INFO validador.http: GET https://ultimosismo.igp.gob.pe/_nuxt/C210bVOb.js -> 200 (93 ms, 149253 bytes)
+2026-12-11 08:29:36,992 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo -> 200 (69 ms, 492 bytes)
+2026-12-11 08:29:37,065 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/inicio -> 200 (70 ms, 94 bytes)
+2026-12-11 08:29:37,110 INFO validador.http: HEAD https://sigrid.cenepred.gob.pe/sigridv3/storage/fondes/FONDES_relacion_distritos_nov26.zip -> 200 (9 ms, 485446 bytes)
+2026-12-11 08:29:37,161 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/ajaxb/2026 -> 200 (96 ms, 596871 bytes)
+2026-12-11 08:29:37,323 INFO validador.http: GET https://ultimosismo.igp.gob.pe/api/ultimo-sismo/sismo/2690 -> 404 (155 ms, 80 bytes)
+2026-12-11 08:29:37,358 INFO validador: === S2: APTA CON FALLBACK — La ruta /ultimo-sismo/ajaxb/${encodeURIComponent(r)} (descubierta en los bundles JS) devolvió JSON con 858 sismos del año, 858 válidos contra el modelo. Es una API interna no documentada de la SPA: puede cambiar sin aviso; fallback: S1 USGS.
+2026-12-11 08:29:37,358 INFO validador: === Validando S5 ===
+2026-12-11 08:29:37,717 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/INDECI?f=json -> 200 (15 ms, 51 bytes)
+2026-12-11 08:29:38,407 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/storage/fondes/FONDES_relacion_distritos_nov26.zip -> 200 (100 ms, 485446 bytes)
+2026-12-11 08:29:39,009 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MEF?f=json -> 200 (94 ms, 51 bytes)
+2026-12-11 08:29:39,858 INFO validador.http: HEAD https://sigrid.cenepred.gob.pe/sigridv3/documento/21520/descargar -> 200 (331 ms, 14444140 bytes)
+2026-12-11 08:29:40,263 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MIDIS?f=json -> 200 (125 ms, 51 bytes)
+2026-12-11 08:29:41,642 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/MINJUS?f=json -> 200 (131 ms, 51 bytes)
+2026-12-11 08:29:42,146 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores?f=json -> 200 (32 ms, 51 bytes)
+2026-12-11 08:29:42,828 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid?f=json -> 200 (110 ms, 51 bytes)
+2026-12-11 08:29:43,370 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/Utilities?f=json -> 200 (34 ms, 105 bytes)
+2026-12-11 08:29:44,022 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/VIVIENDA?f=json -> 200 (63 ms, 51 bytes)
+2026-12-11 08:29:44,630 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer?f=json -> 200 (64 ms, 3210 bytes)
+2026-12-11 08:29:45,287 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0?f=json -> 200 (110 ms, 8307 bytes)
+2026-12-11 08:29:45,891 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0/query?where=1%3D1&outFields=*&resultRecordCount=1&f=geojson -> 200 (108 ms, 297 bytes)
+2026-12-11 08:29:46,492 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (94 ms, 14 bytes)
+2026-12-11 08:29:47,153 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1?f=json -> 200 (47 ms, 4012 bytes)
+2026-12-11 08:29:48,258 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1/query?where=1%3D1&outFields=*&resultRecordCount=1&f=geojson -> 200 (511 ms, 258384 bytes)
+2026-12-11 08:29:48,504 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (154 ms, 11 bytes)
+2026-12-11 08:29:48,919 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/documento/21520/descargar -> 200 (8079 ms, 14444140 bytes)
+2026-12-11 08:29:49,013 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2?f=json -> 200 (33 ms, 3103 bytes)
+2026-12-11 08:29:50,343 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2/query?where=1%3D1&outFields=*&resultRecordCount=1&f=geojson -> 200 (470 ms, 3126 bytes)
+2026-12-11 08:29:50,653 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2/query?where=1%3D1&returnCountOnly=true&f=json -> 200 (124 ms, 12 bytes)
+2026-12-11 08:29:51,597 INFO validador.http: GET https://sigrid.cenepred.gob.pe/sigridv3/js/config/viewer.js -> 200 (439 ms, 49664 bytes)
+2026-12-11 08:29:52,052 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/Cartografia_Base_Cache/MapServer?f=json -> 200 (251 ms, 99 bytes)
+2026-12-11 08:29:52,663 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/golo/d06_mp_cajabamba_covid/MapServer?f=json -> 200 (250 ms, 104 bytes)
+2026-12-11 08:29:53,276 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/MIDIS_Pension65/MapServer?f=json -> 200 (252 ms, 101 bytes)
+2026-12-11 08:29:53,823 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/min_cultura/MapServer?f=json -> 200 (172 ms, 97 bytes)
+2026-12-11 08:29:54,526 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/senasa/MapServer?f=json -> 200 (218 ms, 92 bytes)
+2026-12-11 08:29:55,123 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Peligros/MapServer?f=json -> 200 (109 ms, 62 bytes)
+2026-12-11 08:29:55,997 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Riesgos/MapServer?f=json -> 200 (156 ms, 62 bytes)
+2026-12-11 08:29:56,590 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Elementos_Expuestos/MapServer?f=json -> 200 (140 ms, 62 bytes)
+2026-12-11 08:29:57,472 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_CENEPRED/MapServer?f=json -> 200 (330 ms, 62 bytes)
+2026-12-11 08:29:58,067 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_Complementaria/MapServer?f=json -> 200 (127 ms, 62 bytes)
+2026-12-11 08:29:58,845 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/prevaed/MapServer?f=json -> 200 (297 ms, 62 bytes)
+2026-12-11 08:29:59,014 INFO validador: === S5: MANUAL — Descarga directa OK (PDF). Es un mapa estático en PDF, sin geometrías consultables: requiere georreferenciar/digitalizar a mano para usarlo como capa; no es un feed.
+2026-12-11 08:29:59,031 INFO validador: === Validando S6 ===
+2026-12-11 08:29:59,265 INFO validador.http: GET https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/sigrid_collect/MapServer?f=json -> 200 (109 ms, 62 bytes)
+2026-12-11 08:29:59,455 INFO validador: === S4: DESCARTADA — El catálogo anónimo solo publica 3 capa(s) de ejemplo (SampleWorldCities); las carpetas temáticas aparecen vacías y 7 servicios del visor (Cartografia_Peligros, Cartografia_Riesgos, etc.) responden 499 'Token Required'. Sin credenciales no hay acceso automatizable.
+2026-12-11 08:29:59,469 INFO validador: === Validando S7 ===
+2026-12-11 08:30:00,967 INFO validador.http: GET https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt -> 200 (1014 ms, 14768 bytes)
+2026-12-11 08:30:01,232 INFO validador.http: GET https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt -> 200 (249 ms, 14800 bytes)
+2026-12-11 08:30:01,271 INFO validador: === S7: APTA — RONI (922 filas, formato temporada_anio_anomalia (SEAS YR ANOM)) y Rnino34 (924 filas, formato anio_mes_anomalia (YR MTH ANOM)) parseados.
+2026-12-11 08:30:01,272 INFO validador: === Validando S8 ===
+2026-12-11 08:30:02,276 INFO validador.http: GET https://enfen.imarpe.gob.pe/wp-json/wp/v2/posts?per_page=10&search=comunicado+oficial&_fields=id,date,link,title,content -> 403 (624 ms, 5611 bytes)
+2026-12-11 08:30:03,897 INFO validador.http: GET https://www.senamhi.gob.pe/?p=fenomeno-el-nino -> 200 (1605 ms, 79310 bytes)
+2026-12-11 08:30:04,772 INFO validador.http: GET https://www.senamhi.gob.pe/load/file/02204SENA-227.pdf -> 200 (790 ms, 612444 bytes)
+2026-12-11 08:30:05,618 INFO validador: === S8: APTA CON FALLBACK — Comunicado N° 21-2026 del 2026-11-30: estado 'Alerta de El Niño costero' (frase literal: "Alerta de El Niño Costero1"). Depende de raspar HTML y PDF: respaldo API de ENFEN y carga manual.
+2026-12-11 08:30:05,618 INFO validador: === Validando S11 ===
+2026-12-11 08:30:06,605 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=limites-departamentales -> 200 (627 ms, 2844 bytes)
+2026-12-11 08:30:06,737 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/DEPARTAMENTOS_LIMITES.zip -> 200 (116 ms, 4039979 bytes)
+2026-12-11 08:30:07,651 INFO validador: === S4b: APTA CON FALLBACK — 1893 distritos con nivel de peligro y/o riesgo, 25 departamentos, actualizado al 2026-11-05 (5 filas reparadas). Depende de leer un PDF cuyo nombre cambia: fallback carga manual. Mezcla peligro y riesgo en una sola columna.
+2026-12-11 08:30:07,651 INFO validador: === Validando S12 ===
+2026-12-11 08:30:08,332 INFO validador.http: GET https://api.weatherapi.com/v1/forecast.json?key=***&q=-3.5669,-80.4515&days=3&alerts=yes&aqi=no -> 200 (363 ms, 57849 bytes)
+2026-12-11 08:30:08,534 INFO validador.http: GET https://api.weatherapi.com/v1/forecast.json?key=***&q=-5.1945,-80.6328&days=3&alerts=yes&aqi=no -> 200 (201 ms, 57821 bytes)
+2026-12-11 08:30:08,741 INFO validador.http: GET https://api.weatherapi.com/v1/forecast.json?key=***&q=-12.0464,-77.0428&days=3&alerts=yes&aqi=no -> 200 (206 ms, 57788 bytes)
+2026-12-11 08:30:08,948 INFO validador.http: GET https://api.weatherapi.com/v1/forecast.json?key=***&q=-13.532,-71.9675&days=3&alerts=yes&aqi=no -> 200 (205 ms, 57474 bytes)
+2026-12-11 08:30:09,128 INFO validador.http: GET https://api.weatherapi.com/v1/history.json?key=***&q=-5.1945,-80.6328&dt=2026-12-10 -> 200 (179 ms, 17146 bytes)
+2026-12-11 08:30:09,132 INFO validador: === S12: APTA — 4 puntos de Perú con 3 días de lluvia (mm y probabilidad) y 24 h por día; 0 alertas en los puntos probados. Condiciones: atribución visible, pronóstico en caché ≤ 24 h, clave solo en el ETL.
+2026-12-11 08:30:09,132 INFO validador: === Validando S13 ===
+2026-12-11 08:30:09,186 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/DEPARTAMENTOS_LIMITES.zip -> 200 (2448 ms, 4039979 bytes)
+2026-12-11 08:30:09,277 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/DISTRITOS_LIMITES.zip -> 200 (78 ms, 18752137 bytes)
+2026-12-11 08:30:09,862 INFO validador.http: GET https://www.senamhi.gob.pe/?p=aviso-meteorologico -> 200 (411 ms, 184555 bytes)
+2026-12-11 08:30:10,382 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/DISTRITOS_LIMITES.zip -> 200 (1105 ms, 18752137 bytes)
+2026-12-11 08:30:10,456 INFO validador.http: GET https://idesep.senamhi.gob.pe/geoserver/g_aviso/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=g_aviso:view_aviso&outputFormat=application%2Fjson&viewparams=qry:512_1_2026&cql_filter=cod_even<>13 -> 200 (586 ms, 2338259 bytes)
+2026-12-11 08:30:10,512 INFO validador: === S13: APTA CON FALLBACK — 981 avisos (2025-01-02 a 2026-12-10), 4 vigentes; el aviso 512-2026 trae 2 zonas {'MultiPolygon': 2} en urn:ogc:def:crs:EPSG::4326. La lista sale de una variable JavaScript de la página (producto marcado 'experimental'): fallback carga manual.
+2026-12-11 08:30:10,513 INFO validador: === Validando S14 ===
+2026-12-11 08:30:10,513 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=ubigeos-c%C3%B3digos-de-ubicaci%C3%B3n-geogr%C3%A1fica-instituto-nacional-de-estad%C3%ADstica-e-inform%C3%A1tica-inei -> 200 (118 ms, 4800 bytes)
+2026-12-11 08:30:10,591 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/NORMA_DEL_CODIGO_UBIGEO.pdf -> 200 (78 ms, 148043 bytes)
+2026-12-11 08:30:10,908 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/Data_Muestra_ubigeos.csv -> 200 (316 ms, 2317 bytes)
+2026-12-11 08:30:11,223 INFO validador.http: GET https://www.datosabiertos.gob.pe/sites/default/files/Data_Muestra_ubigeos.csv -> 200 (316 ms, 2317 bytes)
+2026-12-11 08:30:11,341 INFO validador.http: GET https://api.openweathermap.org/data/2.5/forecast?lat=-3.5669&lon=-80.4515&appid=***&units=metric -> 200 (500 ms, 17035 bytes)
+2026-12-11 08:30:11,343 INFO validador.http: HEAD https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip -> 200 (109 ms, 22577 bytes)
+2026-12-11 08:30:11,423 INFO validador.http: GET https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip -> 200 (79 ms, 22577 bytes)
+2026-12-11 08:30:11,481 INFO validador.http: GET https://api.openweathermap.org/data/2.5/forecast?lat=-5.1945&lon=-80.6328&appid=***&units=metric -> 200 (138 ms, 16909 bytes)
+2026-12-11 08:30:11,530 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/UBIGEO%202022_1891%20distritos.xlsx -> 200 (89 ms, 109193 bytes)
+2026-12-11 08:30:11,531 INFO validador: === S11: APTA — Dataset 'Limites Departamentales' (grupo: Instituto Geográfico Nacional - IGN) con 2 shapefile(s) verificados (descargados y abiertos): Límites Departamentales (25 registros); Limites Distritales (1891 registros). No se encontró un recurso de límites provinciales en la plataforma. Dataset de ubigeo del INEI: recursos [Norma del Código Ubigeo (pdf), Data de muestra de los Ubigeos (csv), Data completa de los Ubigeos (zip), Data Completa - Ubigeos (xlsx)]; el CSV 'Data de muestra de los Ubigeos' tiene 39 filas. El ZIP 'Data completa de los Ubigeos' (https://www.inei.gob.pe/media/DATOS_ABIERTOS/UBIGEOS/UBIGEOS_2022_1891_distritos.zip) contiene un CSV con 1907 filas no vacías, de las cuales 16 no tienen código (notas al pie).
+2026-12-11 08:30:11,531 INFO validador: === Validando S15 ===
+2026-12-11 08:30:11,621 INFO validador.http: GET https://api.openweathermap.org/data/2.5/forecast?lat=-12.0464&lon=-77.0428&appid=***&units=metric -> 200 (140 ms, 16628 bytes)
+2026-12-11 08:30:11,750 INFO validador.http: GET https://api.openweathermap.org/data/2.5/forecast?lat=-13.532&lon=-71.9675&appid=***&units=metric -> 200 (128 ms, 16836 bytes)
+2026-12-11 08:30:11,871 INFO validador.http: GET https://api.openweathermap.org/data/3.0/onecall?lat=-12.0464&lon=-77.0428&appid=***&exclude=minutely,hourly,daily -> 401 (119 ms, 338 bytes)
+2026-12-11 08:30:11,871 INFO validador: === S14: APTA — 4 puntos de Perú con 5 días cada 3 h (lluvia en mm cuando la hay y probabilidad). Licencia ODbL con atribución; sin alertas para Perú. Respaldo de S12.
+2026-12-11 08:30:11,872 INFO validador: === Validando S16 ===
+2026-12-11 08:30:12,299 INFO validador.http: GET https://www.naylamp.dhn.mil.pe/monitoreo/data/kpis_oceano.json -> 200 (120 ms, 41048 bytes)
+2026-12-11 08:30:12,341 INFO validador.http: GET https://www.naylamp.dhn.mil.pe/monitoreo/data/enfen_comunicados.json -> 200 (42 ms, 73877 bytes)
+2026-12-11 08:30:12,345 INFO validador: === S16: MANUAL — Los datos responden, pero el último día es 2026-10-01 (71.56 días): el archivo no se actualiza (límite 7 días). No sirve como dato del día; fallback S6 (ICEN) o leer OSTIA directamente (requiere cuenta de Copernicus Marine).
+2026-12-11 08:30:20,584 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 1 en 1 s
+2026-12-11 08:30:42,619 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 2 en 2 s
+2026-12-11 08:31:05,695 WARNING validador.http: Error en https://met.igp.gob.pe/datos/ICEN.txt (ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder); reintento 3 en 4 s
+2026-12-11 08:31:23,165 INFO validador.http: GET https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html -> 200 (71330 ms, 19758377 bytes)
+2026-12-11 08:31:23,507 INFO validador.http: GET https://www.datosabiertos.gob.pe/api/3/action/package_show?id=2c3b2955-6252-4b9d-abd3-caeb61ccda39 -> 200 (339 ms, 7896 bytes)
+2026-12-11 08:31:23,585 INFO validador.http: HEAD https://www.datosabiertos.gob.pe/sites/default/files/datos_abiertos_vigilancia_dengue_2000_2025_0.csv -> 200 (77 ms, 117866478 bytes)
+2026-12-11 08:31:23,974 INFO validador: === S15: APTA CON FALLBACK — Sala al 2026-12-10 08:00: 4 Excel incrustados, 599 filas por distrito (sin ubigeo: cruce por nombre). Histórico CSV: HTTP 200, 117866478 bytes. Depende de raspar el HTML (no hay API): fallback carga manual.
+2026-12-11 08:31:30,737 ERROR validador.http: Falló https://met.igp.gob.pe/datos/ICEN.txt tras 4 intentos: ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder
+2026-12-11 08:31:30,779 INFO validador.http: GET http://met.igp.gob.pe/datos/ICEN.txt -> 200 (43 ms, 15870 bytes)
+2026-12-11 08:31:30,786 INFO validador: === S6: APTA CON FALLBACK — Solo responde por HTTP (sin TLS); HTTPS falló: ConnectTimeout: [WinError 10060] Se produjo un error durante el intento de conexión ya que la parte conectada no respondió adecuadamente tras un periodo de tiempo, o bien se produjo un error en la conexión establecida ya que el host conectado no ha podido responder. 921 registros mensuales; último 2026-09 = 4.5. Fallback: S7 (NOAA) y carga manual desde el comunicado ENFEN.
 
 Resumen de veredictos:
   S1   APTA               status=200 registros=26 reciente=2026-12-10T13:16:31.602000+00:00
   S2   APTA CON FALLBACK  status=200 registros=858 reciente=2026-12-10T23:49:55+00:00
   S3   APTA               status=200 registros=24289 reciente=2025-12-31T00:00:00+00:00
   S4   DESCARTADA         status=200 registros=3 reciente=None
+  S4b  APTA CON FALLBACK  status=200 registros=1893 reciente=2026-11-05
   S5   MANUAL             status=200 registros=1 reciente=None
   S6   APTA CON FALLBACK  status=200 registros=921 reciente=2026-09-01
   S7   APTA               status=200 registros=1846 reciente=2026-11-01
   S8   APTA CON FALLBACK  status=200 registros=1 reciente=2026-11-30
   S11  APTA               status=200 registros=2 reciente=None
-Criterio de salida cumplido: False ['S4 = DESCARTADA']
-Informe: C:\Users\Kenne\orca\peru-riesgo-3d\fase0\source_validation_report.json
+  S12  APTA               status=200 registros=12 reciente=2026-12-11 08:15
+  S13  APTA CON FALLBACK  status=200 registros=981 reciente=2026-12-10
+  S14  APTA               status=200 registros=160 reciente=2026-12-11T15:00:00+00:00
+  S15  APTA CON FALLBACK  status=200 registros=1464 reciente=2026-12-10
+  S16  MANUAL             status=200 registros=476 reciente=2026-10-01
+Criterio de salida cumplido: True []
+Informe: fase0/source_validation_report.json (copia del informe de esta corrida)
