@@ -12,7 +12,7 @@ import {
   nombreMes,
   nombrePropio,
 } from './formato';
-import { estaAtrasada } from './frescura';
+import { estadoFrescura, estaAtrasada } from './frescura';
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -171,7 +171,9 @@ export class Interfaz {
       const li = el('li');
       li.append(enlace(f.nombre ?? f.fuente, ENLACES_FUENTES[f.fuente]));
       const derecha = el('span', formatearFechaLima(f.ultimo_exito_utc));
-      if (estaAtrasada(f, ahora)) derecha.append(el('span', ' · atrasada', 'atrasada'));
+      const estado = estadoFrescura(f, ahora);
+      if (estado === 'atrasada') derecha.append(el('span', ' · atrasada', 'atrasada'));
+      else if (estado === 'carga_unica') derecha.append(el('span', ' · carga única'));
       li.append(derecha);
       lista.append(li);
     }

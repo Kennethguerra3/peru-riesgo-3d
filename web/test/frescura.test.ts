@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estaAtrasada, umbralMs } from '../src/app/frescura';
+import { esCargaUnica, estadoFrescura, estaAtrasada, umbralDeFrecuencia, umbralMs } from '../src/app/frescura';
 import { formatearEntero, formatearFechaLima, formatearNumero } from '../src/app/formato';
 import type { SaludFuente } from '../src/nucleo/tipos';
 
@@ -32,8 +32,10 @@ describe('umbrales de frescura', () => {
     ['S6', 45 * DIA],
     ['S7', 45 * DIA],
     ['S4b', 14 * DIA],
-    ['S16', 7 * DIA],
-    ['S12', 7 * DIA],
+    ['S16', 48 * HORA],
+    ['S12', 12 * HORA],
+    ['S14', 12 * HORA],
+    ['DESCONOCIDA', 7 * DIA],
   ];
 
   it.each(casos)('%s tiene umbral %d ms', (fuente, umbral) => {
@@ -51,6 +53,46 @@ describe('umbrales de frescura', () => {
 
   it('sin ningún éxito registrado está atrasada', () => {
     expect(estaAtrasada({ ...salud('S1', MIN), ultimo_exito_utc: null }, AHORA)).toBe(true);
+  });
+
+  it.each(['S3', 'S5', 'S11', 'ESQUEMA', 'dengue_hist'])('%s es carga única: no tiene umbral ni se marca atrasada', (fuente) => {
+    expect(umbralMs(fuente)).toBeNull();
+    expect(estadoFrescura(salud(fuente, 400 * DIA), AHORA)).toBe('carga_unica');
+    expect(estaAtrasada(salud(fuente, 400 * DIA, 1), AHORA)).toBe(false);
+    expect(estaAtrasada({ ...salud(fuente, MIN), ultimo_exito_utc: null }, AHORA)).toBe(false);
+  });
+
+  it('estado al día y atrasada en una fuente periódica', () => {
+    expect(estadoFrescura(salud('S13', 11 * HORA), AHORA)).toBe('al_dia');
+    expect(estadoFrescura(salud('S13', 13 * HORA), AHORA)).toBe('atrasada');
+  });
+});
+
+describe('umbral a partir del texto de frecuencia', () => {
+  const casos: [string | null, number | null][] = [
+    ['Cada 15 min', 60 * MIN],
+    ['Cada 6 h', 12 * HORA],
+    ['Cada 12 h', 24 * HORA],
+    ['Diaria', 48 * HORA],
+    ['Diaria, después del corte de las 08:00 de Lima', 48 * HORA],
+    ['Diaria (el dato es mensual)', 45 * DIA],
+    ['Diaria (el dato es mensual o trimestral)', 45 * DIA],
+    ['Semanal', 14 * DIA],
+    ['Una vez', null],
+    ['Una vez (carga inicial)', null],
+    ['Carga manual', null],
+    ['No se usa', null],
+    [null, 7 * DIA],
+    ['Quincenal', 7 * DIA],
+  ];
+
+  it.each(casos)('"%s" da %s ms', (frecuencia, umbral) => {
+    expect(umbralDeFrecuencia(frecuencia)).toBe(umbral);
+  });
+
+  it('reconoce las cargas únicas sin importar mayúsculas ni espacios', () => {
+    expect(esCargaUnica('  UNA VEZ ')).toBe(true);
+    expect(esCargaUnica('Cada 6 h')).toBe(false);
   });
 });
 
