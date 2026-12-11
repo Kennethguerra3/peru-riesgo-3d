@@ -5,6 +5,7 @@ import {
   consultarTabla,
 } from "./consultas";
 import departamentos from "./datos/departamentos.json";
+import { DOCUMENTO_OPENAPI } from "./openapi";
 import {
   ErrorApi, TIPO_CSV, TIPO_GEOJSON, TIPO_JSON, aCsv, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
@@ -132,7 +133,13 @@ function rutaTabla(consulta: ConsultaTabla): Ruta {
 
 const RUTA_TABLA = /^\/api\/v1\/tablas\/([a-z0-9_]+)\.csv$/;
 
+const rutaOpenapi: Ruta = (url) => ({
+  clave: claveCache(url, {}),
+  producir: () => respuestaConEtag(JSON.stringify(DOCUMENTO_OPENAPI), TIPO_JSON, 3600),
+});
+
 function buscarRuta(ruta: string): Ruta | null {
+  if (ruta === "/api/v1/openapi.json") return rutaOpenapi;
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
   if (ruta === "/api/v1/sismos") return rutaSismos;
   if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
