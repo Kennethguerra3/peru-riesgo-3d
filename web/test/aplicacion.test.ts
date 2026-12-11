@@ -36,6 +36,7 @@ function escenaFalsa(contenedor: HTMLElement): Escena & { lienzo: HTMLCanvasElem
     contextoPerdido: () => false,
     infoMemoria: () => ({ geometrias: 0, texturas: 0, llamadas: 0, triangulos: 0 }),
     alCuadro: () => () => {},
+    ajustarTamano() {},
     destroy() {
       lienzo.remove();
     },

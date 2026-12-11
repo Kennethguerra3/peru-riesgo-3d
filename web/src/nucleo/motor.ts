@@ -183,7 +183,8 @@ export class Motor {
     return { ancho: Math.max(1, this.contenedor.clientWidth || 1), alto: Math.max(1, this.contenedor.clientHeight || 1) };
   }
 
-  private ajustarTamano(): void {
+  /** Aplica el tamaño actual del contenedor a la cámara y al renderer (también lo hace el ResizeObserver). */
+  ajustarTamano(): void {
     if (this.destruido) return;
     const { ancho, alto } = this.tamano();
     this.camara.aspect = ancho / alto;
