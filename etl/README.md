@@ -1,0 +1,108 @@
+# ETL de Perú riesgo 3D
+
+Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Perú, los limpia y los guarda en una base Cloudflare D1. Corre en GitHub Actions, en Python 3.12. Cada fuente se registra en `etl_runs` y su estado de salud en `source_health`.
+
+Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos.
+
+## Cómo correrlo en local
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m pytest etl/tests fase0/tests -q
+```
+
+Las pruebas no usan red ni la base real: trabajan contra `D1Local`, una SQLite en memoria.
+
+Para correr un grupo contra D1 hay que definir tres variables de entorno (ver la sección de secretos) y lanzar el módulo:
+
+```
+python -m etl.run --grupo sismos
+python -m etl.cargas_unicas --carga esquema
+python -m etl.salud --salida estado/salud.json
+```
+
+Los grupos válidos son `sismos`, `cada6h`, `cada12h`, `diario` y `semanal`. Todos aplican primero el esquema de `etl/load/esquema.sql`, que solo crea lo que falte. Repetir una corrida con los mismos datos escribe 0 filas.
+
+## Workflows
+
+Los horarios de `cron` de GitHub están en UTC. Lima está cinco horas atrás.
+
+| Workflow | Grupo | Cuándo corre (UTC) | Qué hace |
+| --- | --- | --- | --- |
+| `etl-sismos.yml` | `sismos` | minutos 7, 22, 37 y 52 de cada hora | USGS e IGP, y su consolidación en `fact_sismos` |
+| `etl-cada6h.yml` | `cada6h` | minuto 17 cada 6 horas | pronóstico de lluvia (WeatherAPI y OpenWeather) y avisos de SENAMHI |
+| `etl-cada12h.yml` | `cada12h` | 02:27 y 14:27 | estado del comunicado ENFEN |
+| `etl-diario.yml` | `diario` | 14:43 | índices de El Niño (ICEN, NOAA), dengue diario y temperatura del mar de la DHN |
+| `etl-semanal.yml` | `semanal` | lunes a las 15:53 | distritos del INEI y escenarios de riesgo de FONDES; después escribe `estado/salud.json` y lo sube si cambió |
+| `etl-carga-unica.yml` | `carga_unica` | solo a mano | las cargas únicas y la verificación |
+
+Todos tienen permiso `contents: read`, salvo el semanal, que usa `contents: write` para subir `estado/salud.json`.
+
+### Cargas únicas
+
+Se lanzan desde GitHub con "Run workflow" y se elige la carga:
+
+- `esquema`: crea las tablas y siembra las de referencia.
+- `ubigeo`: carga `dim_ubigeo` desde los límites del INEI.
+- `catalogo`: carga el catálogo sísmico revisado del IGP.
+- `dengue_hist`: carga el histórico de dengue por año, semana y ubigeo.
+- `verificar`: no escribe nada; imprime el informe de `etl.verificar`.
+
+El plan gratis de D1 admite 100 000 filas escritas por día, y cada índice cuenta como una escritura más. Por eso las cargas grandes respetan un cupo diario de 90 000 escrituras: lo que no entra hoy queda para la siguiente corrida, sin duplicar. El orden recomendado es `esquema`, `ubigeo` y `catalogo` el primer día, y `dengue_hist` desde el segundo día, repetido hasta que su fila en `etl_runs` ya no tenga el aviso `parcial`.
+
+### Verificación de salida
+
+`verificar` corre `python -m etl.verificar` y lo imprime en el registro del workflow. Solo lee D1. El JSON trae:
+
+- `pares_sismos_duplicados`: pares de `fact_sismos` de los últimos 30 días que cumplen la regla de unión (60 s y 50 km). Se espera 0.
+- `claves_duplicadas`: por tabla, cuántas claves aparecen más de una vez. Se espera 0 en todas.
+- `ultimas_corridas`: las últimas 3 corridas de cada fuente de cada grupo, de la más reciente a la más antigua, con `inicio_utc`, `estado`, `filas_leidas`, `filas_escritas` y `error`.
+
+El código de salida es 0 si no hay duplicados y 1 si hay alguno o si D1 no se pudo leer. El criterio de salida de la Fase 1 es: tres corridas seguidas de cada workflow en verde, 0 pares duplicados y 0 claves repetidas.
+
+## Secretos
+
+Se guardan como secretos del repositorio en GitHub (Settings, Secrets and variables, Actions) y llegan al código como variables de entorno con el mismo nombre. Nunca se escribe su valor en el repositorio, en el registro ni en `etl_runs`: todo texto que se registra pasa antes por un filtro que los reemplaza por `***`.
+
+| Nombre | Para qué sirve | Quién lo usa |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | token con permiso `D1:Edit` para escribir en D1 por HTTP | todos los workflows |
+| `CLOUDFLARE_ACCOUNT_ID` | cuenta de Cloudflare | todos los workflows |
+| `D1_DATABASE_ID` | identificador de la base D1 | todos los workflows |
+| `WEATHERAPI_KEY` | clave de WeatherAPI | `etl-cada6h.yml` |
+| `OPENWEATHER_KEY` | clave de OpenWeather | `etl-cada6h.yml` |
+
+No hay más variables que lea el código. Las fuentes sin clave (USGS, IGP, NOAA, INEI, entre otras) no necesitan ninguna.
+
+## Cómo leer `etl_runs`
+
+Cada paso de un grupo deja una fila en `etl_runs`, con estas columnas: `run_id`, `grupo`, `fuente`, `inicio_utc`, `fin_utc`, `filas_leidas`, `filas_escritas`, `estado`, `error` y `escrituras_d1`. Las fechas están en UTC.
+
+| `estado` | Qué significa |
+| --- | --- |
+| `ok` | la fuente respondió y se procesó; la corrida queda en verde |
+| `sin_datos` | la fuente respondió pero no trajo filas; no se tocó nada y la corrida queda en verde |
+| `fallo_fuente` | la fuente no respondió o cambió de formato; no se escribió nada de ella y la corrida queda en verde |
+| `descuadre` | los totales de la fuente no cuadran; la corrida termina en rojo |
+| `error` | falló la escritura en D1 u otro error no previsto; la corrida termina en rojo |
+
+`filas_leidas` son las que entregó la fuente y `filas_escritas` las que de verdad cambiaron en D1: si el dato no cambió, es 0. `escrituras_d1` es lo que cobra D1 (cada fila más sus índices) y es lo que se descuenta del cupo diario. Si hay un aviso, por ejemplo una carga parcial, queda en `error` aunque el estado sea `ok`.
+
+Consultas útiles, por ejemplo desde la consola de D1:
+
+```sql
+-- Las últimas corridas de todos los grupos
+SELECT grupo, fuente, inicio_utc, estado, filas_leidas, filas_escritas, error
+FROM etl_runs ORDER BY inicio_utc DESC LIMIT 30;
+
+-- Corridas que no terminaron bien
+SELECT grupo, fuente, inicio_utc, estado, error
+FROM etl_runs WHERE estado NOT IN ('ok', 'sin_datos') ORDER BY inicio_utc DESC;
+
+-- Escrituras de D1 gastadas hoy (UTC)
+SELECT COALESCE(SUM(escrituras_d1), 0) AS hoy
+FROM etl_runs WHERE inicio_utc >= strftime('%Y-%m-%dT00:00:00Z', 'now');
+```
+
+`source_health` resume cada fuente: `ultimo_intento_utc`, `ultimo_exito_utc`, `estado`, `fecha_ultimo_dato_utc` y `desactualizada` (1 si lleva más días sin dato nuevo de los que admite esa fuente). Esa tabla es la que se publica cada semana en `estado/salud.json`, sin el texto de error.

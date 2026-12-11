@@ -12,6 +12,7 @@ on:
           - ubigeo
           - catalogo
           - dengue_hist
+          - verificar
 
 permissions:
   contents: read

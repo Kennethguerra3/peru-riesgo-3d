@@ -6,6 +6,8 @@
 - `dengue_hist`: carga el histórico de dengue 2000-2025 agregado por año, semana y ubigeo (S15), en orden de año
   y hasta `MAX_ESCRITURAS_CORRIDA` escrituras por corrida; repetirla continúa donde quedó.
 
+- `verificar`: no escribe; corre `etl.verificar` (pares sísmicos duplicados, claves repetidas y últimas corridas).
+
 Cada carga se registra en `etl_runs` con grupo `carga_unica`. Las cargas grandes respetan el cupo
 diario de escrituras de D1: lo que no entre hoy queda para la siguiente corrida, sin duplicar.
 """
@@ -24,6 +26,7 @@ from etl.load.d1 import BaseD1, D1Rest, aplicar_esquema
 from etl.load.semillas import lotes_semillas
 from etl.registro import texto_utc
 from etl.run import SECRETOS_CLOUDFLARE, ejecutar_grupo
+from etl import verificar
 from etl.sources import s3_catalogo, s15_dengue
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
@@ -67,6 +70,16 @@ CARGAS: dict[str, tuple[str, Extractor]] = {
 }
 
 
+# `verificar` solo lee D1: no es una carga con lotes ni se registra en `etl_runs`.
+CARGA_VERIFICAR = "verificar"
+OPCIONES_CARGA = [*CARGAS, CARGA_VERIFICAR]
+
+
+def ejecutar_verificar(d1: BaseD1) -> int:
+    """Imprime el informe de `etl.verificar` y devuelve su código de salida."""
+    return verificar.ejecutar(d1)
+
+
 def ejecutar_carga(carga: str, ctx: Contexto) -> int:
     """Corre una carga única, la registra en `etl_runs` y devuelve el código de salida (0 o 1)."""
     return ejecutar_grupo(GRUPO, ctx, [CARGAS[carga]])
@@ -74,7 +87,7 @@ def ejecutar_carga(carga: str, ctx: Contexto) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m etl.cargas_unicas", description="Ejecuta una carga única del ETL.")
-    parser.add_argument("--carga", required=True, choices=list(CARGAS))
+    parser.add_argument("--carga", required=True, choices=OPCIONES_CARGA)
     carga = parser.parse_args(argv).carga
     valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
     faltan = [nombre for nombre, valor in valores.items() if not valor]
@@ -84,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     with crear_cliente() as cliente:
         d1 = D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
                     valores["CLOUDFLARE_API_TOKEN"], cliente)
+        if carga == CARGA_VERIFICAR:
+            return ejecutar_verificar(d1)
         try:
             aplicar_esquema(d1)
         except Exception as exc:
