@@ -1,0 +1,46 @@
+/// Tabla puente: un aviso de SENAMHI por cada ubigeo que alcanza.
+table 'Avisos por distrito'
+	lineageTag: f259c2f7-77b8-5418-b998-22a717b9d558
+
+	column 'Año'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 96350f06-b799-5b7b-ba90-bbffd48cd75d
+		summarizeBy: none
+		sourceColumn: Año
+
+	column 'Número de aviso'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dd56b7c8-3cfd-539e-b5cd-9c743817b2b5
+		summarizeBy: none
+		sourceColumn: Número de aviso
+
+	column Ubigeo
+		dataType: string
+		isHidden
+		lineageTag: 56d658e6-6547-5dfa-8f1d-c117879635eb
+		summarizeBy: none
+		sourceColumn: Ubigeo
+
+	column 'Clave aviso'
+		dataType: string
+		isHidden
+		lineageTag: e6ff0b01-1ca6-517e-8707-b08252a4b530
+		summarizeBy: none
+		sourceColumn: Clave aviso
+
+	partition 'Avisos por distrito' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("avisos_ubigeo"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"anio", Int64.Type}, {"nro_aviso", Int64.Type}, {"ubigeo", type text}}, "en-US"),
+				    Paso1 = Table.AddColumn(Tipos, "Clave aviso", each Text.From([anio]) & "-" & Text.From([nro_aviso]), type text),
+				    Nombres = Table.RenameColumns(Paso1, {{"anio", "Año"}, {"nro_aviso", "Número de aviso"}, {"ubigeo", "Ubigeo"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table

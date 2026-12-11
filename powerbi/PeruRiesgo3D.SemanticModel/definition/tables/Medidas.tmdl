@@ -1,0 +1,430 @@
+/// Medidas del tablero. Cada una se explica paso a paso en powerbi/MEDIDAS.md.
+table Medidas
+	lineageTag: 2167c425-d37e-5e7f-94b8-d7ed7aac0417
+
+	/// Cantidad de sismos de la zona Perú (territorio y 200 millas aproximadas) en el contexto filtrado.
+	measure 'Sismos en zona Perú' =
+			CALCULATE(COUNTROWS(Sismos), KEEPFILTERS(Sismos[Zona Perú] = 1))
+		formatString: #,0
+		displayFolder: 01 Sismos
+		lineageTag: 8c0732bc-b8f9-5ff9-8518-4aaabb2a8b9b
+
+	/// Sismos de la zona Perú con fecha UTC en las últimas 24 horas, contados contra la hora actual UTC. No depende de los filtros.
+	measure 'Sismos en las últimas 24 horas' =
+			VAR desde = UTCNOW() - 1
+			RETURN
+			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+		formatString: #,0
+		displayFolder: 01 Sismos
+		lineageTag: 4ebf304e-7a57-5ea5-ad4e-78f7b56eadc7
+
+	/// Sismos de la zona Perú con fecha UTC en los últimos 7 días, contados contra la hora actual UTC. No depende de los filtros.
+	measure 'Sismos en los últimos 7 días' =
+			VAR desde = UTCNOW() - 7
+			RETURN
+			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+		formatString: #,0
+		displayFolder: 01 Sismos
+		lineageTag: 86eb49fe-566a-5e94-96bc-5e5522756885
+
+	/// Sismos de la zona Perú con fecha UTC en los últimos 30 días, contados contra la hora actual UTC. No depende de los filtros.
+	measure 'Sismos en los últimos 30 días' =
+			VAR desde = UTCNOW() - 30
+			RETURN
+			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+		formatString: #,0
+		displayFolder: 01 Sismos
+		lineageTag: 26e1f945-52b2-5940-950b-99a7ac125b2b
+
+	/// Mayor magnitud entre los sismos de la zona Perú del periodo filtrado.
+	measure 'Magnitud máxima' =
+			CALCULATE(MAX(Sismos[Magnitud]), KEEPFILTERS(Sismos[Zona Perú] = 1))
+		formatString: 0.0
+		displayFolder: 01 Sismos
+		lineageTag: 53cb207a-715e-5fd7-b242-f630b8898d9f
+
+	/// Parte de los sismos de la zona Perú que cae en cada nivel de alerta referencial.
+	measure '% de sismos por nivel de alerta' =
+			DIVIDE(
+			    [Sismos en zona Perú],
+			    CALCULATE([Sismos en zona Perú], REMOVEFILTERS('Nivel de alerta'))
+			)
+		formatString: 0.0 %
+		displayFolder: 01 Sismos
+		lineageTag: 5281728b-380b-56ad-8a45-290e89c216b1
+
+	/// Magnitud del sismo más reciente de la zona Perú. No depende de los filtros.
+	measure 'Último sismo: magnitud' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE(Sismos, REMOVEFILTERS(), Sismos[Zona Perú] = 1, NOT ISBLANK(Sismos[Fecha y hora UTC])),
+			        Sismos[Fecha y hora UTC], DESC,
+			        Sismos[ID sismo], DESC
+			    )
+			RETURN
+			    MAXX(ultimo, Sismos[Magnitud])
+		formatString: 0.0
+		displayFolder: 01 Sismos
+		lineageTag: d9cc2c22-36ba-5972-88ab-e7bd690d4624
+
+	/// Lugar del sismo más reciente de la zona Perú: distrito, provincia y departamento, o "En el mar frente a ...".
+	measure 'Último sismo: lugar' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE(Sismos, REMOVEFILTERS(), Sismos[Zona Perú] = 1, NOT ISBLANK(Sismos[Fecha y hora UTC])),
+			        Sismos[Fecha y hora UTC], DESC,
+			        Sismos[ID sismo], DESC
+			    )
+			RETURN
+			    CONCATENATEX(ultimo, Sismos[Lugar])
+		displayFolder: 01 Sismos
+		lineageTag: 1a7b353d-52df-517a-8359-0592b8e818b5
+
+	/// Fecha y hora de Lima del sismo más reciente de la zona Perú.
+	measure 'Último sismo: fecha y hora de Lima' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE(Sismos, REMOVEFILTERS(), Sismos[Zona Perú] = 1, NOT ISBLANK(Sismos[Fecha y hora UTC])),
+			        Sismos[Fecha y hora UTC], DESC,
+			        Sismos[ID sismo], DESC
+			    )
+			VAR momento = MAXX(ultimo, Sismos[Fecha y hora de Lima])
+			RETURN
+			    IF(NOT ISBLANK(momento), FORMAT(momento, "dd/mm/yyyy hh:nn") & " (hora de Lima)")
+		displayFolder: 01 Sismos
+		lineageTag: 59ef292e-0634-538c-ab16-998ca8a78f9c
+
+	/// Magnitud del sismo en cada fila de una tabla; queda vacía fuera de la zona Perú, así la fila no se muestra.
+	measure 'Magnitud en zona Perú' =
+			CALCULATE(MAX(Sismos[Magnitud]), KEEPFILTERS(Sismos[Zona Perú] = 1))
+		formatString: 0.0
+		displayFolder: 01 Sismos
+		lineageTag: 746a7f06-a32d-5528-b0ea-e0a1c7922482
+
+	/// Magnitud del sismo si está entre los 10 más recientes de la zona Perú; vacía en los demás, así la tabla muestra solo esos 10.
+	measure 'Magnitud de los 10 más recientes' =
+			CALCULATE(MAX(Sismos[Magnitud]), KEEPFILTERS(Sismos[Entre los 10 más recientes] = TRUE()))
+		formatString: 0.0
+		displayFolder: 01 Sismos
+		lineageTag: 904becc7-6264-5caf-af03-d09a5cd355b8
+
+	/// Valor del ICEN (Índice Costero El Niño del IGP) del mes más reciente publicado.
+	measure 'ICEN actual' =
+			VAR icen =
+			    CALCULATETABLE(
+			        'Índices ENSO',
+			        REMOVEFILTERS(),
+			        'Índices ENSO'[Índice] = "ICEN",
+			        NOT ISBLANK('Índices ENSO'[Valor]),
+			        NOT ISBLANK('Índices ENSO'[Fecha])
+			    )
+			VAR ultimaFecha = MAXX(icen, 'Índices ENSO'[Fecha])
+			RETURN
+			    MAXX(FILTER(icen, 'Índices ENSO'[Fecha] = ultimaFecha), 'Índices ENSO'[Valor])
+		formatString: 0.00
+		displayFolder: 02 El Niño
+		lineageTag: 2634057d-e337-5903-b2d4-2846f97a1d70
+
+	/// Valor del ICEN del mes anterior al más reciente.
+	measure 'ICEN anterior' =
+			VAR icen =
+			    CALCULATETABLE(
+			        'Índices ENSO',
+			        REMOVEFILTERS(),
+			        'Índices ENSO'[Índice] = "ICEN",
+			        NOT ISBLANK('Índices ENSO'[Valor]),
+			        NOT ISBLANK('Índices ENSO'[Fecha])
+			    )
+			VAR ultimaFecha = MAXX(icen, 'Índices ENSO'[Fecha])
+			VAR fechaAnterior = MAXX(FILTER(icen, 'Índices ENSO'[Fecha] < ultimaFecha), 'Índices ENSO'[Fecha])
+			RETURN
+			    MAXX(FILTER(icen, 'Índices ENSO'[Fecha] = fechaAnterior), 'Índices ENSO'[Valor])
+		formatString: 0.00
+		displayFolder: 02 El Niño
+		lineageTag: 53f41a2a-b3a6-57a7-ad4c-bb62150a9e0b
+
+	/// ICEN actual menos ICEN anterior. Positivo: el índice subió.
+	measure 'Variación del ICEN' =
+			VAR actual = [ICEN actual]
+			VAR anterior = [ICEN anterior]
+			RETURN
+			    IF(NOT ISBLANK(actual) && NOT ISBLANK(anterior), actual - anterior)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 02 El Niño
+		lineageTag: 9045760e-2d22-5ce6-b922-92c2e83be671
+
+	/// Mes y año del ICEN actual, por ejemplo "octubre 2026".
+	measure 'Mes del ICEN actual' =
+			VAR icen =
+			    CALCULATETABLE(
+			        'Índices ENSO',
+			        REMOVEFILTERS(),
+			        'Índices ENSO'[Índice] = "ICEN",
+			        NOT ISBLANK('Índices ENSO'[Valor]),
+			        NOT ISBLANK('Índices ENSO'[Fecha])
+			    )
+			VAR ultimaFecha = MAXX(icen, 'Índices ENSO'[Fecha])
+			RETURN
+			    IF(NOT ISBLANK(ultimaFecha), FORMAT(ultimaFecha, "mmmm yyyy", "es-PE"))
+		displayFolder: 02 El Niño
+		lineageTag: 3bc7f827-b322-5b69-945b-2d1e12662ee8
+
+	/// Valor mensual del ICEN; vacío antes de los últimos 10 años para que el gráfico muestre solo ese tramo.
+	measure 'ICEN (últimos 10 años)' =
+			VAR inicio = EDATE(TODAY(), -120)
+			RETURN
+			    IF(
+			        MIN(Calendario[Fecha]) >= inicio,
+			        CALCULATE(AVERAGE('Índices ENSO'[Valor]), KEEPFILTERS('Índices ENSO'[Índice] = "ICEN"))
+			    )
+		formatString: 0.00
+		displayFolder: 02 El Niño
+		lineageTag: 5f88fc84-1064-51e9-9b7c-fea71de70d99
+
+	/// Valor del RONI (NOAA CPC) en el mes central de cada trimestre móvil; vacío antes de los últimos 10 años.
+	measure 'RONI (últimos 10 años)' =
+			VAR inicio = EDATE(TODAY(), -120)
+			RETURN
+			    IF(
+			        MIN(Calendario[Fecha]) >= inicio,
+			        CALCULATE(AVERAGE('Índices ENSO'[Valor]), KEEPFILTERS('Índices ENSO'[Índice] = "RONI"))
+			    )
+		formatString: 0.00
+		displayFolder: 02 El Niño
+		lineageTag: 2d2763b9-faff-51ed-9557-9c6d09c14413
+
+	/// Línea en 0 para leer si los índices están sobre o bajo lo normal; solo en los meses con dato.
+	measure 'Referencia cero' =
+			IF(NOT ISBLANK([ICEN (últimos 10 años)]) || NOT ISBLANK([RONI (últimos 10 años)]), 0)
+		formatString: 0.00
+		displayFolder: 02 El Niño
+		lineageTag: eab754a1-a010-514f-a9d8-1e783c82aa2e
+
+	/// Estado del sistema de alerta ENFEN según el comunicado de mayor año y número.
+	measure 'Estado ENFEN vigente' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE('Comunicados ENFEN', REMOVEFILTERS()),
+			        'Comunicados ENFEN'[Año], DESC,
+			        'Comunicados ENFEN'[Número], DESC
+			    )
+			RETURN
+			    CONCATENATEX(ultimo, 'Comunicados ENFEN'[Estado])
+		displayFolder: 02 El Niño
+		lineageTag: f075d4ec-b172-5f8e-80b9-eafa12bf4030
+
+	/// Número y año del comunicado ENFEN vigente.
+	measure 'Comunicado ENFEN vigente' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE('Comunicados ENFEN', REMOVEFILTERS()),
+			        'Comunicados ENFEN'[Año], DESC,
+			        'Comunicados ENFEN'[Número], DESC
+			    )
+			RETURN
+			    CONCATENATEX(ultimo, 'Comunicados ENFEN'[Comunicado])
+		displayFolder: 02 El Niño
+		lineageTag: 92be5fe7-8e12-5fbd-9336-2df119ef7727
+
+	/// Fecha del comunicado ENFEN vigente.
+	measure 'Fecha del comunicado ENFEN vigente' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE('Comunicados ENFEN', REMOVEFILTERS()),
+			        'Comunicados ENFEN'[Año], DESC,
+			        'Comunicados ENFEN'[Número], DESC
+			    )
+			VAR fecha = MAXX(ultimo, 'Comunicados ENFEN'[Fecha])
+			RETURN
+			    IF(NOT ISBLANK(fecha), FORMAT(fecha, "dd/mm/yyyy"))
+		displayFolder: 02 El Niño
+		lineageTag: 0e141a9a-6cdc-5ebc-8ca0-2e07ab67c634
+
+	/// Enlace al comunicado ENFEN vigente.
+	measure 'Enlace del comunicado ENFEN vigente' =
+			VAR ultimo =
+			    TOPN(
+			        1,
+			        CALCULATETABLE('Comunicados ENFEN', REMOVEFILTERS()),
+			        'Comunicados ENFEN'[Año], DESC,
+			        'Comunicados ENFEN'[Número], DESC
+			    )
+			RETURN
+			    CONCATENATEX(ultimo, 'Comunicados ENFEN'[Enlace])
+		dataCategory: WebUrl
+		displayFolder: 02 El Niño
+		lineageTag: 6e675243-73e9-5898-b5fc-7d5ee97dd8ac
+
+	/// Cantidad de distritos distintos (por ubigeo) con nivel de peligro o riesgo en FONDES, en el contexto filtrado.
+	measure 'Distritos con nivel de riesgo' =
+			DISTINCTCOUNT('Riesgo por distrito'[Ubigeo])
+		formatString: #,0
+		displayFolder: 03 Riesgo por distrito
+		lineageTag: 196ce9ee-694b-5446-987d-4fafe1c5a4ec
+
+	/// Cantidad de distritos distintos con nivel Muy Alto en FONDES.
+	measure 'Distritos en riesgo Muy Alto' =
+			CALCULATE([Distritos con nivel de riesgo], KEEPFILTERS('Riesgo por distrito'[Nivel normalizado] = "Muy Alto")) + 0
+		formatString: #,0
+		displayFolder: 03 Riesgo por distrito
+		lineageTag: 595b72b5-902b-5256-b5b0-8e66f4b3ce56
+
+	/// Cantidad de avisos de SENAMHI cuyo fin es igual o posterior a la hora actual UTC.
+	measure 'Avisos SENAMHI vigentes' =
+			VAR ahora = UTCNOW()
+			RETURN
+			    CALCULATE(COUNTROWS('Avisos SENAMHI'), 'Avisos SENAMHI'[Fin (UTC)] >= ahora) + 0
+		formatString: #,0
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: d5f53d5b-5a0a-5e83-b2ea-81a6132219bc
+
+	/// Tiempo que le queda al aviso. Vacía si el aviso ya venció, así la tabla muestra solo los vigentes.
+	measure 'Vigencia restante del aviso' =
+			VAR fin = MAX('Avisos SENAMHI'[Fin (UTC)])
+			VAR ahora = UTCNOW()
+			VAR horas = (fin - ahora) * 24
+			RETURN
+			    IF(
+			        NOT ISBLANK(fin) && fin >= ahora,
+			        SWITCH(
+			            TRUE(),
+			            horas < 1, "Menos de 1 hora",
+			            horas < 48, FORMAT(INT(horas), "0") & " horas",
+			            FORMAT(INT(horas / 24), "0") & " días"
+			        )
+			    )
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: 75098015-8d6e-5cc9-ab12-000999b6dcd4
+
+	/// Total de casos de dengue (confirmados y probables) del último corte, sumando las filas por departamento.
+	measure 'Casos de dengue del último corte' =
+			VAR corte = CALCULATE(MAX('Dengue diario'[Fecha de corte]), REMOVEFILTERS())
+			RETURN
+			    CALCULATE(
+			        SUM('Dengue diario'[Total de casos]),
+			        REMOVEFILTERS(Calendario),
+			        'Dengue diario'[Fecha de corte] = corte,
+			        'Dengue diario'[Nivel territorial] = "Departamento"
+			    )
+		formatString: #,0
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: b34fe215-ad6a-5fa5-b6fa-0f66f3d15f94
+
+	/// Fallecidos por dengue del último corte, sumando las filas por departamento.
+	measure 'Fallecidos por dengue del último corte' =
+			VAR corte = CALCULATE(MAX('Dengue diario'[Fecha de corte]), REMOVEFILTERS())
+			RETURN
+			    CALCULATE(
+			        SUM('Dengue diario'[Fallecidos]),
+			        REMOVEFILTERS(Calendario),
+			        'Dengue diario'[Fecha de corte] = corte,
+			        'Dengue diario'[Nivel territorial] = "Departamento"
+			    )
+		formatString: #,0
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: 609dcba0-8745-5f5f-a80e-372df727b159
+
+	/// Fecha del último corte de la sala diaria de dengue.
+	measure 'Fecha del último corte de dengue' =
+			VAR corte = CALCULATE(MAX('Dengue diario'[Fecha de corte]), REMOVEFILTERS())
+			RETURN
+			    IF(NOT ISBLANK(corte), FORMAT(corte, "dd/mm/yyyy"))
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: 26ac3d21-b035-532e-a279-3c162d53d065
+
+	/// Casos de dengue del histórico semanal en el contexto filtrado (año, semana, departamento).
+	measure 'Casos de dengue (histórico)' =
+			SUM('Dengue histórico'[Casos])
+		formatString: #,0
+		displayFolder: 04 Lluvias y dengue
+		lineageTag: cfaffbe4-70ed-59e7-9f3e-f3e4b8834d96
+
+	/// Minutos entre el último éxito de la fuente y la hora actual UTC.
+	measure 'Minutos desde la última sincronización' =
+			VAR exito = MAX('Salud de fuentes'[Último éxito (UTC)])
+			RETURN
+			    IF(NOT ISBLANK(exito), INT((UTCNOW() - exito) * 1440))
+		formatString: #,0
+		displayFolder: 05 Salud de fuentes
+		lineageTag: dc1752c2-2c08-51d1-921b-72ff3965af62
+
+	/// Minutos que puede pasar una fuente sin sincronizar antes de considerarse atrasada.
+	measure 'Umbral de frescura (minutos)' =
+			IF(
+			    HASONEVALUE('Salud de fuentes'[Código fuente]),
+			    SWITCH(
+			        SELECTEDVALUE('Salud de fuentes'[Código fuente]),
+			        "S1", 60,
+			        "S2", 60,
+			        "SISMOS", 60,
+			        "S13", 720,
+			        "S8", 1440,
+			        "S15", 2880,
+			        "S6", 64800,
+			        "S7", 64800,
+			        "S4b", 20160,
+			        10080
+			    )
+			)
+		formatString: #,0
+		displayFolder: 05 Salud de fuentes
+		lineageTag: b0f80056-9674-51a2-8d8d-6681f5d21caf
+
+	/// "Al día" si la fuente sincronizó dentro de su umbral y el ETL no la marcó desactualizada; si no, "Atrasada".
+	measure 'Estado de frescura' =
+			VAR codigo = SELECTEDVALUE('Salud de fuentes'[Código fuente])
+			VAR minutos = [Minutos desde la última sincronización]
+			VAR umbral = [Umbral de frescura (minutos)]
+			VAR desactualizada = MAX('Salud de fuentes'[Desactualizada])
+			RETURN
+			    IF(
+			        NOT ISBLANK(codigo),
+			        IF(ISBLANK(minutos) || minutos > umbral || desactualizada = 1, "Atrasada", "Al día")
+			    )
+		displayFolder: 05 Salud de fuentes
+		lineageTag: 7a5a4723-a143-5b0e-91b2-a3921d1a6101
+
+	/// Color de fondo para el estado de frescura (verde al día, rojo atrasada). Se usa con texto oscuro.
+	measure 'Color de frescura' =
+			SWITCH(
+			    [Estado de frescura],
+			    "Al día", "#5FB37A",
+			    "Atrasada", "#E5534B"
+			)
+		displayFolder: 05 Salud de fuentes
+		lineageTag: 094970df-8bc4-59d7-b627-6fa2ed8210bc
+
+	/// Fecha y hora de Lima de la última actualización del modelo.
+	measure 'Última actualización del modelo' =
+			VAR utc = MAX('Actualización del modelo'[Fecha y hora UTC])
+			RETURN
+			    IF(
+			        ISBLANK(utc),
+			        "Sin actualizar",
+			        "Última actualización: " & FORMAT(utc - 5 / 24, "dd/mm/yyyy hh:nn") & " (hora de Lima)"
+			    )
+		displayFolder: 06 Avisos
+		lineageTag: 5de670f4-ff0c-5ae1-91dd-49a64d392d04
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: a40d73f0-aca5-56b1-a797-62d19845636f
+		summarizeBy: none
+		sourceColumn: Columna
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Columna = text], {})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table

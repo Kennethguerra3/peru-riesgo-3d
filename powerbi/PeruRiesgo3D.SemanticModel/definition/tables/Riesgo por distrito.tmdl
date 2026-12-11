@@ -1,0 +1,99 @@
+/// Distritos con nivel de peligro o riesgo según el PDF de FONDES (CENEPRED/SIGRID).
+table 'Riesgo por distrito'
+	lineageTag: ba99f868-ee01-5459-8b75-aed9c11e7bee
+
+	column Ubigeo
+		dataType: string
+		isHidden
+		lineageTag: 815d7cd4-f27d-5a27-9b12-68a826289eb1
+		summarizeBy: none
+		sourceColumn: Ubigeo
+
+	column 'Documento de sustento'
+		dataType: string
+		lineageTag: 00daa405-0ff0-5954-889d-61855c9a54a8
+		summarizeBy: none
+		sourceColumn: Documento de sustento
+
+	column 'Código'
+		dataType: string
+		isHidden
+		lineageTag: 3a351ec0-fd17-5c24-93b6-d8ac7bc0584e
+		summarizeBy: none
+		sourceColumn: Código
+
+	column 'Tipo de sustento'
+		dataType: string
+		lineageTag: 9866d43a-94e6-5b3f-a5a8-964f89887309
+		summarizeBy: none
+		sourceColumn: Tipo de sustento
+
+	column 'Número de fila'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 035d56b7-2bc8-5e31-a41c-8f4ffa29bd4a
+		summarizeBy: none
+		sourceColumn: Número de fila
+
+	column Departamento
+		dataType: string
+		lineageTag: 8b6dd5f7-c556-55ac-858f-1c84987a687e
+		summarizeBy: none
+		sourceColumn: Departamento
+
+	column Provincia
+		dataType: string
+		lineageTag: f08351c2-1395-5c70-9880-3085dd4abc4e
+		summarizeBy: none
+		sourceColumn: Provincia
+
+	column Distrito
+		dataType: string
+		lineageTag: da3d54ea-49cd-5850-a540-56ae562e19ce
+		summarizeBy: none
+		sourceColumn: Distrito
+
+	column 'Nivel original'
+		dataType: string
+		isHidden
+		lineageTag: 52252134-1b83-56d4-a477-8d884211ae72
+		summarizeBy: none
+		sourceColumn: Nivel original
+
+	column 'Ubigeo reparado'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 46f390ac-2e3f-5671-87b2-cdc7efe52daa
+		summarizeBy: none
+		sourceColumn: Ubigeo reparado
+
+	column 'Fecha de corte'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 27591340-54d3-5d4c-8385-7f37d7c15615
+		summarizeBy: none
+		sourceColumn: Fecha de corte
+
+	/// Nivel en la forma "Muy Alto"; une la tabla con Nivel de riesgo.
+	column 'Nivel normalizado'
+		dataType: string
+		isHidden
+		lineageTag: 95b15fb6-9f76-5031-a749-bd1fa082345f
+		summarizeBy: none
+		sourceColumn: Nivel normalizado
+
+	partition 'Riesgo por distrito' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("escenarios_riesgo"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"ubigeo", type text}, {"documento_sustento", type text}, {"codigo", type text}, {"tipo_sustento", type text}, {"n", Int64.Type}, {"departamento", type text}, {"provincia", type text}, {"distrito", type text}, {"nivel", type text}, {"reparada", Int64.Type}}, "en-US"),
+				    Fechas = Table.TransformColumns(Tipos, {{"fecha_corte", each if _ = null then null else Date.FromText(Text.Start(_, 10), [Format = "yyyy-MM-dd"]), type date}}),
+				    Paso1 = Table.AddColumn(Fechas, "Nivel normalizado", each if [nivel] = null then null else Text.Proper(Text.Trim([nivel])), type text),
+				    Nombres = Table.RenameColumns(Paso1, {{"ubigeo", "Ubigeo"}, {"documento_sustento", "Documento de sustento"}, {"codigo", "Código"}, {"tipo_sustento", "Tipo de sustento"}, {"n", "Número de fila"}, {"departamento", "Departamento"}, {"provincia", "Provincia"}, {"distrito", "Distrito"}, {"nivel", "Nivel original"}, {"reparada", "Ubigeo reparado"}, {"fecha_corte", "Fecha de corte"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table

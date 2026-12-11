@@ -1,0 +1,33 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-PE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["LeerTabla", "Sismos", "Ubigeo", "Departamento", "Calendario", "Nivel de alerta", "Nivel de riesgo", "Fuente", "Índices ENSO", "Comunicados ENFEN", "Avisos SENAMHI", "Avisos por distrito", "Pronóstico de lluvia", "Dengue diario", "Dengue histórico", "Riesgo por distrito", "Salud de fuentes", "Corridas ETL", "Actualización del modelo", "Medidas"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Sismos
+ref table Ubigeo
+ref table Departamento
+ref table Calendario
+ref table 'Nivel de alerta'
+ref table 'Nivel de riesgo'
+ref table Fuente
+ref table 'Índices ENSO'
+ref table 'Comunicados ENFEN'
+ref table 'Avisos SENAMHI'
+ref table 'Avisos por distrito'
+ref table 'Pronóstico de lluvia'
+ref table 'Dengue diario'
+ref table 'Dengue histórico'
+ref table 'Riesgo por distrito'
+ref table 'Salud de fuentes'
+ref table 'Corridas ETL'
+ref table 'Actualización del modelo'
+ref table Medidas
+

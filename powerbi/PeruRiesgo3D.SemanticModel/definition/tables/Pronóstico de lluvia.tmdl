@@ -1,0 +1,57 @@
+/// Pronóstico de lluvia por punto (WeatherAPI y OpenWeatherMap). Puede venir vacía.
+table 'Pronóstico de lluvia'
+	lineageTag: 097d96b6-e300-5df0-8ebe-dbdf56454aba
+
+	column Fuente
+		dataType: string
+		lineageTag: 3f069bfb-4abb-54e1-a5b5-d1ecf77862d3
+		summarizeBy: none
+		sourceColumn: Fuente
+
+	column Punto
+		dataType: string
+		lineageTag: 6d81a209-bb2f-5d31-a2db-b8ae62d4cac7
+		summarizeBy: none
+		sourceColumn: Punto
+
+	column 'Fecha y hora (UTC)'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 61b68806-ef35-5b16-adb7-df6d2069f919
+		summarizeBy: none
+		sourceColumn: Fecha y hora (UTC)
+
+	column 'Precipitación (mm)'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 241d42be-84da-5dfd-9f1d-e7128acee27d
+		summarizeBy: none
+		sourceColumn: Precipitación (mm)
+
+	column 'Probabilidad de lluvia'
+		dataType: double
+		formatString: 0
+		lineageTag: 8acf78c8-a16f-58b6-9282-2eeda6ed3a56
+		summarizeBy: none
+		sourceColumn: Probabilidad de lluvia
+
+	column 'Extraído (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 384e53f3-9644-516e-b8c9-b1391d6147e2
+		summarizeBy: none
+		sourceColumn: Extraído (UTC)
+
+	partition 'Pronóstico de lluvia' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("pronostico_lluvia"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"fuente", type text}, {"punto", type text}, {"precip_mm", type number}, {"prob_lluvia", type number}}, "en-US"),
+				    FechasUtc = Table.TransformColumns(Tipos, {{"fecha_hora_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}, {"extraido_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}}),
+				    Nombres = Table.RenameColumns(FechasUtc, {{"fuente", "Fuente"}, {"punto", "Punto"}, {"fecha_hora_utc", "Fecha y hora (UTC)"}, {"precip_mm", "Precipitación (mm)"}, {"prob_lluvia", "Probabilidad de lluvia"}, {"extraido_utc", "Extraído (UTC)"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table
