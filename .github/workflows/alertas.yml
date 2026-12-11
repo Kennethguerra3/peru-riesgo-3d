@@ -1,0 +1,58 @@
+name: Alertas
+
+# Corre al terminar cualquier workflow del ETL (con éxito o con fallo) y a mano.
+# Abre un issue con la etiqueta `alerta` cuando una fuente lleva 3 corridas sin `ok` o entra un sismo rojo
+# en la zona del tablero; GitHub le avisa por correo al dueño del repositorio. Cierra el issue de una
+# fuente cuando vuelve a `ok`. `workflow_run` solo se dispara con este archivo en la rama principal.
+on:
+  workflow_run:
+    workflows:
+      - ETL sismos
+      - ETL cada 6 horas
+      - ETL cada 12 horas
+      - ETL diario
+      - ETL semanal
+      - ETL carga única
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: alertas
+  cancel-in-progress: false
+
+jobs:
+  alertas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Crear la etiqueta alerta si no existe
+        run: |
+          if gh label list --limit 500 --json name --jq '.[].name' | grep -qx alerta; then
+            echo "La etiqueta alerta ya existe."
+          else
+            gh label create alerta --color B60205 --description "Aviso automático del ETL"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+      - name: Revisar fuentes y sismos en D1
+        run: python -m etl.alertas --salida alertas.json
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Publicar las alertas como issues
+        run: python -m etl.publicar_alertas --entrada alertas.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
