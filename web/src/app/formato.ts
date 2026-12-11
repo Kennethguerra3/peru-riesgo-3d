@@ -25,6 +25,20 @@ export function formatearFechaLima(iso: string | null | undefined): string {
   return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
 }
 
+const FORMATO_HORA_LIMA = new Intl.DateTimeFormat('es-PE', {
+  timeZone: 'America/Lima',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** Hora de Lima `HH:MM` de un instante. */
+export function formatearHoraLima(ms: number): string {
+  const p: Record<string, string> = {};
+  for (const parte of FORMATO_HORA_LIMA.formatToParts(ms)) p[parte.type] = parte.value;
+  return `${p.hour}:${p.minute}`;
+}
+
 /** Fecha de Lima `YYYY-MM-DD` de un instante. */
 export function diaLima(ms: number): string {
   return FORMATO_DIA_LIMA.format(ms);

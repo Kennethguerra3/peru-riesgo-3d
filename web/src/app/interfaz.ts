@@ -102,6 +102,20 @@ export class Interfaz {
     $('banner-desarrollo').hidden = false;
   }
 
+  /** Aviso de que se muestran datos de una actualización anterior; null lo oculta. */
+  mostrarDesactualizado(texto: string | null): void {
+    const b = $('banner-desactualizado');
+    b.hidden = texto === null;
+    b.textContent = texto ?? '';
+  }
+
+  /** Saca o devuelve los botones de la lista al orden de tabulación (la tabla sigue legible). */
+  tabulacionLista(tabulable: boolean): void {
+    for (const b of document.querySelectorAll<HTMLButtonElement>('#lista-cuerpo button')) {
+      b.tabIndex = tabulable ? 0 : -1;
+    }
+  }
+
   barra(s: Snapshot, ahora: number): void {
     // Último sismo
     const us = $('dato-ultimo-sismo');
@@ -215,7 +229,7 @@ export class Interfaz {
   }
 
   /** Tabla accesible con los 20 sismos más recientes. */
-  lista(sismos: readonly Sismo[], alElegir: (s: Sismo, boton: HTMLButtonElement) => void): void {
+  lista(sismos: readonly Sismo[], alElegir: (s: Sismo, boton: HTMLButtonElement) => void, tabulable: boolean): void {
     const cuerpo = $('lista-cuerpo');
     cuerpo.replaceChildren();
     const recientes = [...sismos].sort((a, b) => (a.fecha_utc < b.fecha_utc ? 1 : -1)).slice(0, 20);
@@ -231,6 +245,7 @@ export class Interfaz {
       const td = el('td');
       const b = el('button', 'Ver en el mapa', 'boton');
       b.type = 'button';
+      b.tabIndex = tabulable ? 0 : -1;
       b.setAttribute('aria-label', `Ver en el mapa el sismo ${magnitudTexto(s.mag)} del ${formatearFechaLima(s.fecha_utc)}`);
       b.addEventListener('click', () => alElegir(s, b));
       td.append(b);
