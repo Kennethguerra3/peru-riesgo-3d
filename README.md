@@ -14,33 +14,35 @@ Tablero público sobre sismos y El Niño en el Perú. Reúne datos abiertos de s
 Fuentes públicas ──► ETL en Python (GitHub Actions) ─────┐
 SENAMHI ───────────► ETL en la PC del proyecto ──────────┤
                                                          ▼
-                                      Cloudflare D1 (base peru-riesgo)
+                                PostgreSQL 18 (base peru-riesgo-3d)
                                                          │
-                                                         ▼
+                                                         ▼  Hyperdrive
                                   Worker de Cloudflare: API de solo lectura
 ```
 
 | Pieza | Qué hace | Dónde está |
 | --- | --- | --- |
-| ETL | Descarga cada fuente en su horario y escribe en D1 por la API HTTP. Cada corrida queda en `etl_runs` y la salud de cada fuente en `source_health`. | [`etl/`](etl/README.md) |
+| ETL | Descarga cada fuente en su horario y escribe en PostgreSQL. Cada corrida queda en `etl_runs` y la salud de cada fuente en `source_health`. | [`etl/`](etl/README.md) |
 | SENAMHI en la PC | El servidor de SENAMHI no responde a GitHub Actions, así que sus avisos los trae una tarea programada de Windows. | `scripts/senamhi-pc.ps1` |
-| D1 | Base SQLite de Cloudflare. | `etl/load/esquema.sql` |
+| Base | PostgreSQL 18 en Railway, con un rol de escritura para el ETL y uno de solo lectura para la API. La API llega a ella por Cloudflare Hyperdrive. | `etl/load/esquema.sql` |
 | API | Solo lectura (`/api/v1/...`), con caché, CORS restringido y límite de solicitudes. | `api/` |
-| Operación | Alertas como issues de GitHub, respaldo diario de D1 y retención de 30 días. | [Manual de operación](docs/RUNBOOK.md) |
+| Operación | Alertas como issues de GitHub, respaldo diario de la base con `pg_dump` y retención de 30 días. | [Manual de operación](docs/RUNBOOK.md) |
+
+El proyecto empezó con Cloudflare D1. El código todavía puede usarla: el ETL escribe en D1 si no existe `DATABASE_URL`, y la API la lee si no tiene Hyperdrive ni `DATABASE_URL`. En producción ya no se usa.
 
 La escena 3D y el tablero de Power BI no forman parte de este repositorio.
 
 ## Lista de comprobación de despliegue
 
-1. Crear la base D1 `peru-riesgo` (`npx wrangler d1 create peru-riesgo`) y anotar su identificador en `api/wrangler.jsonc`.
-2. Crear en Cloudflare un token con el permiso de cuenta «D1: Edit».
-3. Guardar los secretos del repositorio en GitHub (tabla de abajo).
+1. Crear en el servidor PostgreSQL la base `peru-riesgo-3d`, con un rol de escritura (ETL) y uno de solo lectura (API).
+2. Crear en Cloudflare una configuración de Hyperdrive con la cadena de conexión del rol de solo lectura y anotar su identificador en `api/wrangler.jsonc` (enlace `HYPERDRIVE`).
+3. Guardar los secretos del repositorio en GitHub (tabla de abajo); `DATABASE_URL` lleva la cadena del rol de escritura.
 4. Lanzar "ETL carga única" con `esquema`, `ubigeo` y `catalogo`. Al día siguiente, `dengue_hist` hasta que termine.
 5. Comprobar que los workflows programados corren en verde (pestaña Actions) y lanzar `verificar`.
 6. En la PC del proyecto: definir las variables de usuario de Windows y correr una vez `scripts/instalar-tarea-senamhi.ps1`.
 7. Desplegar el Worker con `npx wrangler deploy` dentro de `api/`.
 8. Abrir `/api/v1/health` y comprobar que responde.
-9. Lanzar a mano "Respaldo diario de D1" y "Alertas" y comprobar que terminan en verde.
+9. Lanzar a mano "Respaldo diario de la base" y "Alertas" y comprobar que terminan en verde.
 10. Fijar en 30 días la retención de registros y artefactos de Actions ([manual, sección 8](docs/RUNBOOK.md#8-retención-de-registros-y-artefactos-de-actions)).
 11. Conectar Power BI a las tablas CSV de la API (`/api/v1/tablas/{nombre}.csv`).
 
@@ -50,9 +52,9 @@ Solo se guardan los nombres; los valores nunca van al repositorio.
 
 | Nombre | Dónde vive | Para qué |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | secreto del repositorio en GitHub; variable de usuario de Windows en la PC | escribir y leer D1 (ETL, alertas, respaldo) |
-| `CLOUDFLARE_ACCOUNT_ID` | secreto del repositorio; variable de usuario de Windows | cuenta de Cloudflare |
-| `D1_DATABASE_ID` | secreto del repositorio; variable de usuario de Windows | base D1 que usa el ETL |
+| `DATABASE_URL` | secreto del repositorio en GitHub | cadena de conexión de PostgreSQL con el rol de escritura (ETL, alertas y respaldo) |
+| `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la misma cadena, para la tarea de SENAMHI |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | solo para volver a D1: el ETL los usa si no existe `DATABASE_URL` |
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
 | `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |
 | `GITHUB_TOKEN` | lo crea GitHub en cada corrida | crear, comentar y cerrar los issues de alerta |

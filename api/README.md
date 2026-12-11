@@ -1,6 +1,6 @@
 # API de solo lectura (Fase 2)
 
-Worker de Cloudflare en TypeScript que lee la base D1 `peru-riesgo` (la que llena el ETL de la Fase 1) y entrega:
+Worker de Cloudflare en TypeScript que lee la base PostgreSQL `peru-riesgo-3d` por Hyperdrive (la que llena el ETL de la Fase 1) y entrega:
 
 - JSON para la escena 3D (`/api/v1/snapshot`, `/api/v1/sismos`, `/api/v1/riesgos.geojson`).
 - CSV para Power BI (`/api/v1/tablas/{nombre}.csv`).
@@ -22,7 +22,7 @@ Cada sismo trae `nivel_riesgo`: el nivel del distrito según los escenarios de r
 
 Comportamiento común:
 
-- Errores en JSON `{"error": "<mensaje>"}`: 400 para parámetros inválidos o desconocidos, 404 para rutas o tablas que no existen, 405 para métodos distintos de `GET`, `HEAD` y `OPTIONS`, 429 al pasar el límite y 503 si D1 no responde.
+- Errores en JSON `{"error": "<mensaje>"}`: 400 para parámetros inválidos o desconocidos, 404 para rutas o tablas que no existen, 405 para métodos distintos de `GET`, `HEAD` y `OPTIONS`, 429 al pasar el límite y 503 si la base no responde.
 - `ETag` débil con los primeros 16 caracteres hexadecimales del SHA-256 del cuerpo; con `If-None-Match` igual se responde 304 sin cuerpo.
 - CORS solo para los orígenes de `ORIGENES_PERMITIDOS` (en `wrangler.jsonc`) y el propio dominio del Worker. Toda respuesta cacheable lleva `Vary: Origin`.
 - Caché en dos niveles, con una clave que solo tiene la ruta y los parámetros conocidos, ordenados:
