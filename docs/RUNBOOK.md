@@ -1,0 +1,143 @@
+# Manual de operación
+
+Este manual explica, en pocas palabras, qué corre solo, cómo saber si algo falló y qué hacer en cada caso. Los detalles del ETL están en [`etl/README.md`](../etl/README.md).
+
+Todas las horas de `cron` de GitHub están en UTC. Lima está cinco horas atrás (las 14:43 UTC son las 09:43 en Lima).
+
+## 1. Qué corre solo
+
+| Dónde | Nombre | Cuándo (UTC) | Qué hace |
+| --- | --- | --- | --- |
+| GitHub Actions | `etl-sismos.yml` (ETL sismos) | minutos 7, 22, 37 y 52 de cada hora | trae los sismos de USGS (S1) y del IGP (S2) y los une en `fact_sismos` |
+| GitHub Actions | `etl-cada6h.yml` (ETL cada 6 horas) | minuto 17 cada 6 horas | pronóstico de lluvia de WeatherAPI (S12) y OpenWeather (S14) |
+| GitHub Actions | `etl-cada12h.yml` (ETL cada 12 horas) | 02:27 y 14:27 | estado del comunicado ENFEN (S8) |
+| GitHub Actions | `etl-diario.yml` (ETL diario) | 14:43 | ICEN (S6), NOAA (S7), dengue diario (S15) y temperatura del mar de la DHN (S16); al final borra las filas de `etl_runs` de más de 30 días (paso `RETENCION`) |
+| GitHub Actions | `etl-semanal.yml` (ETL semanal) | lunes 15:53 | distritos del INEI (S11) y escenarios de FONDES (S4b); después actualiza `estado/salud.json` |
+| GitHub Actions | `etl-carga-unica.yml` (ETL carga única) | solo a mano | cargas grandes que se hacen una vez (ver la sección 5) |
+| GitHub Actions | `alertas.yml` (Alertas) | al terminar cualquiera de los seis anteriores, y a mano | abre o cierra los issues con la etiqueta `alerta` |
+| GitHub Actions | `respaldo.yml` (Respaldo diario de D1) | 06:23 (01:23 en Lima) | exporta la base D1 y la guarda 30 días como artefacto del workflow |
+| PC del proyecto (Windows) | tarea `peru-riesgo-3d SENAMHI` | cada 6 horas desde las 00:47 hora local | trae los avisos de SENAMHI (S13) con `scripts/senamhi-pc.ps1` |
+
+La tarea de Windows existe porque el servidor de SENAMHI no responde a GitHub Actions y sí a una conexión en el Perú. Si la PC está apagada, los avisos no se actualizan; la tarea se pone al día cuando la PC vuelve a estar encendida. Su registro queda en `etl/_registros/senamhi-pc.log` (no se sube al repositorio). Para crearla o recrearla se corre una vez, en PowerShell y desde la carpeta del proyecto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\instalar-tarea-senamhi.ps1
+```
+
+## 2. Cómo saber si algo falló
+
+1. **Issues con la etiqueta `alerta`.** El workflow de alertas abre un issue cuando:
+   - una fuente lleva **3 corridas seguidas** sin terminar en `ok` (título `Fuente <fuente> falla desde <fecha>`), o
+   - entra un **sismo rojo** en la zona del tablero en las últimas 6 horas (título `Sismo de magnitud <mag> en <lugar> (<fecha>)`).
+
+   GitHub le manda un correo al dueño del repositorio por cada issue nuevo. El issue de una fuente se cierra solo, con un comentario, cuando la fuente vuelve a terminar en `ok`. Los issues de sismos son informativos: se cierran a mano cuando ya no hacen falta y no se vuelven a abrir.
+2. **Pestaña Actions** del repositorio. Un workflow en rojo es un error que no se pudo manejar (por ejemplo, D1 no respondió). Una fuente caída deja el workflow en verde con `fallo_fuente` en `etl_runs`; por eso existen las alertas.
+3. **`estado/salud.json`**, que el ETL semanal actualiza cada lunes: el estado de cada fuente, su último éxito y si está desactualizada.
+4. **`etl_runs` en D1**, con las consultas de [`etl/README.md`](../etl/README.md#cómo-leer-etl_runs). También sirve la carga `verificar` (sección 5).
+
+## 3. Qué hacer con una alerta de fuente
+
+1. Abre el issue: trae las 3 últimas corridas con su estado y su error.
+2. Si el estado es `fallo_fuente` con un error de red o de tiempo de espera, lo más probable es que la fuente esté caída. Espera a la siguiente corrida; si se recupera, el issue se cierra solo.
+3. Si el error dice que el formato cambió, o si el estado es `sin_datos` varias veces seguidas, sigue la sección 4.
+4. Si el estado es `error` o `descuadre`, revisa el registro del workflow en la pestaña Actions: suele ser un problema de D1 o de las credenciales (sección 7).
+
+## 4. Si una fuente cambia de formato
+
+1. Corre el validador de la Fase 0 solo para esa fuente, desde la carpeta del proyecto:
+
+   ```powershell
+   .venv\Scripts\python fase0\validate_sources.py --solo S7
+   ```
+
+   Usa el código de la fuente (`S1`, `S2`, `S6`, `S7`, `S8`, `S11`, `S12`, `S13`, `S14`, `S15`, `S16`, `S4b`…). Imprime el veredicto y deja el detalle en `fase0/source_validation_report.json`. Las fuentes con clave (S12 y S14) necesitan su variable de entorno.
+2. Ajusta el conector de la Fase 0 en `fase0/conectores/` si lo que cambió es la lectura cruda, y el extractor del ETL en `etl/sources/` (por ejemplo `etl/sources/s7_noaa.py` para S7).
+3. Corre todas las pruebas:
+
+   ```powershell
+   .venv\Scripts\python -m pytest -q
+   ```
+
+4. Sube el cambio y vuelve a lanzar el workflow de esa fuente desde la pestaña Actions ("Run workflow") o con `gh workflow run etl-diario.yml`. El issue de alerta se cierra solo cuando la fuente vuelve a `ok`.
+
+## 5. Cómo lanzar una carga única
+
+En la pestaña Actions, elige "ETL carga única", pulsa "Run workflow" y escoge la carga. Con la CLI de GitHub:
+
+```powershell
+gh workflow run etl-carga-unica.yml -f carga=verificar
+```
+
+| Carga | Qué hace |
+| --- | --- |
+| `esquema` | crea las tablas que falten y siembra las de referencia |
+| `ubigeo` | carga los distritos del INEI en `dim_ubigeo` |
+| `catalogo` | carga el catálogo sísmico revisado del IGP |
+| `dengue_hist` | carga el histórico de dengue; se repite hasta que su fila en `etl_runs` ya no diga `parcial` |
+| `verificar` | no escribe nada; imprime duplicados y las últimas corridas de cada fuente |
+
+El orden recomendado para una base nueva es `esquema`, `ubigeo` y `catalogo` el primer día, y `dengue_hist` desde el segundo, por el límite diario de escrituras de D1.
+
+## 6. Cómo restaurar un respaldo
+
+Cada respaldo es un artefacto del workflow "Respaldo diario de D1", con nombre `respaldo-d1-<número de corrida>`, y se guarda 30 días. Contiene un archivo `respaldo-d1-<fecha UTC>.sql.gz`.
+
+Antes de restaurar, ten en cuenta que:
+
+- la restauración reemplaza datos de la base de producción: el tablero y la API leen de ella;
+- si la base de destino ya tiene las tablas, el archivo puede fallar por tablas repetidas; lo más seguro es probarlo primero en una base nueva;
+- en un repositorio público, GitHub permite descargar los artefactos a quien tenga acceso de lectura, es decir, a cualquiera. El respaldo solo tiene datos públicos y los errores de `etl_runs`, que se guardan sin claves.
+
+Pasos (necesitas Node.js para `npx wrangler` y `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno):
+
+```powershell
+# 1. Busca la corrida y descarga su artefacto
+gh run list --workflow respaldo.yml --limit 5
+gh run download <número de corrida> -n respaldo-d1-<número de corrida>
+
+# 2. Descomprime el .sql.gz (por ejemplo con 7-Zip o con Python)
+.venv\Scripts\python -c "import gzip, shutil, sys; shutil.copyfileobj(gzip.open(sys.argv[1]), open('respaldo.sql', 'wb'))" respaldo-d1-<fecha>.sql.gz
+
+# 3. Prueba en una base nueva y revisa los datos
+npx wrangler d1 create peru-riesgo-prueba
+npx wrangler d1 execute peru-riesgo-prueba --remote --file respaldo.sql
+
+# 4. Solo si hace falta, restaura sobre la base real
+npx wrangler d1 execute peru-riesgo --remote --file respaldo.sql
+```
+
+Para volver la base a un momento de los últimos días sin usar el archivo, D1 tiene Time Travel: `npx wrangler d1 time-travel restore peru-riesgo --timestamp=<marca de tiempo UNIX>`. Llega hasta 7 días atrás en el plan gratis (30 en el de pago) y sobrescribe la base; su respuesta trae un marcador para deshacerlo.
+
+## 7. Cómo rotar las credenciales
+
+Nunca se escribe el valor de una credencial en el repositorio, en un issue ni en un registro. Aquí solo van los nombres.
+
+| Variable | Dónde vive | Para qué |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secreto del repositorio en GitHub y variable de usuario de Windows en la PC | leer y escribir en D1 (ETL, alertas y respaldo); necesita el permiso de cuenta «D1: Edit» |
+| `CLOUDFLARE_ACCOUNT_ID` | secreto del repositorio y variable de usuario de Windows | identifica la cuenta de Cloudflare |
+| `D1_DATABASE_ID` | secreto del repositorio y variable de usuario de Windows | identifica la base D1 |
+| `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
+| `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |
+| `GITHUB_TOKEN` | lo crea GitHub en cada corrida; no se guarda | permite al workflow de alertas crear, comentar y cerrar issues |
+
+Pasos para el token de Cloudflare (los demás son iguales, en el panel de cada servicio):
+
+1. En el panel de Cloudflare, crea un token nuevo con el permiso de cuenta «D1: Edit» sobre la cuenta del proyecto.
+2. Guárdalo en GitHub: Settings, Secrets and variables, Actions, o con `gh secret set CLOUDFLARE_API_TOKEN`, que pide el valor en la terminal (así no queda en el historial).
+3. En la PC de SENAMHI, actualiza la variable de usuario `CLOUDFLARE_API_TOKEN` (Configuración de Windows, "Editar las variables de entorno de esta cuenta").
+4. Lanza a mano "ETL sismos" y "Respaldo diario de D1" y comprueba que terminan en verde.
+5. Revoca el token anterior en el panel de Cloudflare.
+
+Si el respaldo falla con un mensaje que dice que falta un permiso, el token no tiene «D1: Edit»: agrégaselo y vuelve a lanzar el workflow.
+
+## 8. Retención de registros y artefactos de Actions
+
+El ETL ya borra las filas de `etl_runs` de más de 30 días. Para que GitHub guarde también 30 días los registros de las corridas y los artefactos, se fija una vez la retención del repositorio con la CLI de GitHub (`<dueño>/<repositorio>` es el del proyecto):
+
+```powershell
+gh api -X PUT repos/<dueño>/<repositorio>/actions/permissions/artifact-and-log-retention -F days=30
+gh api repos/<dueño>/<repositorio>/actions/permissions/artifact-and-log-retention
+```
+
+La primera responde vacío (HTTP 204) si todo salió bien; la segunda muestra `days` y el máximo permitido. Se usa `-F` y no `-f` porque la API espera un número entero. Lo mismo se puede hacer en Settings, Actions, General, "Artifact and log retention". El workflow de respaldo ya fija `retention-days: 30` en su artefacto.
