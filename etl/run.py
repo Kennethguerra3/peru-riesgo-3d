@@ -14,7 +14,7 @@ from etl.common.errores import DescuadreTotales, FuenteNoDisponible
 from etl.common.logs import limpiar_texto, log_evento
 from etl.fase0_puente import crear_cliente
 from etl.load.d1 import D1Rest, aplicar_esquema, upsert
-from etl.registro import actualizar_salud, registrar_corrida, texto_utc
+from etl.registro import actualizar_salud, purgar_etl_runs, registrar_corrida, texto_utc
 from etl.sources import pronostico, s1_usgs, s2_igp, s4b_fondes, s6_icen, s7_noaa, s8_enfen, s13_senamhi, s15_dengue, s16_dhn, sismos
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
@@ -28,8 +28,9 @@ GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
     # Windows (scripts/senamhi-pc.ps1), no GitHub Actions.
     "senamhi_pc": [("S13", s13_senamhi.extraer)],
     "cada12h": [("S8", s8_enfen.extraer)],
+    # RETENCION no es una fuente: borra las filas de `etl_runs` de más de 30 días.
     "diario": [("S6", s6_icen.extraer), ("S7", s7_noaa.extraer), ("S15", s15_dengue.extraer),
-               ("S16", s16_dhn.extraer)],
+               ("S16", s16_dhn.extraer), ("RETENCION", purgar_etl_runs)],
     "semanal": [("S11", extraer_dim_ubigeo), ("S4b", s4b_fondes.extraer)],
 }
 
@@ -50,16 +51,20 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
         lotes = extractor(ctx)
         avisos = []
         fechas = []
+        mantenimiento = False
         for lote in lotes:
             res["leidas"] += len(lote.filas)
             res["escritas"] += upsert(ctx.d1, lote)
+            if lote.filas_borradas is not None:   # paso que solo borra (p. ej. RETENCION)
+                mantenimiento = True
+                res["escritas"] += lote.filas_borradas
             if lote.filas and lote.al_escribir:
                 lote.al_escribir(ctx.d1)
             if lote.aviso:
                 avisos.append(lote.aviso)
             if lote.fecha_dato_utc:
                 fechas.append(lote.fecha_dato_utc)
-        if res["leidas"] == 0:
+        if res["leidas"] == 0 and not mantenimiento:
             res["estado"] = "sin_datos"
         else:
             res["fecha"] = max(fechas, key=lambda f: f if f.tzinfo else f.replace(tzinfo=timezone.utc)) if fechas else None

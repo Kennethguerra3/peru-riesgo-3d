@@ -35,7 +35,7 @@ Los horarios de `cron` de GitHub están en UTC. Lima está cinco horas atrás.
 | `etl-sismos.yml` | `sismos` | minutos 7, 22, 37 y 52 de cada hora | USGS e IGP, y su consolidación en `fact_sismos` |
 | `etl-cada6h.yml` | `cada6h` | minuto 17 cada 6 horas | pronóstico de lluvia (WeatherAPI y OpenWeather) |
 | `etl-cada12h.yml` | `cada12h` | 02:27 y 14:27 | estado del comunicado ENFEN |
-| `etl-diario.yml` | `diario` | 14:43 | índices de El Niño (ICEN, NOAA), dengue diario y temperatura del mar de la DHN |
+| `etl-diario.yml` | `diario` | 14:43 | índices de El Niño (ICEN, NOAA), dengue diario y temperatura del mar de la DHN; al final, el paso `RETENCION` borra las filas de `etl_runs` de más de 30 días |
 | `etl-semanal.yml` | `semanal` | lunes a las 15:53 | distritos del INEI y escenarios de riesgo de FONDES; después escribe `estado/salud.json` y lo sube si cambió |
 | `etl-carga-unica.yml` | `carga_unica` | solo a mano | las cargas únicas y la verificación |
 

@@ -15,6 +15,8 @@ class Lote:
     - `aviso`: texto que el ejecutor junta en `etl_runs.error` sin cambiar el estado `ok`.
     - `al_escribir`: lo llama el ejecutor solo después de escribir este lote sin error
       y con al menos una fila en `filas`; recibe la base D1 (`BaseD1`, Tarea 2).
+    - `filas_borradas`: solo en pasos de mantenimiento que borran filas (sin filas que escribir). Con un valor,
+      el ejecutor lo suma a `filas_escritas` y el paso queda en `ok` aunque no haya leído filas.
     """
 
     fuente: str
@@ -25,3 +27,4 @@ class Lote:
     columnas_sin_comparar: tuple[str, ...] = ("actualizado_utc",)
     aviso: str | None = None
     al_escribir: Callable[[Any], None] | None = None
+    filas_borradas: int | None = None

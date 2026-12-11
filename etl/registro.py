@@ -1,10 +1,13 @@
 """Registro de corridas (`etl_runs`) y salud de las fuentes (`source_health`)."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from etl.load.d1 import BaseD1, upsert
 from etl.common.lote import Lote
+
+# Días que se conservan las filas de `etl_runs` (las borra el paso RETENCION del grupo diario).
+DIAS_RETENCION_RUNS = 30
 
 # Días sin dato nuevo a partir de los cuales una fuente se marca como desactualizada.
 # S8: ENFEN no publica a diario (entre comunicados pasaron 14 y 17 días) y puede pasar a ritmo mensual.
@@ -21,6 +24,17 @@ def _utc(fecha: datetime) -> datetime:
 
 def texto_utc(fecha: datetime) -> str:
     return _utc(fecha).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def purgar_etl_runs(ctx) -> list[Lote]:
+    """Paso RETENCION del grupo diario: borra las filas de `etl_runs` con `inicio_utc` de más de 30 días.
+
+    Es una sola sentencia `DELETE`; sus escrituras las cuenta el ejecutor con el contador de la base. Devuelve
+    un lote sin filas con `filas_borradas`, para que el paso quede en `ok` aunque no haya nada que borrar.
+    """
+    corte = texto_utc(ctx.ahora_utc - timedelta(days=DIAS_RETENCION_RUNS))
+    borradas = ctx.d1.consultar("DELETE FROM etl_runs WHERE inicio_utc < ?", [corte]).cambios
+    return [Lote("RETENCION", "etl_runs", ["run_id"], [], filas_borradas=borradas)]
 
 
 def registrar_corrida(d1: BaseD1, run: dict) -> None:
