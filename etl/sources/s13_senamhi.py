@@ -18,7 +18,7 @@ from shapely.errors import ShapelyError
 from shapely.geometry import shape
 
 from etl.common.contexto import Contexto
-from etl.common.descarga import MB, descargar
+from etl.common.descarga import MB, descargar, es_fallo_de_red
 from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
@@ -111,12 +111,17 @@ def extraer(ctx: Contexto) -> list[Lote]:
 
     previas: dict[tuple[int, int], str | None] | None = None
     avisos_texto: list[str] = []
+    red_caida = False  # tras un fallo de red no se insiste: cada intento tarda hasta 127 s y el job tiene tope de tiempo
     for fila in base:
-        try:
-            ubigeos = _ubigeos_del_aviso(ctx, fila["nro_aviso"], fila["anio"])
-            motivo = None if ubigeos else "el WFS no trajo zonas"
-        except (FuenteNoDisponible, ValueError, ShapelyError) as exc:  # red, HTTP, JSON o geometría ilegible
-            ubigeos, motivo = None, f"el WFS falló ({type(exc).__name__})"
+        if red_caida:
+            ubigeos, motivo = None, "el WFS no respondió (no se volvió a intentar tras el primer fallo de red)"
+        else:
+            try:
+                ubigeos = _ubigeos_del_aviso(ctx, fila["nro_aviso"], fila["anio"])
+                motivo = None if ubigeos else "el WFS no trajo zonas"
+            except (FuenteNoDisponible, ValueError, ShapelyError) as exc:  # red, HTTP, JSON o geometría ilegible
+                ubigeos, motivo = None, f"el WFS falló ({type(exc).__name__})"
+                red_caida = es_fallo_de_red(exc)
         if ubigeos:
             fila["ubigeos_json"] = json.dumps(ubigeos)
             continue

@@ -485,3 +485,40 @@ def test_openweather_con_formato_raro_no_pone_el_paso_en_rojo(cambio):
     ctx = _ctx(_cliente(openweather=(200, data)))
     assert _paso(ctx, "S14", pronostico.extraer_openweather) == 0
     assert _corrida(ctx.d1, "S14")["estado"] in ("ok", "sin_datos")
+
+
+# ---------------------------------------------------------------- una red caída no se insiste punto por punto (spec: no pasarse del timeout del job)
+def _sin_red(peticiones):
+    def manejar(req):
+        peticiones.append(req)
+        raise httpx.ConnectError("sin red")
+    return manejar
+
+
+def test_s13_con_el_wfs_caido_pide_un_solo_aviso_y_degrada_los_demas():
+    peticiones = []
+    ctx = _ctx(_cliente(wfs=_sin_red(peticiones)))
+    assert len(s13_senamhi.extraer(_ctx(_cliente()))[0].filas) >= 2   # hay varios avisos vigentes
+    assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
+    assert len({str(p.url) for p in peticiones}) == 1   # un solo mapa de un solo aviso (con sus reintentos)
+    corrida = _corrida(ctx.d1, "S13")
+    assert corrida["estado"] == "ok" and corrida["error"].count("queda sin zonas") >= 2
+    assert all(f["ubigeos_json"] is None for f in _filas(ctx.d1, "fact_avisos_senamhi"))
+
+
+def test_s13_un_http_de_error_del_wfs_si_sigue_con_los_demas_avisos():
+    peticiones = []
+    ctx = _ctx(_cliente(wfs=lambda req: (peticiones.append(req), httpx.Response(404))[1]))
+    assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
+    assert len({str(p.url) for p in peticiones}) >= 2
+
+
+@pytest.mark.parametrize("fuente,extractor,clave", [("S12", pronostico.extraer_weatherapi, "weatherapi"),
+                                                    ("S14", pronostico.extraer_openweather, "openweather")])
+def test_pronostico_con_la_red_caida_pide_un_solo_punto(fuente, extractor, clave):
+    peticiones = []
+    ctx = _ctx(_cliente(**{clave: _sin_red(peticiones)}))
+    assert len(PUNTOS_PRONOSTICO) >= 2
+    assert _paso(ctx, fuente, extractor) == 0
+    assert len({str(p.url) for p in peticiones}) == 1
+    assert _corrida(ctx.d1, fuente)["estado"] == "fallo_fuente"

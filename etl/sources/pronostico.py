@@ -20,7 +20,7 @@ from typing import Callable
 
 from etl.common.config import secreto
 from etl.common.contexto import Contexto
-from etl.common.descarga import MB, ErrorDescarga, descargar
+from etl.common.descarga import MB, ErrorDescarga, descargar, es_fallo_de_red
 from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
@@ -126,8 +126,8 @@ def _por_punto(ctx: Contexto, fuente: str, variable: str, url: str, params: Call
             error = limpiar_texto(f"{punto}: {exc}")
             errores.append(error)
             lotes.append(Lote(fuente, TABLA, CLAVE, [], columnas_sin_comparar=SIN_COMPARAR, aviso=error))
-            if exc.status in (401, 403):
-                break  # clave inválida o sin activar: no gastar más llamadas
+            if exc.status in (401, 403) or es_fallo_de_red(exc):
+                break  # clave inválida o sin activar, o red caída: no gastar más llamadas (cada intento tarda hasta 127 s)
             continue
         respondio = True
         try:

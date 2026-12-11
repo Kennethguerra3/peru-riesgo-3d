@@ -25,6 +25,11 @@ class ErrorDescarga(FuenteNoDisponible):
         self.excede_tamano = excede_tamano
 
 
+def es_fallo_de_red(exc: BaseException) -> bool:
+    """True si la descarga falló sin respuesta HTTP (red caída o timeout): insistir en otra URL del mismo servidor no ayuda."""
+    return isinstance(exc, ErrorDescarga) and exc.status is None and not exc.excede_tamano
+
+
 def descargar(cliente: httpx.Client, url: str, *, params: dict | None = None, max_bytes: int,
               exigir_exito: bool = True) -> Respuesta:
     """Descarga `url` con reintentos y devuelve la respuesta (con `contenido` en bytes).
