@@ -1,5 +1,6 @@
 -- Esquema mínimo de la Fase 1. Todo con IF NOT EXISTS y sin escribir filas.
--- Sin más índices que los de clave y fact_sismos.fecha_utc: cada índice suma filas escritas.
+-- Sin más índices que los de clave, fact_sismos.fecha_utc y etl_runs (fuente, inicio_utc): cada índice suma
+-- filas escritas. El de etl_runs deja que las alertas lean 3 filas por fuente en vez de toda la tabla.
 -- Fechas en UTC (sufijo _utc); las columnas _lima son derivadas.
 
 CREATE TABLE IF NOT EXISTS stg_sismos_usgs (
@@ -93,6 +94,8 @@ CREATE TABLE IF NOT EXISTS etl_runs (
   run_id TEXT PRIMARY KEY, grupo TEXT, fuente TEXT, inicio_utc TEXT, fin_utc TEXT, filas_leidas INTEGER,
   filas_escritas INTEGER, estado TEXT, error TEXT, escrituras_d1 INTEGER
 );
+
+CREATE INDEX IF NOT EXISTS idx_etl_runs_fuente_inicio ON etl_runs (fuente, inicio_utc);
 
 CREATE TABLE IF NOT EXISTS source_health (
   fuente TEXT PRIMARY KEY, ultimo_intento_utc TEXT, ultimo_exito_utc TEXT, estado TEXT,
