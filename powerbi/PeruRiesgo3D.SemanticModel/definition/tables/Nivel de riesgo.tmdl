@@ -35,7 +35,7 @@ table 'Nivel de riesgo'
 				            {"Alto", 2, "#E07B39"},
 				            {"Medio", 3, "#E0B13A"},
 				            {"Bajo", 4, "#5FB37A"},
-				            {"Muy Bajo", 5, "#93A9B8"}
+				            {"Muy Bajo", 5, "#A7B4C2"}
 				        }
 				    )
 				in

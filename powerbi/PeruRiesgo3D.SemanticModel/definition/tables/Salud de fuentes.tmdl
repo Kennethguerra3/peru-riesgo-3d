@@ -74,6 +74,29 @@ table 'Salud de fuentes'
 		summarizeBy: none
 		sourceColumn: Fecha del último dato (hora de Lima)
 
+	/// Frecuencia de la fuente según la tabla Fuente. SISMOS sigue a S1 y S2 (cada 15 min); ESQUEMA y dengue_hist son cargas únicas.
+	column 'Frecuencia de lectura'
+		dataType: string
+		lineageTag: 2b2b8921-89d7-5f40-a066-2e7a0104030f
+		summarizeBy: none
+		sourceColumn: Frecuencia de lectura
+
+	/// "Carga única" si la fuente se carga una vez o a mano (no se evalúa su frescura); si no, "Periódica".
+	column 'Tipo de carga'
+		dataType: string
+		lineageTag: bd344c81-688d-5624-8499-cf6b0a76e36b
+		summarizeBy: none
+		sourceColumn: Tipo de carga
+
+	/// Minutos que puede pasar la fuente sin un éxito antes de contarse como atrasada, derivados de su frecuencia. Vacío en las cargas únicas.
+	column 'Umbral (minutos)'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 9540dcf3-53ab-598a-b4f9-acfd58ae9296
+		summarizeBy: none
+		sourceColumn: Umbral (minutos)
+
 	partition 'Salud de fuentes' = m
 		mode: import
 		source =
@@ -84,7 +107,22 @@ table 'Salud de fuentes'
 				    Paso1 = Table.AddColumn(FechasUtc, "Último intento (hora de Lima)", each if [ultimo_intento_utc] = null then null else [ultimo_intento_utc] - #duration(0, 5, 0, 0), type datetime),
 				    Paso2 = Table.AddColumn(Paso1, "Último éxito (hora de Lima)", each if [ultimo_exito_utc] = null then null else [ultimo_exito_utc] - #duration(0, 5, 0, 0), type datetime),
 				    Paso3 = Table.AddColumn(Paso2, "Fecha del último dato (hora de Lima)", each if [fecha_ultimo_dato_utc] = null then null else [fecha_ultimo_dato_utc] - #duration(0, 5, 0, 0), type datetime),
-				    Nombres = Table.RenameColumns(Paso3, {{"fuente", "Código fuente"}, {"nombre", "Nombre de la fuente"}, {"ultimo_intento_utc", "Último intento (UTC)"}, {"ultimo_exito_utc", "Último éxito (UTC)"}, {"estado", "Estado de la última corrida"}, {"fecha_ultimo_dato_utc", "Fecha del último dato (UTC)"}, {"desactualizada", "Desactualizada"}})
+				    Paso4 = Table.NestedJoin(Paso3, {"fuente"}, Table.SelectColumns(LeerTabla("fuente"), {"fuente", "frecuencia"}), {"fuente"}, "dim", JoinKind.LeftOuter),
+				    Paso5 = Table.ExpandTableColumn(Paso4, "dim", {"frecuencia"}, {"frecuencia_dim"}),
+				    Paso6 = Table.AddColumn(Paso5, "Frecuencia de lectura", each if [frecuencia_dim] <> null then [frecuencia_dim] else Record.FieldOrDefault([SISMOS = "Cada 15 min", ESQUEMA = "Una vez", dengue_hist = "Una vez"], [fuente], null), type text),
+				    Paso7 = Table.AddColumn(Paso6, "nombre_legible", each if [nombre] <> null then [nombre] else Record.FieldOrDefault([SISMOS = "Sismos unificados USGS + IGP", ESQUEMA = "Esquema de la base", dengue_hist = "Dengue histórico"], [fuente], [fuente]), type text),
+				    Paso8 = Table.RenameColumns(Table.RemoveColumns(Paso7, {"nombre", "frecuencia_dim"}), {{"nombre_legible", "nombre"}}),
+				    Paso9 = Table.AddColumn(Paso8, "Tipo de carga", each let f = Text.Lower(Text.Trim(if [Frecuencia de lectura] = null then "" else [Frecuencia de lectura])) in if Text.StartsWith(f, "una vez") or Text.StartsWith(f, "carga manual") or Text.StartsWith(f, "no se usa") then "Carga única" else "Periódica", type text),
+				    Paso10 = Table.AddColumn(Paso9, "Umbral (minutos)", each let f = Text.Lower(Text.Trim(if [Frecuencia de lectura] = null then "" else [Frecuencia de lectura])) in
+				        if [Tipo de carga] = "Carga única" then null
+				        else if Text.Contains(f, "mensual") or Text.Contains(f, "trimestral") then 64800
+				        else if Text.StartsWith(f, "cada 15 min") then 60
+				        else if Text.StartsWith(f, "cada 6 h") then 720
+				        else if Text.StartsWith(f, "cada 12 h") then 1440
+				        else if Text.StartsWith(f, "diaria") then 2880
+				        else if Text.StartsWith(f, "semanal") then 20160
+				        else 10080, Int64.Type),
+				    Nombres = Table.RenameColumns(Paso10, {{"fuente", "Código fuente"}, {"nombre", "Nombre de la fuente"}, {"ultimo_intento_utc", "Último intento (UTC)"}, {"ultimo_exito_utc", "Último éxito (UTC)"}, {"estado", "Estado de la última corrida"}, {"fecha_ultimo_dato_utc", "Fecha del último dato (UTC)"}, {"desactualizada", "Desactualizada"}})
 				in
 				    Nombres
 

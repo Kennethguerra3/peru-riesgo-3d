@@ -9,29 +9,41 @@ table Medidas
 		displayFolder: 01 Sismos
 		lineageTag: 8c0732bc-b8f9-5ff9-8518-4aaabb2a8b9b
 
-	/// Sismos de la zona Perú con fecha UTC en las últimas 24 horas, contados contra la hora actual UTC. No depende de los filtros.
+	/// Sismos de la zona Perú con fecha UTC en las 24 horas anteriores a la última actualización del modelo. No depende de los filtros.
 	measure 'Sismos en las últimas 24 horas' =
-			VAR desde = UTCNOW() - 1
+			VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+			VAR desde = referencia - 1
 			RETURN
-			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    IF(
+			        NOT ISBLANK(referencia),
+			        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    )
 		formatString: #,0
 		displayFolder: 01 Sismos
 		lineageTag: 4ebf304e-7a57-5ea5-ad4e-78f7b56eadc7
 
-	/// Sismos de la zona Perú con fecha UTC en los últimos 7 días, contados contra la hora actual UTC. No depende de los filtros.
+	/// Sismos de la zona Perú con fecha UTC en los 7 días anteriores a la última actualización del modelo. No depende de los filtros.
 	measure 'Sismos en los últimos 7 días' =
-			VAR desde = UTCNOW() - 7
+			VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+			VAR desde = referencia - 7
 			RETURN
-			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    IF(
+			        NOT ISBLANK(referencia),
+			        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    )
 		formatString: #,0
 		displayFolder: 01 Sismos
 		lineageTag: 86eb49fe-566a-5e94-96bc-5e5522756885
 
-	/// Sismos de la zona Perú con fecha UTC en los últimos 30 días, contados contra la hora actual UTC. No depende de los filtros.
+	/// Sismos de la zona Perú con fecha UTC en los 30 días anteriores a la última actualización del modelo. No depende de los filtros.
 	measure 'Sismos en los últimos 30 días' =
-			VAR desde = UTCNOW() - 30
+			VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+			VAR desde = referencia - 30
 			RETURN
-			    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    IF(
+			        NOT ISBLANK(referencia),
+			        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+			    )
 		formatString: #,0
 		displayFolder: 01 Sismos
 		lineageTag: 26e1f945-52b2-5940-950b-99a7ac125b2b
@@ -268,36 +280,52 @@ table Medidas
 		displayFolder: 03 Riesgo por distrito
 		lineageTag: 196ce9ee-694b-5446-987d-4fafe1c5a4ec
 
-	/// Cantidad de distritos distintos con nivel Muy Alto en FONDES.
+	/// Cantidad de distritos distintos con nivel Muy Alto de peligro o de riesgo en FONDES.
 	measure 'Distritos en riesgo Muy Alto' =
 			CALCULATE([Distritos con nivel de riesgo], KEEPFILTERS('Riesgo por distrito'[Nivel normalizado] = "Muy Alto")) + 0
 		formatString: #,0
 		displayFolder: 03 Riesgo por distrito
 		lineageTag: 595b72b5-902b-5256-b5b0-8e66f4b3ce56
 
-	/// Cantidad de avisos de SENAMHI cuyo fin es igual o posterior a la hora actual UTC.
+	/// Avisos de SENAMHI vigentes ahora: ya empezaron y su fin no pasó; sin fecha de fin, los que empezaron hace 3 días o menos (la misma regla que la API). No cuenta los que aún no empiezan.
 	measure 'Avisos SENAMHI vigentes' =
 			VAR ahora = UTCNOW()
 			RETURN
-			    CALCULATE(COUNTROWS('Avisos SENAMHI'), 'Avisos SENAMHI'[Fin (UTC)] >= ahora) + 0
+			    COUNTROWS(
+			        FILTER(
+			            'Avisos SENAMHI',
+			            VAR inicio = 'Avisos SENAMHI'[Inicio (UTC)]
+			            VAR fin = 'Avisos SENAMHI'[Fin (UTC)]
+			            RETURN
+			                (ISBLANK(inicio) || inicio <= ahora)
+			                    && (
+			                        (NOT ISBLANK(fin) && fin >= ahora)
+			                            || (ISBLANK(fin) && NOT ISBLANK(inicio) && inicio >= ahora - 3)
+			                    )
+			        )
+			    ) + 0
 		formatString: #,0
 		displayFolder: 04 Lluvias y dengue
 		lineageTag: d5f53d5b-5a0a-5e83-b2ea-81a6132219bc
 
-	/// Tiempo que le queda al aviso. Vacía si el aviso ya venció, así la tabla muestra solo los vigentes.
+	/// Tiempo que le queda al aviso, "Aún no empieza" o "Sin fecha de fin". Vacía si el aviso ya venció, así la tabla muestra solo los vigentes y los próximos.
 	measure 'Vigencia restante del aviso' =
+			VAR inicio = MAX('Avisos SENAMHI'[Inicio (UTC)])
 			VAR fin = MAX('Avisos SENAMHI'[Fin (UTC)])
 			VAR ahora = UTCNOW()
 			VAR horas = (fin - ahora) * 24
 			RETURN
-			    IF(
+			    SWITCH(
+			        TRUE(),
+			        NOT ISBLANK(inicio) && inicio > ahora, "Aún no empieza",
 			        NOT ISBLANK(fin) && fin >= ahora,
-			        SWITCH(
-			            TRUE(),
-			            horas < 1, "Menos de 1 hora",
-			            horas < 48, FORMAT(INT(horas), "0") & " horas",
-			            FORMAT(INT(horas / 24), "0") & " días"
-			        )
+			            SWITCH(
+			                TRUE(),
+			                horas < 1, "Menos de 1 hora",
+			                horas < 48, FORMAT(INT(horas), "0") & " horas",
+			                FORMAT(INT(horas / 24), "0") & " días"
+			            ),
+			        ISBLANK(fin) && NOT ISBLANK(inicio) && inicio >= ahora - 3, "Sin fecha de fin"
 			    )
 		displayFolder: 04 Lluvias y dengue
 		lineageTag: 75098015-8d6e-5cc9-ab12-000999b6dcd4
@@ -345,57 +373,54 @@ table Medidas
 		displayFolder: 04 Lluvias y dengue
 		lineageTag: cfaffbe4-70ed-59e7-9f3e-f3e4b8834d96
 
-	/// Minutos entre el último éxito de la fuente y la hora actual UTC.
+	/// Minutos entre el último éxito de la fuente y la última actualización del modelo (la foto de los datos), no la hora actual.
 	measure 'Minutos desde la última sincronización' =
 			VAR exito = MAX('Salud de fuentes'[Último éxito (UTC)])
+			VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
 			RETURN
-			    IF(NOT ISBLANK(exito), INT((UTCNOW() - exito) * 1440))
+			    IF(
+			        NOT ISBLANK(exito) && NOT ISBLANK(referencia),
+			        MAX(0, INT((referencia - exito) * 1440))
+			    )
 		formatString: #,0
 		displayFolder: 05 Salud de fuentes
 		lineageTag: dc1752c2-2c08-51d1-921b-72ff3965af62
 
-	/// Minutos que puede pasar una fuente sin sincronizar antes de considerarse atrasada.
+	/// Minutos que puede pasar una fuente sin un éxito antes de considerarse atrasada, según su frecuencia de lectura. Vacío en las cargas únicas.
 	measure 'Umbral de frescura (minutos)' =
 			IF(
 			    HASONEVALUE('Salud de fuentes'[Código fuente]),
-			    SWITCH(
-			        SELECTEDVALUE('Salud de fuentes'[Código fuente]),
-			        "S1", 60,
-			        "S2", 60,
-			        "SISMOS", 60,
-			        "S13", 720,
-			        "S8", 1440,
-			        "S15", 2880,
-			        "S6", 64800,
-			        "S7", 64800,
-			        "S4b", 20160,
-			        10080
-			    )
+			    MAX('Salud de fuentes'[Umbral (minutos)])
 			)
 		formatString: #,0
 		displayFolder: 05 Salud de fuentes
 		lineageTag: b0f80056-9674-51a2-8d8d-6681f5d21caf
 
-	/// "Al día" si la fuente sincronizó dentro de su umbral y el ETL no la marcó desactualizada; si no, "Atrasada".
+	/// "Carga única" si la fuente se carga una vez o a mano; "Atrasada" si no tuvo éxito dentro de su umbral antes de la última actualización del modelo o si el ETL la marcó desactualizada; si no, "Al día".
 	measure 'Estado de frescura' =
 			VAR codigo = SELECTEDVALUE('Salud de fuentes'[Código fuente])
+			VAR tipo = SELECTEDVALUE('Salud de fuentes'[Tipo de carga])
 			VAR minutos = [Minutos desde la última sincronización]
 			VAR umbral = [Umbral de frescura (minutos)]
 			VAR desactualizada = MAX('Salud de fuentes'[Desactualizada])
 			RETURN
-			    IF(
-			        NOT ISBLANK(codigo),
-			        IF(ISBLANK(minutos) || minutos > umbral || desactualizada = 1, "Atrasada", "Al día")
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(codigo), BLANK(),
+			        tipo = "Carga única", "Carga única",
+			        ISBLANK(minutos) || minutos > umbral || desactualizada = 1, "Atrasada",
+			        "Al día"
 			    )
 		displayFolder: 05 Salud de fuentes
 		lineageTag: 7a5a4723-a143-5b0e-91b2-a3921d1a6101
 
-	/// Color de fondo para el estado de frescura (verde al día, rojo atrasada). Se usa con texto oscuro.
+	/// Color de fondo para el estado de frescura (verde al día, rojo atrasada, lila carga única). Se usa con texto oscuro.
 	measure 'Color de frescura' =
 			SWITCH(
 			    [Estado de frescura],
 			    "Al día", "#5FB37A",
-			    "Atrasada", "#E5534B"
+			    "Atrasada", "#E5534B",
+			    "Carga única", "#B9B4EA"
 			)
 		displayFolder: 05 Salud de fuentes
 		lineageTag: 094970df-8bc4-59d7-b627-6fa2ed8210bc

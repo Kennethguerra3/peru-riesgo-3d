@@ -57,8 +57,10 @@ table 'Corridas ETL'
 		summarizeBy: none
 		sourceColumn: Estado
 
+	/// Mensaje de error de la corrida. Oculto: no se muestra en la página pública.
 	column Error
 		dataType: string
+		isHidden
 		lineageTag: 82837664-c952-506a-8354-8a8aaed6a056
 		summarizeBy: none
 		sourceColumn: Error
