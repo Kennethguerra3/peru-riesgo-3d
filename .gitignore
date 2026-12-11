@@ -1,0 +1,8 @@
+# Entorno virtual y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Descargas temporales del validador (archivos grandes, no se versionan)
+fase0/_descargas/

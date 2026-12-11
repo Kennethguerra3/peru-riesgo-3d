@@ -1,0 +1,232 @@
+[
+  {
+    "origen": "catalogo_anonimo",
+    "servicio": "Utilities/RasterUtilities",
+    "tipo_servicio": "GPServer",
+    "acceso": "no aplica (no es Map/FeatureServer)"
+  },
+  {
+    "origen": "catalogo_anonimo",
+    "servicio": "SampleWorldCities",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/0",
+    "id": 0,
+    "nombre": "Cities",
+    "tipo": "Feature Layer",
+    "geometria": "esriGeometryPoint",
+    "capabilities": "Map,Query,Data",
+    "soporta_query": true,
+    "maxRecordCount": 1000,
+    "supportedQueryFormats": "JSON, geoJSON, PBF",
+    "soporta_geojson": true,
+    "wkid": 4326,
+    "campos": [
+      "OBJECTID:esriFieldTypeOID",
+      "Shape:esriFieldTypeGeometry",
+      "CITY_NAME:esriFieldTypeString",
+      "POP:esriFieldTypeInteger",
+      "POP_RANK:esriFieldTypeInteger",
+      "POP_CLASS:esriFieldTypeString",
+      "LABEL_FLAG:esriFieldTypeInteger"
+    ],
+    "acceso": "anónimo OK",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "consulta_minima_status": 200,
+    "consulta_minima_content_type": "application/geo+json;charset=UTF-8",
+    "consulta_minima_n_features": 1,
+    "consulta_minima_propiedades": [
+      "OBJECTID",
+      "CITY_NAME",
+      "POP",
+      "POP_RANK",
+      "POP_CLASS",
+      "LABEL_FLAG"
+    ],
+    "conteo": 2232
+  },
+  {
+    "origen": "catalogo_anonimo",
+    "servicio": "SampleWorldCities",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/1",
+    "id": 1,
+    "nombre": "Continent",
+    "tipo": "Feature Layer",
+    "geometria": "esriGeometryPolygon",
+    "capabilities": "Map,Query,Data",
+    "soporta_query": true,
+    "maxRecordCount": 1000,
+    "supportedQueryFormats": "JSON, geoJSON, PBF",
+    "soporta_geojson": true,
+    "wkid": 4326,
+    "campos": [
+      "OBJECTID:esriFieldTypeOID",
+      "Shape:esriFieldTypeGeometry",
+      "CONTINENT:esriFieldTypeString",
+      "SQMI:esriFieldTypeDouble",
+      "SQKM:esriFieldTypeDouble",
+      "Shape_Length:esriFieldTypeDouble",
+      "Shape_Area:esriFieldTypeDouble"
+    ],
+    "acceso": "anónimo OK",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "consulta_minima_status": 200,
+    "consulta_minima_content_type": "application/geo+json;charset=UTF-8",
+    "consulta_minima_n_features": 1,
+    "consulta_minima_propiedades": [
+      "OBJECTID",
+      "CONTINENT",
+      "SQMI",
+      "SQKM",
+      "Shape_Length",
+      "Shape_Area"
+    ],
+    "conteo": 9
+  },
+  {
+    "origen": "catalogo_anonimo",
+    "servicio": "SampleWorldCities",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/SampleWorldCities/MapServer/2",
+    "id": 2,
+    "nombre": "World",
+    "tipo": "Feature Layer",
+    "geometria": "esriGeometryPolygon",
+    "capabilities": "Map,Query,Data",
+    "soporta_query": true,
+    "maxRecordCount": 1000,
+    "supportedQueryFormats": "JSON, geoJSON, PBF",
+    "soporta_geojson": true,
+    "wkid": 4326,
+    "campos": [
+      "OBJECTID:esriFieldTypeOID",
+      "Shape:esriFieldTypeGeometry",
+      "WRLD30_ID:esriFieldTypeDouble",
+      "Shape_Length:esriFieldTypeDouble",
+      "Shape_Area:esriFieldTypeDouble"
+    ],
+    "acceso": "anónimo OK",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "consulta_minima_status": 200,
+    "consulta_minima_content_type": "application/geo+json;charset=UTF-8",
+    "consulta_minima_n_features": 1,
+    "consulta_minima_propiedades": [
+      "OBJECTID",
+      "WRLD30_ID",
+      "Shape_Length",
+      "Shape_Area"
+    ],
+    "conteo": 72
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "Cartografia_Base_Cache/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/Cartografia_Base_Cache/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 500: Service Cartografia_Base_Cache/MapServer not found "
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "golo/d06_mp_cajabamba_covid/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/golo/d06_mp_cajabamba_covid/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 500: Service golo/d06_mp_cajabamba_covid/MapServer not found "
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sectores/MIDIS_Pension65/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/MIDIS_Pension65/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 500: Service sectores/MIDIS_Pension65/MapServer not found "
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sectores/min_cultura/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/min_cultura/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 500: Service sectores/min_cultura/MapServer not found "
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sectores/senasa/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sectores/senasa/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 500: Service sectores/senasa/MapServer not found "
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/Cartografia_Peligros/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Peligros/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": true,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/Cartografia_Riesgos/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Cartografia_Riesgos/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": true,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/Elementos_Expuestos/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Elementos_Expuestos/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/Informacion_CENEPRED/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_CENEPRED/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/Informacion_Complementaria/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/Informacion_Complementaria/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/prevaed/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/prevaed/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 499: Token Required"
+  },
+  {
+    "origen": "visor_sigrid (viewer.js)",
+    "servicio": "sigrid/sigrid_collect/MapServer",
+    "tipo_servicio": "MapServer",
+    "url_capa": "https://sigrid.cenepred.gob.pe/arcgis/rest/services/sigrid/sigrid_collect/MapServer",
+    "departamentos": [],
+    "sugiere_riesgo": false,
+    "acceso": "error 499: Token Required"
+  }
+]

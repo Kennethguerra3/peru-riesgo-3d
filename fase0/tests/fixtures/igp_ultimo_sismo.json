@@ -1,0 +1,18 @@
+{
+  "id": 2690,
+  "codigo": "2026-0858",
+  "numero": 858,
+  "fecha_hora": "2026-12-10T18:49:55.000Z",
+  "magnitud": "4",
+  "referencia": "26 km al NO de Junín, Junín - Junín",
+  "superficie": null,
+  "latitud": "-11",
+  "longitud": "-76.17",
+  "profundidad": 128,
+  "intensidades": "II-III Junín",
+  "tipo_evento": "P",
+  "created_at": "2026-12-10T23:54:32.000Z",
+  "simulacro": 0,
+  "mapa_sismico_url": "https://www.igp.gob.pe/mapas-tematicos/2026/858/sismo.png",
+  "mapa_acelerometrico_url": "https://www.igp.gob.pe/mapas-tematicos/2026/858/pga.png"
+}

@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -56.093017578125,
+          -15.614990234375
+        ]
+      },
+      "properties": {
+        "OBJECTID": 1,
+        "CITY_NAME": "Cuiaba",
+        "POP": 521934,
+        "POP_RANK": 3,
+        "POP_CLASS": "500,000 to 999,999",
+        "LABEL_FLAG": 0
+      }
+    }
+  ],
+  "exceededTransferLimit": true
+}

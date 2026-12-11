@@ -1,0 +1,290 @@
+{
+  "currentVersion": 10.81,
+  "cimVersion": "2.6.0",
+  "id": 0,
+  "name": "Cities",
+  "type": "Feature Layer",
+  "description": "",
+  "geometryType": "esriGeometryPoint",
+  "sourceSpatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326,
+    "xyTolerance": 0.001,
+    "zTolerance": 0.001,
+    "mTolerance": 0.001,
+    "falseX": -450359962737.0495,
+    "falseY": -450359962737.0495,
+    "xyUnits": 10000,
+    "falseZ": -100000,
+    "zUnits": 10000,
+    "falseM": -100000,
+    "mUnits": 10000
+  },
+  "copyrightText": "",
+  "parentLayer": null,
+  "subLayers": [],
+  "minScale": 0,
+  "maxScale": 0,
+  "referenceScale": 0.0,
+  "drawingInfo": {
+    "renderer": {
+      "type": "classBreaks",
+      "authoringInfo": {
+        "type": "classedSize",
+        "classificationMethod": "esriClassifyManual"
+      },
+      "field": "POP",
+      "classificationMethod": "esriClassifyManual",
+      "minValue": 10,
+      "classBreakInfos": [
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "9aa0c53d2c7f4022b893847e21349d5d",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAbUlEQVQImT2NsQ2DMBRE30cuIle0HiMyC3gAr+E1YKI0MEa+xAYZIhWiOIrgXHf3dHeBW5IyUIHVzDz00D/ne9sPWomzpCnchbrtB8vrSxoHWom5g7WVOKdxoD4fAL8pM3NJUysxA/7/6BDw7i9jwyQU+AWaOwAAAABJRU5ErkJggg==",
+            "contentType": "image/png",
+            "width": 4,
+            "height": 4,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 50000,
+          "label": "Less than 50,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "952798cc38634e74a15aba3810b97387",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHCAYAAADEUlfTAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAj0lEQVQImU3OsQ2DMBgF4fslWyxARQUbIDljmDUYIyAGosFjYIkNYIB0VIjipYkirv2ac/yS1AMVsJhZBnA/WPJ+x7RdxLYYJCUz65ykPu93fL0/AIzzyTqVUVLngCptF8/ycRMaHxywxLYYxvn8Y6g9wOLMLEtK61TGfNyE2hMan8wsOwAz6yR1ofHhefsFVdg9rtKOYCsAAAAASUVORK5CYII=",
+            "contentType": "image/png",
+            "width": 5,
+            "height": 5,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 100000,
+          "label": "50,000 to100,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "dbbf2dd8b2dfff24318d2c274532ea01",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAA0UlEQVQYlZWQMY7CQAxFnwUREhISLelyBGQuQD8Nl5i5Rq6xU+wVKHKAnCBnmJI6ipQmhWmSURDZYl1Z1rP9/9/zj9ovjZmVgAccoMALaEQkfMAz+BPb0cV2pEsTWhUXfz96M1MRua0v+9iOLvz2+WWXJkLqKc87NTMvInGBXWzHTZ31c8BdDx7IsHZp2oTnua5lvLQqLlsLWhXMZjPc+PvRh9R/wfXjBNBkWESCmWl53mn9HJY0qB8n3PXQLfHlnEXkZmZ+NvN3zquFCMRNp8AbxX5PAaLWhiwAAAAASUVORK5CYII=",
+            "contentType": "image/png",
+            "width": 8,
+            "height": 8,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 250000,
+          "label": "100,000 to 250,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "cdd6cd9c116e2813d8160da0926d6868",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABHElEQVQokZ3SQWrCQBTG8f8TxRIScBt33kAZL5B9IiSHiMdIPIYueoRucoBewMEj6CpulUIRBF83jsQ2ivRbzsyPN/Pmdflnum2LqmoAAwyBGrAiYh/CKyjt9hzb3Zn94UI46JBM3lBVC8xEpL6DDq0+v+P5+/HuBnOOlFlgitRfq+pUROpmxVZ02/z4AgiL1F8CSddVs9vzQ9TEeeTFqmpcRWN356fIpdqcyCPvBof7w+UleD03dLAOB52XoIuDNpm8Mef5GwHicR+g6gKIiFVVW2aBuXavNWUWYEa9lYjY5nfMitRfA2EbLrOAIvUtsGheFRGpVXVapP4yj7y42pxcI4jHfcyotwIWfybHYSBRVZNHnptVgOr3rP4AoBl4PxVWfc8AAAAASUVORK5CYII=",
+            "contentType": "image/png",
+            "width": 10,
+            "height": 10,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 500000,
+          "label": "250,000 to 500,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "1d9e26260fb768279e4be98cd5ec261c",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABR0lEQVQ4jaWTPYoCQRBGv5JpFhYEFRONnBss1FzAfHcDD+HkkwuKpxgDr7BgX2MKjzBGY2IwwgZCo7WJLeP6t7KVdr/XX3V3BfhnBbcWVJUBMIAugAKAEJE8FBzBVHLHsnJYlwd0GjVwz0BVBUBcFQW/4A/J3WLy9Q273F2k4tCwTVqZqsZENDsTqCrfgwFAcodotEE2baeqKkQk1QTpPdhXUe4Rz7dYJM0UQBRUTudHsC+73EFyx6rKPgHLyv0JPrWzcuDQnATddXl4SnDc3/WCotOoPSXw5QXCPfMU+P72AgA2AAAiElUVDg1L/vguhv1XcGgunjG2SSuLRhsU5f4mzKHBeFAHgEm1BZ8izqbtNJ5vr/6HYf8V40EdnUbtk4jsmeAomamqLJLm2Sz4njk0AmDi4QuBTwIgUlXm0PhpBAB7bRp/AG9LpEnhJp2rAAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 12,
+            "height": 12,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 1000000,
+          "label": "500,000 to 1,000,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "b16e831207432e4306657e0f89a585b7",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABoUlEQVQ4jb3UMWrjQBTG8f/DFgbDgkmRIHU6gplcwL0I7CXGVZr0IfYFtnGVuUQgSq8TCB/BVcYEAnYRRMAob4tIi2UnsRyWfO2IH+99zKjLf073x0BVjYAEsEAEhMASyAEvIuPWoKpaYOKyInRZwXL1hl+XRINOaOIgsaN+/c1YRNyXoKpO8sXmZnr3Qjp/bZz5dYmfl6TzV0wckF6d3Kqq2Z62u4PZfLG5ufizwq/Lz9oAIF9siC6f8LMzq6oPIpI2wKqzyfTu5SC2nfPrZx5np/eA7E6YuKwId9c8FL8ucVmBqloRcdugdVlxFFbHZQV21LdAA4yWq7dvgfliA2CguXJ4THefZRtcRoPOt9Bo0IH3S98AcxMHiZ8fD5o4gPcX1AC9HfX3LnObJMPePigiY1W1Jg7qkltPZ0f9HHC7EwKM06uT2+jyqTU2+f0LYCoifg8UEaeqxs/O7Pn185cvpsaSYW9aP7uPJqxXf3icnd67rMBlxb8KokEHEwckw169ZgP7EKzQFBBVtdULMNVR/T/MAVeveRDcroCq7Lb5C0pTvMECOzvOAAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 15,
+            "height": 15,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 5000000,
+          "label": "1,000,000 to 5,000,000"
+        },
+        {
+          "symbol": {
+            "type": "esriPMS",
+            "url": "ddc0d8de415dffa6a1311719f89ac6f4",
+            "imageData": "iVBORw0KGgoAAAANSUhEUgAAABcAAAAXCAYAAADgKtSgAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAB/klEQVRIibWVMU7rQBCG/3mPyBJKBEgIye5yg0TOBegNkjkChdNzAHbNAWio4oYbgITdcwGscINUxA0SRiCkKEp+ith+xiQkhMffeb3+dsYz+88GflEbyzaQtADYAEwAVrYciki8NpykDUAn6dSJB2MM0wmSdAoAcFqGIgkAAQBfRIYrw0nqeDBW0f0I+url0/t8zdvf9HrHWx5JX0T0UjjJMB6Mne7lM+LBeFFiAIDg9g1Rf4Sbkx1F0hSR7kJ4FrHTOX38ElrWMJ2gc/qIu7Ndj2RSzqCAk7TjwVh1L59XBpd1eP6Eh4s9RbIodjlyHd2Plv6KrzLwr1+h3HoPQKeAk7SSdOrMK953pK9eoNy6nT/nkdvrRlxV1B+B5IGIhDncHKaT/wLPOCbwL3IrvyA/VcaxyvBfUQ4PnZahflpQAHBaBgCEBVxE4swrfiRr+y/sZg0AkgKeKfD2N73g9m1tuNM2ACDIjawM93vHW17UH2GdzrGbNeijBjBzSnyAi8iQpH9zsqO+4y25tNuAuf3HL/v8h24REU3SvDvb9Q7Pn1bKwG7WoN0GnLYRVW33UyuKSJdk8nCxp/zr17l+DsyK57QN6KMiYl3dM7fPswxC5dZ7yq3beR1KkyjvigCzAs4deQsvUfZBBwBIHqAyQwEki8bbUnjloHCVfVW9A1Ci6w1gwCk+AAAAAElFTkSuQmCC",
+            "contentType": "image/png",
+            "width": 17,
+            "height": 17,
+            "angle": 0,
+            "xoffset": 0,
+            "yoffset": 0
+          },
+          "classMaxValue": 15000000,
+          "label": "5,000,000 and greater"
+        }
+      ],
+      "legendOptions": {
+        "order": "ascendingValues"
+      }
+    },
+    "scaleSymbols": true,
+    "transparency": 0,
+    "labelingInfo": null
+  },
+  "defaultVisibility": true,
+  "extent": {
+    "xmin": -176.1514892578125,
+    "ymin": -54.7919921875,
+    "xmax": 179.221923828125,
+    "ymax": 78.2000732421875,
+    "spatialReference": {
+      "wkid": 4326,
+      "latestWkid": 4326,
+      "xyTolerance": 0.0002,
+      "zTolerance": 0.001,
+      "mTolerance": 0.001,
+      "falseX": -400,
+      "falseY": -400,
+      "xyUnits": 11258999068426.24,
+      "falseZ": -100000,
+      "zUnits": 10000,
+      "falseM": -100000,
+      "mUnits": 10000
+    }
+  },
+  "hasAttachments": false,
+  "htmlPopupType": "esriServerHTMLPopupTypeAsHTMLText",
+  "displayField": "CITY_NAME",
+  "typeIdField": null,
+  "subtypeFieldName": null,
+  "subtypeField": null,
+  "defaultSubtypeCode": null,
+  "fields": [
+    {
+      "name": "OBJECTID",
+      "type": "esriFieldTypeOID",
+      "alias": "OBJECTID",
+      "domain": null
+    },
+    {
+      "name": "Shape",
+      "type": "esriFieldTypeGeometry",
+      "alias": "Shape",
+      "domain": null
+    },
+    {
+      "name": "CITY_NAME",
+      "type": "esriFieldTypeString",
+      "alias": "CITY_NAME",
+      "length": 30,
+      "domain": null
+    },
+    {
+      "name": "POP",
+      "type": "esriFieldTypeInteger",
+      "alias": "POP",
+      "domain": null
+    },
+    {
+      "name": "POP_RANK",
+      "type": "esriFieldTypeInteger",
+      "alias": "POP_RANK",
+      "domain": null
+    },
+    {
+      "name": "POP_CLASS",
+      "type": "esriFieldTypeString",
+      "alias": "POP_CLASS",
+      "length": 25,
+      "domain": null
+    },
+    {
+      "name": "LABEL_FLAG",
+      "type": "esriFieldTypeInteger",
+      "alias": "LABEL_FLAG",
+      "domain": null
+    }
+  ],
+  "geometryField": {
+    "name": "Shape",
+    "type": "esriFieldTypeGeometry",
+    "alias": "Shape"
+  },
+  "indexes": [
+    {
+      "name": "FDO_OBJECTID",
+      "fields": "OBJECTID",
+      "isAscending": true,
+      "isUnique": true,
+      "description": ""
+    },
+    {
+      "name": "FDO_Shape",
+      "fields": "Shape",
+      "isAscending": true,
+      "isUnique": false,
+      "description": ""
+    }
+  ],
+  "subtypes": [],
+  "relationships": [],
+  "canModifyLayer": true,
+  "canScaleSymbols": false,
+  "hasLabels": false,
+  "capabilities": "Map,Query,Data",
+  "maxRecordCount": 1000,
+  "supportsStatistics": true,
+  "supportsExceedsLimitStatistics": true,
+  "supportsAdvancedQueries": true,
+  "supportedQueryFormats": "JSON, geoJSON, PBF",
+  "isDataVersioned": false,
+  "ownershipBasedAccessControlForFeatures": {
+    "allowOthersToQuery": true
+  },
+  "useStandardizedQueries": true,
+  "advancedQueryCapabilities": {
+    "useStandardizedQueries": true,
+    "supportsStatistics": true,
+    "supportsPercentileStatistics": true,
+    "supportsHavingClause": true,
+    "supportsOrderBy": true,
+    "supportsDistinct": true,
+    "supportsCountDistinct": true,
+    "supportsPagination": true,
+    "supportsTrueCurve": true,
+    "supportsQueryWithDatumTransformation": true,
+    "supportsReturningQueryExtent": true,
+    "supportsQueryWithDistance": true,
+    "supportsSqlExpression": true
+  },
+  "supportsDatumTransformation": true,
+  "dateFieldsTimeReference": null,
+  "hasMetadata": true,
+  "isDataArchived": false,
+  "archivingInfo": {
+    "supportsQueryWithHistoricMoment": false,
+    "startArchivingMoment": -1
+  },
+  "supportsCoordinatesQuantization": true,
+  "supportsDynamicLegends": true
+}

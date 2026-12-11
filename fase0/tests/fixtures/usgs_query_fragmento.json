@@ -1,0 +1,142 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1796968389000,
+    "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-18.5&maxlatitude=0&minlongitude=-82&maxlongitude=-68&orderby=time&starttime=2026-11-11T05%3A53%3A07",
+    "title": "USGS Earthquakes",
+    "status": 200,
+    "api": "2.9.0",
+    "count": 26
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.9,
+        "place": "110 km E of Gualaquiza, Ecuador",
+        "time": 1796908591602,
+        "updated": 1796912112040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uhgr",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000uhgr&format=geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 369,
+        "net": "us",
+        "code": "6000uhgr",
+        "ids": ",us6000uhgr,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 47,
+        "dmin": 1.89,
+        "rms": 0.54,
+        "gap": 92,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.9 - 110 km E of Gualaquiza, Ecuador"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.5909,
+          -3.3682,
+          10
+        ]
+      },
+      "id": "us6000uhgr"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.4,
+        "place": "65 km WSW of Las Yaras, Peru",
+        "time": 1796688067511,
+        "updated": 1796771201040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ugwf",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000ugwf&format=geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 298,
+        "net": "us",
+        "code": "6000ugwf",
+        "ids": ",us6000ugwf,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 25,
+        "dmin": 0.722,
+        "rms": 0.75,
+        "gap": 152,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.4 - 65 km WSW of Las Yaras, Peru"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.0779,
+          -18.1911,
+          54.509
+        ]
+      },
+      "id": "us6000ugwf"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.7,
+        "place": "88 km NW of Campo Verde, Peru",
+        "time": 1796507739475,
+        "updated": 1796515417040,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ug04",
+        "detail": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000ug04&format=geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "sig": 340,
+        "net": "us",
+        "code": "6000ug04",
+        "ids": ",us6000ug04,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": 45,
+        "dmin": 4.178,
+        "rms": 0.84,
+        "gap": 121,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 4.7 - 88 km NW of Campo Verde, Peru"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.459,
+          -8.0127,
+          10
+        ]
+      },
+      "id": "us6000ug04"
+    }
+  ],
+  "bbox": [
+    -79.7914,
+    -18.1911,
+    10,
+    -68.5338,
+    -1.7153,
+    628.019
+  ],
+  "_nota_fixture": "Fragmento real: solo los 3 primeros features de la respuesta."
+}
