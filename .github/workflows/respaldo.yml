@@ -1,8 +1,7 @@
 name: Respaldo diario de la base
 
-# Exporta la base (PostgreSQL con pg_dump, o D1 si no hay DATABASE_URL) a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
-# El archivo nunca se sube al repositorio. 06:29 UTC son las 01:29 en Lima: queda entre las corridas de sismos de las :22 y las :37, porque la exportación bloquea D1.
-# Mientras corre la exportación, D1 no atiende otras consultas (lo dice la documentación de Cloudflare).
+# Exporta la base PostgreSQL con pg_dump a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
+# El archivo nunca se sube al repositorio. 06:29 UTC son las 01:29 en Lima, entre las corridas de sismos de las :22 y las :37.
 on:
   schedule:
     - cron: "29 6 * * *"
@@ -38,9 +37,6 @@ jobs:
       - name: Exportar la base
         run: python -m etl.respaldo --carpeta respaldo
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Guardar el respaldo como artefacto
         uses: actions/upload-artifact@v4

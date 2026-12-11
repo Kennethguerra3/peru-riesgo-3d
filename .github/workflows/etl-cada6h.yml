@@ -26,9 +26,6 @@ jobs:
       - name: Avisos de SENAMHI y pronóstico de lluvia
         run: python -m etl.run --grupo cada6h
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
           OPENWEATHER_KEY: ${{ secrets.OPENWEATHER_KEY }}
