@@ -1,0 +1,104 @@
+{
+  "dataRoles": [
+    {
+      "displayName": "ID del sismo",
+      "name": "id",
+      "kind": "Grouping",
+      "description": "Identificador único de cada sismo (por ejemplo, la columna ID sismo)."
+    },
+    {
+      "displayName": "Fecha y hora (UTC)",
+      "name": "fecha",
+      "kind": "Grouping",
+      "description": "Fecha y hora UTC del sismo. Se muestra en hora de Lima."
+    },
+    {
+      "displayName": "Latitud",
+      "name": "latitud",
+      "kind": "Grouping",
+      "description": "Latitud del epicentro en grados decimales (obligatoria).",
+      "requiredTypes": [{ "numeric": true }, { "integer": true }]
+    },
+    {
+      "displayName": "Longitud",
+      "name": "longitud",
+      "kind": "Grouping",
+      "description": "Longitud del epicentro en grados decimales (obligatoria).",
+      "requiredTypes": [{ "numeric": true }, { "integer": true }]
+    },
+    {
+      "displayName": "Magnitud",
+      "name": "magnitud",
+      "kind": "Grouping",
+      "description": "Magnitud del sismo. Define el tamaño y el color de la esfera.",
+      "requiredTypes": [{ "numeric": true }, { "integer": true }]
+    },
+    {
+      "displayName": "Profundidad (km)",
+      "name": "profundidad",
+      "kind": "Grouping",
+      "description": "Profundidad del hipocentro en kilómetros. Define la línea vertical.",
+      "requiredTypes": [{ "numeric": true }, { "integer": true }]
+    },
+    {
+      "displayName": "Lugar",
+      "name": "lugar",
+      "kind": "Grouping",
+      "description": "Texto del lugar que se muestra al pasar el puntero."
+    },
+    {
+      "displayName": "Departamento (opcional)",
+      "name": "departamento",
+      "kind": "Grouping",
+      "description": "Ubigeo o nombre del departamento. Si falta, se deduce de las coordenadas."
+    }
+  ],
+  "objects": {
+    "leyenda": {
+      "displayName": "Leyenda",
+      "properties": {
+        "mostrar": {
+          "displayName": "Mostrar leyenda",
+          "type": { "bool": true }
+        }
+      }
+    }
+  },
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "id": { "max": 1 },
+          "fecha": { "max": 1 },
+          "latitud": { "max": 1 },
+          "longitud": { "max": 1 },
+          "magnitud": { "max": 1 },
+          "profundidad": { "max": 1 },
+          "lugar": { "max": 1 },
+          "departamento": { "max": 1 }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            { "for": { "in": "id" } },
+            { "for": { "in": "fecha" } },
+            { "for": { "in": "latitud" } },
+            { "for": { "in": "longitud" } },
+            { "for": { "in": "magnitud" } },
+            { "for": { "in": "profundidad" } },
+            { "for": { "in": "lugar" } },
+            { "for": { "in": "departamento" } }
+          ],
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 5000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "supportsKeyboardFocus": true,
+  "privileges": []
+}

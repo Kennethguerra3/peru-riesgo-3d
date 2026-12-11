@@ -1,0 +1,15 @@
+{
+  // Revisión de tipos del código y de las pruebas. `three` se toma de web/node_modules:
+  // el núcleo de la escena (web/src/nucleo) y el visual comparten una sola copia.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "paths": {
+      "three": ["../web/node_modules/@types/three/index.d.ts"]
+    }
+  },
+  "files": [],
+  "include": ["src", "test", "vitest.config.mts"]
+}

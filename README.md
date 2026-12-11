@@ -25,6 +25,7 @@ SENAMHI ─────────► ETL en la PC del proyecto ─────
 - **Worker** (`api/`): API de solo lectura (`/api/v1/...`) con caché, CORS restringido y límite de solicitudes. Sirve también la escena 3D.
 - **Escena 3D** (`web/`): Vite, TypeScript y Three.js. Su compilación queda en `api/public/`.
 - **Power BI** (`powerbi/`): lee las tablas CSV de `/api/v1/tablas/{nombre}.csv`.
+- **Visual de Power BI** (`pbiviz/`): visual personalizado que dibuja en 3D los sismos filtrados del informe con el núcleo de la escena web (`web/src/nucleo/`). No hace llamadas de red. Detalle en [`pbiviz/README.md`](pbiviz/README.md).
 - **Operación**: alertas como issues de GitHub, respaldo diario de D1 y retención de 30 días. Todo en el [manual de operación](docs/RUNBOOK.md).
 
 ## Lista de comprobación de despliegue
