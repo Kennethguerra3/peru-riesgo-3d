@@ -1,25 +1,167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>API de riesgo del Perú: sismos y El Niño</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2933; }
-    code { background: #f0f4f8; padding: 0.1rem 0.3rem; border-radius: 3px; }
-    @media (prefers-color-scheme: dark) { body { background: #111827; color: #e5e7eb; } code { background: #1f2937; } a { color: #93c5fd; } }
-  </style>
-</head>
-<body>
-  <h1>API de riesgo del Perú</h1>
-  <p>
-    API pública y de solo lectura del tablero de sismos y El Niño en el Perú. Entrega los datos en JSON
-    para la escena 3D y en CSV para Power BI. Los datos vienen de fuentes oficiales y se actualizan con un proceso automático.
-  </p>
-  <ul>
-    <li><a href="/api/v1/openapi.json">Documentación de las rutas (OpenAPI 3.1)</a></li>
-    <li><a href="/api/v1/health">Estado de la API</a></li>
-  </ul>
-  <p>Límite: 120 solicitudes por minuto por IP. Las respuestas llevan caché HTTP y <code>ETag</code>.</p>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Sismos de los últimos 30 días en el Perú y su mar, riesgo por departamento y avance de El Niño costero, en 3D."
+    />
+    <title>Perú en 3D: sismos, riesgo y El Niño</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2306131D'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23F08A3E'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-CeQZxi4O.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D-nLfGsB.css">
+  </head>
+  <body>
+    <a class="saltar" href="#panel">Saltar a los controles</a>
+
+    <header class="barra vidrio" aria-label="Resumen">
+      <h1 class="barra__titulo">Perú en 3D <span>sismos, riesgo y El Niño</span></h1>
+      <dl class="barra__datos">
+        <div class="dato">
+          <dt>Último sismo</dt>
+          <dd id="dato-ultimo-sismo">—</dd>
+        </div>
+        <div class="dato">
+          <dt>ENFEN</dt>
+          <dd id="dato-enfen">—</dd>
+        </div>
+        <div class="dato">
+          <dt id="dato-icen-titulo">ICEN</dt>
+          <dd id="dato-icen">—</dd>
+        </div>
+        <div class="dato">
+          <dt>Distritos en riesgo Muy Alto</dt>
+          <dd id="dato-muy-alto">—</dd>
+        </div>
+        <div class="dato dato--sincro">
+          <dt>Última sincronización</dt>
+          <dd>
+            <details class="fuentes-estado" id="sincro">
+              <summary id="sincro-resumen">—</summary>
+              <ul id="sincro-lista" class="fuentes-estado__lista"></ul>
+            </details>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="avisos-estado">
+      <div id="banner-mock" class="banner banner--estado" role="status" hidden>
+        Datos de muestra: la API no respondió
+      </div>
+      <div id="banner-desactualizado" class="banner banner--estado" role="status" hidden></div>
+      <div id="banner-desarrollo" class="banner" role="status" hidden>
+        Modo desarrollo: datos de prueba sintéticos, no reales.
+      </div>
+    </div>
+
+    <main class="principal">
+      <div
+        id="escena"
+        class="escena"
+        role="application"
+        aria-label="Mapa 3D del Perú. Arrastre para girar, rueda para acercar, flechas para desplazar. La lista de sismos está disponible con el botón Ver lista."
+      ></div>
+      <p id="sin-datos" class="sin-datos vidrio" role="alert" hidden>Sin datos: la API no respondió</p>
+
+      <aside id="panel" class="panel vidrio" aria-labelledby="panel-titulo" tabindex="-1">
+        <h2 id="panel-titulo" class="panel__titulo">Capas y filtros</h2>
+
+        <fieldset class="grupo">
+          <legend>Capas</legend>
+          <label class="interruptor"><input type="checkbox" id="capa-departamentos" checked /> Departamentos</label>
+          <label class="interruptor"><input type="checkbox" id="capa-sismos" checked /> Sismos</label>
+          <label class="interruptor"><input type="checkbox" id="capa-nino" checked /> Zona Niño 1+2</label>
+          <label class="interruptor"><input type="checkbox" id="capa-extrusion" checked /> Altura por riesgo</label>
+        </fieldset>
+
+        <fieldset class="grupo">
+          <legend>Filtros de sismos</legend>
+          <label for="filtro-mag" class="campo__etiqueta">
+            Magnitud mínima: <output id="filtro-mag-valor" for="filtro-mag">todas</output>
+          </label>
+          <input type="range" id="filtro-mag" min="3" max="8" step="0.1" value="3" aria-describedby="filtro-mag-ayuda" />
+          <p id="filtro-mag-ayuda" class="ayuda">En 3,0 se muestran todas las magnitudes.</p>
+
+          <label for="filtro-dep" class="campo__etiqueta">Departamento</label>
+          <select id="filtro-dep">
+            <option value="">Todos</option>
+          </select>
+
+          <div class="fechas">
+            <div>
+              <label for="filtro-desde" class="campo__etiqueta">Desde</label>
+              <input type="date" id="filtro-desde" />
+            </div>
+            <div>
+              <label for="filtro-hasta" class="campo__etiqueta">Hasta</label>
+              <input type="date" id="filtro-hasta" />
+            </div>
+          </div>
+          <p class="ayuda" id="filtro-conteo" aria-live="polite"></p>
+        </fieldset>
+
+        <button type="button" id="restablecer" class="boton">Restablecer cámara</button>
+      </aside>
+
+      <section class="leyenda vidrio" aria-labelledby="leyenda-titulo">
+        <h2 id="leyenda-titulo" class="leyenda__titulo">Leyenda</h2>
+        <h3 class="leyenda__sub">Alerta por magnitud</h3>
+        <ul id="leyenda-alerta" class="leyenda__lista"></ul>
+        <p class="ayuda">Tamaño de la esfera según la magnitud; la línea baja hasta la profundidad.</p>
+        <h3 class="leyenda__sub">Riesgo del departamento (nivel más alto)</h3>
+        <ul id="leyenda-riesgo" class="leyenda__lista leyenda__lista--columnas"></ul>
+        <div id="leyenda-nino" class="leyenda__nino">
+          <h3 class="leyenda__sub">Zona Niño 1+2 según el ICEN</h3>
+          <div class="gradiente" aria-hidden="true"></div>
+          <p class="gradiente__marcas"><span>−1,5 o menos</span><span>0</span><span>2,5 o más</span></p>
+        </div>
+      </section>
+
+      <div id="tooltip" class="tooltip vidrio" role="dialog" aria-modal="false" aria-labelledby="tooltip-titulo" hidden>
+        <button type="button" class="tooltip__cerrar" id="tooltip-cerrar" aria-label="Cerrar detalle del sismo">×</button>
+        <div id="tooltip-contenido"></div>
+      </div>
+
+      <section class="lista">
+        <button type="button" id="ver-lista" class="boton boton--lista" aria-expanded="false" aria-controls="lista-sismos">
+          Ver lista
+        </button>
+        <div id="lista-sismos" class="lista__panel vidrio solo-lectores">
+          <table>
+            <caption>Los 20 sismos más recientes (hora de Lima)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Magnitud</th>
+                <th scope="col">Profundidad</th>
+                <th scope="col">Lugar</th>
+                <th scope="col">Riesgo del distrito</th>
+                <th scope="col"><span class="solo-lectores">Acción</span></th>
+              </tr>
+            </thead>
+            <tbody id="lista-cuerpo"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie vidrio">
+      <ul class="pie__avisos">
+        <li>Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.</li>
+        <li>Colores de alerta por magnitud: referenciales, no oficiales del IGP.</li>
+        <li>Zona de 200 millas aproximada: no es el límite marítimo oficial.</li>
+        <li id="aviso-nino" hidden>Color según el ICEN del último mes; no es un mapa de temperatura del mar.</li>
+      </ul>
+      <p class="pie__fuentes">Fuentes: <span id="pie-fuentes">—</span>. <a id="enlace-openapi" href="/api/v1/openapi.json">Documentación de la API (OpenAPI)</a></p>
+    </footer>
+
+    <div id="depuracion" class="depuracion" aria-hidden="true" hidden></div>
+
+  </body>
 </html>
