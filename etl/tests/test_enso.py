@@ -336,3 +336,24 @@ def test_s8_no_queda_desactualizada_entre_comunicados():
     assert ctx.d1.consultar("SELECT desactualizada FROM source_health WHERE fuente = 'S8'").filas[0]["desactualizada"] == 0
     actualizar_salud(ctx.d1, "S8", True, datetime(2027, 1, 20, tzinfo=timezone.utc), datetime(2026, 11, 13, tzinfo=timezone.utc))
     assert ctx.d1.consultar("SELECT desactualizada FROM source_health WHERE fuente = 'S8'").filas[0]["desactualizada"] == 1
+
+
+# ---------------------------------------------------------------- S16 con formatos raros no queda en rojo
+def _dhn_con(cambio) -> str:
+    data = json.loads(DHN)
+    cambio(data["regiones"])
+    return json.dumps(data)
+
+
+@pytest.mark.parametrize("cambio", [
+    lambda r: r["nino12"].__setitem__("tsm", {"2026-12-01": 20.0}),         # serie que es un objeto
+    lambda r: r["nino12"].__setitem__("tsm", "20.0"),                       # serie que es un texto
+    lambda r: r["nino34"].__setitem__("atsm", 5),                           # serie que es un número
+    lambda r: r["nino12"].__setitem__("tsm", [[1, 2], [3, 4]]),             # puntos que no son objetos
+    lambda r: r["nino12"]["tsm"].append({"fecha": 20261201, "valor": 1}),   # fechas de tipos mezclados
+    lambda r: r.__setitem__("nino34", ["no", "es", "objeto"]),
+])
+def test_dhn_con_formato_raro_no_pone_el_paso_en_rojo(cambio):
+    ctx = _ctx(_cliente(dhn=(200, _dhn_con(cambio))))
+    assert run.ejecutar_grupo("diario", ctx, pasos=[("S16", s16_dhn.extraer)]) == 0
+    assert _corridas(ctx.d1)["S16"]["estado"] in ("ok", "sin_datos")

@@ -430,3 +430,58 @@ def test_licencias_de_s12_y_s14_dicen_lo_que_exigen_los_terminos():
     assert "nombre o logo" in s12 and "disclaimer" in s12 and "24 horas" in s12
     assert por_fuente["S14"] == ('ODbL (datos) y CC BY-SA 4.0 (servicios); atribución obligatoria: '
                                  '"Weather data provided by OpenWeather", enlace a https://openweathermap.org y logo')
+
+
+# ---------------------------------------------------------------- formatos raros no ponen el paso en rojo
+def _zona_con(geometria) -> tuple:
+    return 200, {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": geometria, "properties": {}}]}
+
+
+@pytest.mark.parametrize("geometria", [
+    {"type": "TipoInexistente", "coordinates": [0, 0]},                                      # GeometryTypeError
+    {"type": "Polygon"},                                                                      # KeyError
+    {"type": "Polygon", "coordinates": "abc"},                                                # ValueError
+    {"type": "Polygon", "coordinates": [[[0, 0], [1, 1]]]},                                   # ValueError (anillo corto)
+    {"type": "Polygon", "coordinates": [1, 2, 3]},                                            # TypeError
+    {"type": "Polygon", "coordinates": [[[0, 0], [float("nan"), 1], [1, 1], [0, 0]]]},        # GEOSException
+    "texto",                                                                                  # AttributeError
+])
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")
+def test_geometria_rara_del_wfs_no_pone_el_paso_en_rojo(geometria):
+    ctx = _ctx(_cliente(wfs=_zona_con(geometria)))
+    assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
+    corrida = _corrida(ctx.d1, "S13")
+    assert corrida["estado"] == "ok" and "el WFS falló" in corrida["error"]
+    assert all(f["ubigeos_json"] is None for f in _filas(ctx.d1, "fact_avisos_senamhi"))
+
+
+def _weatherapi_con(cambio) -> dict:
+    data = json.loads(json.dumps(WEATHERAPI))
+    cambio(data["forecast"]["forecastday"])
+    return data
+
+
+@pytest.mark.parametrize("cambio", [
+    lambda dias: dias[0]["hour"].__setitem__(0, "no soy una hora"),
+    lambda dias: dias[0]["hour"][0].__setitem__("time_epoch", 10 ** 30),
+    lambda dias: dias.__setitem__(0, "no soy un día"),
+    lambda dias: dias[0].__setitem__("hour", 7),
+])
+def test_weatherapi_con_formato_raro_no_pone_el_paso_en_rojo(cambio):
+    ctx = _ctx(_cliente(weatherapi=(200, _weatherapi_con(cambio))))
+    assert _paso(ctx, "S12", pronostico.extraer_weatherapi) == 0
+    assert _corrida(ctx.d1, "S12")["estado"] in ("ok", "sin_datos")
+
+
+@pytest.mark.parametrize("cambio", [
+    lambda d: d["list"].__setitem__(0, "no soy un paso"),
+    lambda d: d["list"][0].__setitem__("dt", 10 ** 30),
+    lambda d: d["list"][0].__setitem__("rain", ["lluvia"]),
+    lambda d: d.__setitem__("list", 5),
+])
+def test_openweather_con_formato_raro_no_pone_el_paso_en_rojo(cambio):
+    data = json.loads(json.dumps(OPENWEATHER))
+    cambio(data)
+    ctx = _ctx(_cliente(openweather=(200, data)))
+    assert _paso(ctx, "S14", pronostico.extraer_openweather) == 0
+    assert _corrida(ctx.d1, "S14")["estado"] in ("ok", "sin_datos")

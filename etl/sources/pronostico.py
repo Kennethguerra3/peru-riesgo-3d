@@ -33,6 +33,8 @@ CLAVE = ["fuente", "punto", "fecha_hora_utc"]
 SIN_COMPARAR = ("actualizado_utc", "extraido_utc")
 HORAS_CACHE_S12 = 24
 MAX_BYTES = 5 * MB
+# Lo que pueden lanzar las funciones de la Fase 0 con una respuesta de formato raro (incluida una época fuera de rango).
+ERRORES_FORMATO = (AttributeError, TypeError, KeyError, ValueError, OverflowError, OSError)
 AVISO_FORMATO = "respuesta vacía o con un formato inesperado; no se escribió nada"
 
 
@@ -45,7 +47,10 @@ def _numero(valor) -> float | None:
 def _hora_utc(epoch) -> str | None:
     if isinstance(epoch, bool) or not isinstance(epoch, int):
         return None
-    return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (OverflowError, OSError, ValueError):  # una época fuera de rango no es una hora legible
+        return None
 
 
 def _filas_weatherapi(data, punto: str, extraido: str) -> list[dict]:
@@ -55,11 +60,11 @@ def _filas_weatherapi(data, punto: str, extraido: str) -> list[dict]:
         if resumen["pais"] != "Peru" or resumen["n_dias"] == 0 or resumen["faltan_hora"]:
             return []
         horas = [h for d in data["forecast"]["forecastday"] for h in d["hour"]]
-    except (AttributeError, TypeError, KeyError):
+    except ERRORES_FORMATO:
         return []
     filas: dict[str, dict] = {}
     for h in horas:
-        hora = _hora_utc(h.get("time_epoch"))
+        hora = _hora_utc(h.get("time_epoch")) if isinstance(h, dict) else None
         if hora:
             filas[hora] = {"fuente": "S12", "punto": punto, "fecha_hora_utc": hora, "precip_mm": _numero(h.get("precip_mm")),
                            "prob_lluvia": _numero(h.get("chance_of_rain")), "extraido_utc": extraido}
@@ -73,7 +78,7 @@ def _filas_openweather(data, punto: str, extraido: str) -> list[dict]:
         if resumen["pais"] != "PE" or resumen["n_pasos"] == 0:
             return []
         pasos = list(data["list"])
-    except (AttributeError, TypeError, KeyError):
+    except ERRORES_FORMATO:
         return []
     filas: dict[str, dict] = {}
     for p in pasos:

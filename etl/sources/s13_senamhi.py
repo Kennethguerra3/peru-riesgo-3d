@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import shapely
+from shapely.errors import ShapelyError
 from shapely.geometry import shape
 
 from etl.common.contexto import Contexto
@@ -31,6 +32,9 @@ ZONA_LIMA = ZoneInfo("America/Lima")
 MAX_MAPAS = 8
 MAX_PAGINA_BYTES = 5 * MB
 MAX_WFS_BYTES = 10 * MB
+# Lo que lanzan `shape` y `make_valid` con una geometría rara (comprobado con shapely 2.2): GeometryTypeError y
+# GEOSException (ambas ShapelyError), KeyError, TypeError, ValueError y AttributeError.
+ERRORES_GEOMETRIA = (ShapelyError, KeyError, TypeError, ValueError, AttributeError)
 AVISO_FORMATO = "La lista de avisos de SENAMHI vino vacía o con un formato inesperado; no se escribió nada"
 
 
@@ -60,8 +64,11 @@ def _geometrias(texto: str) -> list:
         geometria = zona.get("geometry") if isinstance(zona, dict) else None
         if not geometria:
             continue
-        figura = shape(geometria)
-        geometrias.append(figura if figura.is_valid else shapely.make_valid(figura))
+        try:
+            figura = shape(geometria)
+            geometrias.append(figura if figura.is_valid else shapely.make_valid(figura))
+        except ERRORES_GEOMETRIA as exc:  # shapely 2.2 lanza ShapelyError, KeyError, TypeError, ValueError o AttributeError
+            raise ValueError(f"Geometría ilegible en el WFS ({type(exc).__name__})") from exc
     return geometrias
 
 
@@ -108,7 +115,7 @@ def extraer(ctx: Contexto) -> list[Lote]:
         try:
             ubigeos = _ubigeos_del_aviso(ctx, fila["nro_aviso"], fila["anio"])
             motivo = None if ubigeos else "el WFS no trajo zonas"
-        except (FuenteNoDisponible, ValueError) as exc:  # red, HTTP o JSON ilegible
+        except (FuenteNoDisponible, ValueError, ShapelyError) as exc:  # red, HTTP, JSON o geometría ilegible
             ubigeos, motivo = None, f"el WFS falló ({type(exc).__name__})"
         if ubigeos:
             fila["ubigeos_json"] = json.dumps(ubigeos)
