@@ -63,6 +63,8 @@ export interface OpcionesMotor {
   reducirMovimiento?: boolean;
   /** Bucle de cuadros con requestAnimationFrame. Por omisión, true si existe. */
   animar?: boolean;
+  /** Desplazar la vista con las flechas cuando el lienzo tiene el foco. Por omisión, true. */
+  teclado?: boolean;
 }
 
 export type FuncionCuadro = (tiempo: number, delta: number) => void;
@@ -71,8 +73,8 @@ export type FuncionCuadro = (tiempo: number, delta: number) => void;
 const GRILLA = { latS: -25, latN: 5, lonO: -95, lonE: -65, paso: 5 };
 
 /** Posición inicial de la cámara: Perú y la región Niño 1+2 en el cuadro. */
-const OBJETIVO_INICIAL = new Vector3(-25, 0, -8);
-const CAMARA_INICIAL = new Vector3(-25, 245, 215);
+const OBJETIVO_INICIAL = new Vector3(-22, 0, 6);
+const CAMARA_INICIAL = new Vector3(-22, 250, 262);
 
 export function prefiereMenosMovimiento(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,6 +135,12 @@ export class Motor {
     this.controles = opciones.crearControles
       ? opciones.crearControles(this.camara, canvas)
       : (new OrbitControls(this.camara, canvas) as unknown as ControlesMotor);
+    // Teclado: el lienzo recibe el foco y las flechas desplazan la vista (OrbitControls).
+    const conTeclado = this.controles as Partial<{ listenToKeyEvents(elemento: HTMLElement): void }>;
+    if (opciones.teclado !== false && typeof conTeclado.listenToKeyEvents === 'function') {
+      canvas.tabIndex = 0;
+      conTeclado.listenToKeyEvents(canvas);
+    }
     this.controles.enableDamping = !this.reducirMovimiento;
     this.controles.minDistance = 20;
     this.controles.maxDistance = 600;

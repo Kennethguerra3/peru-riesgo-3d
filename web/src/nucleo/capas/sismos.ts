@@ -104,7 +104,8 @@ export class CapaSismos {
   readonly lineas: LineSegments;
   private anillos: InstancedMesh | null = null;
 
-  private readonly geoEsfera = new SphereGeometry(1, 16, 12);
+  // Pocos segmentos: con 2000 instancias el costo está en los triángulos.
+  private readonly geoEsfera = new SphereGeometry(1, 12, 8);
   private readonly matEsfera = new MeshLambertMaterial({ color: 0xffffff });
   private readonly matLineas = new LineBasicMaterial({
     color: COLOR_LINEA_PROFUNDIDAD,
