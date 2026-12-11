@@ -248,6 +248,21 @@ def test_no_lee_defunciones(dim_real, monkeypatch):
     assert len(leidos) == 3   # departamentos, distritos y forma clínica
 
 
+def test_ni_siquiera_decodifica_defunciones(dim_real, monkeypatch):
+    """El contenido base64 de `defunciones_dengue.xlsx` (una fila por persona) no se decodifica ni se guarda."""
+    decodificados: list[bytes] = []
+    original = base64.b64decode
+
+    def espia(*args, **kwargs):
+        salida = original(*args, **kwargs)
+        decodificados.append(salida)
+        return salida
+    monkeypatch.setattr(base64, "b64decode", espia)
+    ctx = _ctx(dim_real, _cliente_sala())
+    assert _paso_diario(ctx) == 0
+    assert len(decodificados) == 3 and XLSX_DEFUNCIONES not in decodificados
+
+
 def test_descuadre_de_totales_no_escribe_nada_y_deja_el_paso_en_rojo(dim_real):
     filas = [list(f) for f in s15_dengue.leer_xlsx(XLSX_DEPARTAMENTOS)]
     filas[1][4] = "3742"   # AMAZONAS: total de casos 3741 -> 3742
@@ -515,3 +530,49 @@ def test_hist_lee_latin1_y_coma(descargas):
     ctx = _ctx_hist(csv)
     assert _carga_hist(ctx) == 0
     assert ctx.d1.consultar("SELECT ubigeo, casos FROM fact_dengue_semanal_hist").filas == [{"ubigeo": "010101", "casos": 1}]
+
+
+# ---------------------------------------------------------------- celdas ilegibles y total 0
+def test_sumar_ignora_los_nulos_y_deja_none_si_todos_son_nulos():
+    suma, ilegibles = s15_dengue._sumar([{"a": 1, "b": None}, {"a": None, "b": None}, {"a": 4, "b": None}], ("a", "b"))
+    assert suma == {"a": 5, "b": None} and ilegibles == 4
+
+
+@pytest.mark.parametrize("celda", ["", "-", "s/d", "1.5"])
+def test_una_celda_ilegible_de_distrito_queda_vacia_y_se_avisa(dim_real, celda):
+    distritos = [ENC_DISTRITO, ["AMAZONAS", "BAGUA", "ARAMANGO", "153", "1548.43", celda], DISTRITOS[1], DISTRITOS[2], TOTAL_DISTRITO]
+    ctx = _ctx(dim_real, _cliente_sala(_html(distritos=distritos)))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert corrida["estado"] == "ok" and "1 celda ilegible" in corrida["error"] and "distritos" in corrida["error"]
+    fila = ctx.d1.consultar("SELECT * FROM fact_dengue_diario WHERE ubigeo = '010202'").filas[0]
+    assert fila["total_casos"] == 153 and fila["fallecidos"] is None   # no se publica un 0 inventado
+    assert ctx.d1.consultar("SELECT * FROM fact_dengue_diario WHERE ubigeo = '010201'").filas[0]["fallecidos"] == 1
+
+
+def test_distritos_sin_total_y_con_celda_ilegible_no_se_escriben(dim_real):
+    distritos = [ENC_DISTRITO, ["AMAZONAS", "BAGUA", "ARAMANGO", "s/d", "1548.43", "0"], DISTRITOS[1], DISTRITOS[2]]
+    ctx = _ctx(dim_real, _cliente_sala(_html(distritos=distritos)))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert corrida["estado"] == "sin_datos" and "ilegible" in corrida["error"] and "TOTAL" in corrida["error"]
+    assert _n(ctx.d1, "fact_dengue_diario") == 0
+
+
+def test_una_celda_ilegible_de_forma_clinica_queda_vacia_y_se_avisa(dim_real):
+    formas = [ENC_FORMA, FORMAS[0], ["AMAZONAS", "BAGUA", "BAGUA", "311", "619", "1.5", "936"], FORMAS[2]]
+    ctx = _ctx(dim_real, _cliente_sala(_html(formas=formas)))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert "1 celda ilegible" in corrida["error"] and "forma clínica" in corrida["error"]
+    fila = ctx.d1.consultar("SELECT * FROM fact_dengue_diario WHERE ubigeo = '010201'").filas[0]
+    assert fila["con_signos_alarma"] == 311 and fila["graves"] is None
+
+
+def test_total_cero_no_dispara_la_advertencia(dim_real):
+    distritos = [ENC_DISTRITO, ["AMAZONAS", "BAGUA", "DISTRITO INVENTADO", "0", "0", "0"], ["TOTAL", "", "", "0", "", "0"]]
+    ctx = _ctx(dim_real, _cliente_sala(_html(distritos=distritos)))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert "1 fila sin ubigeo" in corrida["error"] and "ADVERTENCIA" not in corrida["error"]
+    assert "ADVERTENCIA" not in s15_dengue._aviso_sin_ubigeo("la tabla", [{"total_casos": 0}], 0)

@@ -25,7 +25,7 @@ from etl.common.errores import FuenteNoDisponible
 from etl.common.lote import Lote
 from etl.fase0_puente import (
     DATASET_API_DENGUE, DATASET_ID_DENGUE, MAX_SALA_BYTES, SALA_DENGUE, extraer_excels, fecha_corte, leer_xlsx,
-    normalizar, pedir,
+    normalizar, pedir, PATRON_XLSX_DENGUE,
 )
 from etl.load.d1 import costo_por_fila
 from etl.transform.dengue import IndiceNombres, cuadrar, limpiar_nombre
@@ -47,6 +47,7 @@ UTC_LIMA = timezone(timedelta(hours=-5))
 ARCHIVO_DEPARTAMENTOS = "indicadores_dengue_diario.xlsx"
 ARCHIVO_DISTRITOS = "indicadores_dengue_diario_distrito.xlsx"
 ARCHIVO_FORMA = "casos_dengue_forma_clinica.xlsx"
+ARCHIVOS_USADOS = frozenset({ARCHIVO_DEPARTAMENTOS, ARCHIVO_DISTRITOS, ARCHIVO_FORMA})
 # Encabezado normalizado (sin tildes, asteriscos ni mayúsculas) -> columna de salida.
 COLUMNAS_DEPARTAMENTOS = {"departamento": "departamento", "confirmados": "confirmados", "probables": "probables",
                           "total de casos": "total_casos", "total de fallecidos": "fallecidos"}
@@ -128,14 +129,34 @@ def _vacio(aviso: str) -> list[Lote]:
     return [Lote("S15", TABLA_DIARIO, CLAVE_DIARIO, [], aviso=aviso)]
 
 
-def _sumar(filas: list[dict], columnas: tuple[str, ...]) -> dict:
-    return {c: sum(f.get(c) or 0 for f in filas) for c in columnas}
+def _sumar(filas: list[dict], columnas: tuple[str, ...]) -> tuple[dict, int]:
+    """Suma por columna solo las celdas legibles; None si ninguna se lee. Devuelve también cuántas celdas fueron ilegibles.
+
+    Una celda ilegible (vacía, '-', 's/d', '1.5'...) nunca vale 0: ese 0 sería un dato inventado.
+    """
+    suma, ilegibles = {}, 0
+    for c in columnas:
+        valores = [f[c] for f in filas if f.get(c) is not None]
+        ilegibles += len(filas) - len(valores)
+        suma[c] = sum(valores) if valores else None
+    return suma, ilegibles
+
+
+def _aviso_ilegibles(nombre: str, ilegibles: int) -> str:
+    return (f"{_plural(ilegibles, 'celda ilegible', 'celdas ilegibles')} en {nombre}; quedaron vacías, "
+            "no se rellenaron con 0")
 
 
 def _aviso_sin_ubigeo(nombre: str, filas: list[dict], total_casos: int | None) -> str:
-    """Aviso por las filas sin ubigeo de una tabla; lleva ADVERTENCIA si sus casos pasan del 1 % del total."""
-    casos = sum(f["total_casos"] or 0 for f in filas)
-    fraccion = casos / total_casos if total_casos else 1.0
+    """Aviso por las filas sin ubigeo de una tabla; lleva ADVERTENCIA si sus casos pasan del 1 % del total.
+
+    Con total 0 no hay nada que advertir (0 de 0). Si el total no se lee, la fracción no se puede calcular y se advierte.
+    """
+    casos = sum(f["total_casos"] for f in filas if f["total_casos"] is not None)
+    if total_casos is None:
+        return (f"ADVERTENCIA: {_plural(len(filas), 'fila', 'filas')} sin ubigeo en {nombre} "
+                f"({casos} casos legibles; el total no se lee); no se cargaron")
+    fraccion = casos / total_casos if total_casos else 0.0
     prefijo = "ADVERTENCIA: " if fraccion > UMBRAL_SIN_UBIGEO else ""
     return (f"{prefijo}{_plural(len(filas), 'fila', 'filas')} sin ubigeo en {nombre} "
             f"({casos} casos, {fraccion:.1%} del total); no se cargaron")
@@ -154,11 +175,20 @@ def _departamentos(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> d
     cuadrar(tabla.filas, tabla.total, columnas)   # contra todas las filas, también las que no tienen ubigeo
     if sin:
         avisos.append(_aviso_sin_ubigeo("la tabla de departamentos", sin, tabla.total["total_casos"]))
-    return {u: {c: sum(f[c] or 0 for f in filas) for c in columnas} for u, filas in con.items()}
+    ilegibles, por_departamento = 0, {}
+    for u, filas in con.items():
+        por_departamento[u], n = _sumar(filas, columnas)
+        ilegibles += n
+    if ilegibles:
+        avisos.append(_aviso_ilegibles("la tabla de departamentos", ilegibles))
+    return por_departamento
 
 
-def _distritos(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> dict[str, dict]:
-    """Filas por distrito (ubigeo de 6 dígitos). Si la tabla trae fila TOTAL, cuadra contra ella."""
+def _distritos(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> dict[str, dict] | str:
+    """Filas por distrito (ubigeo de 6 dígitos). Si la tabla trae fila TOTAL, cuadra contra ella.
+
+    Sin fila TOTAL no hay contra qué cuadrar: si además hay celdas ilegibles devuelve el motivo (texto) y la sala no se escribe.
+    """
     columnas = ("total_casos", "fallecidos")
     con, sin = {}, []
     for fila in tabla.filas:
@@ -169,20 +199,37 @@ def _distritos(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> dict[
             con.setdefault(ubigeo, []).append(fila)
     if tabla.total is not None:
         cuadrar(tabla.filas, tabla.total, columnas)
+    else:
+        _, ilegibles_tabla = _sumar(tabla.filas, columnas)
+        if ilegibles_tabla:
+            return (f"La tabla de distritos no trae fila TOTAL y tiene {_plural(ilegibles_tabla, 'celda ilegible', 'celdas ilegibles')}; "
+                    "no hay cómo cuadrarla, no se escribió nada")
     if sin:
-        total = tabla.total["total_casos"] if tabla.total else sum(f["total_casos"] or 0 for f in tabla.filas)
+        total = tabla.total["total_casos"] if tabla.total else _sumar(tabla.filas, ("total_casos",))[0]["total_casos"]
         avisos.append(_aviso_sin_ubigeo("la tabla de distritos", sin, total))
-    return {u: {c: sum(f[c] or 0 for f in filas) for c in columnas} for u, filas in con.items()}
+    ilegibles, por_distrito = 0, {}
+    for u, filas in con.items():
+        por_distrito[u], n = _sumar(filas, columnas)
+        ilegibles += n
+    if ilegibles:
+        avisos.append(_aviso_ilegibles("la tabla de distritos", ilegibles))
+    return por_distrito
 
 
-def _forma_clinica(tabla: _Tabla, indice: IndiceNombres) -> dict[str, dict]:
+def _forma_clinica(tabla: _Tabla, indice: IndiceNombres, avisos: list[str]) -> dict[str, dict]:
     columnas = ("con_signos_alarma", "sin_signos_alarma", "graves")
     por_ubigeo: dict[str, list[dict]] = {}
     for fila in tabla.filas:
         ubigeo = indice.ubigeo(fila["departamento"], fila["provincia"], fila["distrito"])
         if ubigeo is not None:
             por_ubigeo.setdefault(ubigeo, []).append(fila)
-    return {u: {c: sum(f[c] or 0 for f in filas) for c in columnas} for u, filas in por_ubigeo.items()}
+    ilegibles, por_forma = 0, {}
+    for u, filas in por_ubigeo.items():
+        por_forma[u], n = _sumar(filas, columnas)
+        ilegibles += n
+    if ilegibles:
+        avisos.append(_aviso_ilegibles("la tabla de forma clínica", ilegibles))
+    return por_forma
 
 
 def _tablas_de_la_sala(excels: dict[str, bytes], avisos: list[str]) -> tuple[_Tabla, _Tabla, _Tabla | None] | str:
@@ -213,6 +260,18 @@ def _tablas_de_la_sala(excels: dict[str, bytes], avisos: list[str]) -> tuple[_Ta
     return principales[ARCHIVO_DEPARTAMENTOS], principales[ARCHIVO_DISTRITOS], forma
 
 
+def _excels_necesarios(html: str) -> dict[str, bytes]:
+    """Decodifica solo los tres Excel agregados que se usan, filtrando por nombre antes de decodificar.
+
+    El contenido de `defunciones_dengue.xlsx` (una fila por persona) no se decodifica ni se guarda.
+    """
+    excels: dict[str, bytes] = {}
+    for coincidencia in PATRON_XLSX_DENGUE.finditer(html):
+        if coincidencia.group(3) in ARCHIVOS_USADOS:
+            excels.update(extraer_excels(coincidencia.group(0)))
+    return excels
+
+
 def extraer(ctx: Contexto) -> list[Lote]:
     """Sala diaria -> `fact_dengue_diario` (departamentos y distritos al último corte).
 
@@ -229,7 +288,7 @@ def extraer(ctx: Contexto) -> list[Lote]:
     if not corte:
         return _vacio("La sala de dengue llegó vacía o sin fecha de corte; no se escribió nada")
     avisos: list[str] = []
-    tablas = _tablas_de_la_sala(extraer_excels(html), avisos)
+    tablas = _tablas_de_la_sala(_excels_necesarios(html), avisos)
     if isinstance(tablas, str):
         return _vacio(tablas)
     departamentos, distritos, forma = tablas
@@ -238,7 +297,9 @@ def extraer(ctx: Contexto) -> list[Lote]:
 
     por_departamento = _departamentos(departamentos, indice, avisos)
     por_distrito = _distritos(distritos, indice, avisos)
-    por_forma = _forma_clinica(forma, indice) if forma else {}
+    if isinstance(por_distrito, str):
+        return _vacio(por_distrito)
+    por_forma = _forma_clinica(forma, indice, avisos) if forma else {}
     base = {c: None for c in NUMERICAS}
     filas = [{"fecha_corte": corte["fecha"], "ubigeo": u, **base, **valores}
              for u, valores in por_departamento.items()]

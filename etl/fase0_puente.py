@@ -35,7 +35,7 @@ from conectores.s8_enfen import (  # noqa: E402
 )
 from conectores.s15_dengue import (  # noqa: E402
     DATASET_API as DATASET_API_DENGUE, DATASET_ID as DATASET_ID_DENGUE, MAX_SALA_BYTES, SALA as SALA_DENGUE,
-    extraer_excels, fecha_corte, leer_xlsx, normalizar,
+    _PATRON_XLSX as PATRON_XLSX_DENGUE, extraer_excels, fecha_corte, leer_xlsx, normalizar,
 )
 from conectores.s16_dhn_fensat import KPIS as URL_KPIS_DHN, resumir_kpis, ultima_fecha  # noqa: E402
 from http_util import Respuesta, crear_cliente, ocultar_secretos, pedir  # noqa: E402
@@ -72,6 +72,7 @@ __all__ = [
     "DATASET_API_DENGUE",
     "DATASET_ID_DENGUE",
     "MAX_SALA_BYTES",
+    "PATRON_XLSX_DENGUE",
     "SALA_DENGUE",
     "IgpSismoReportado",
     "Respuesta",
