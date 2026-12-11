@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 import httpx
 
@@ -36,20 +37,42 @@ def _param(valor: Any) -> Any:
     return int(valor) if isinstance(valor, bool) else valor
 
 
-class D1Rest:
-    """Cliente de la API HTTP de D1 (exige un token con permiso D1:Edit para escribir)."""
+class _ErrorReintentable(ErrorD1):
+    """Error transitorio de D1 (límite de uso, 5xx o red): vale la pena reintentar."""
 
-    def __init__(self, cuenta: str, base: str, token: str, cliente: httpx.Client):
+
+class D1Rest:
+    """Cliente de la API HTTP de D1 (exige un token con permiso D1:Edit para escribir).
+
+    Reintenta ante HTTP 429, 5xx, error de red y código 7429 de D1: hasta `INTENTOS` intentos
+    en total, con espera de 1 s y 2 s entre ellos (`espera` es inyectable para las pruebas).
+    """
+
+    INTENTOS = 3
+
+    def __init__(self, cuenta: str, base: str, token: str, cliente: httpx.Client,
+                 espera: Callable[[float], None] = time.sleep):
         self._url = f"https://api.cloudflare.com/client/v4/accounts/{cuenta}/d1/database/{base}/query"
         self._token = token
         self._cliente = cliente
+        self._espera = espera
 
     def consultar(self, sql: str, params: list | None = None) -> ResultadoD1:
+        for intento in range(1, self.INTENTOS + 1):
+            try:
+                return self._una_vez(sql, params)
+            except _ErrorReintentable as exc:
+                if intento == self.INTENTOS:
+                    raise ErrorD1(str(exc)) from None
+                self._espera(2 ** (intento - 1))
+        raise AssertionError("inalcanzable")  # pragma: no cover
+
+    def _una_vez(self, sql: str, params: list | None) -> ResultadoD1:
         cuerpo = {"sql": sql, "params": [_param(p) for p in (params or [])]}
         try:
             resp = self._cliente.post(self._url, json=cuerpo, headers={"Authorization": f"Bearer {self._token}"})
         except httpx.HTTPError as exc:
-            raise ErrorD1(limpiar_texto(f"Error de red al llamar a D1: {exc}")) from None
+            raise _ErrorReintentable(limpiar_texto(f"Error de red al llamar a D1: {exc}")) from None
         try:
             datos = resp.json()
         except ValueError:
@@ -57,7 +80,11 @@ class D1Rest:
         if resp.status_code // 100 != 2 or not isinstance(datos, dict) or not datos.get("success"):
             errores = datos.get("errors") if isinstance(datos, dict) else None
             detalle = "; ".join(str(e.get("message", e)) if isinstance(e, dict) else str(e) for e in errores or [])
-            raise ErrorD1(limpiar_texto(f"D1 respondió con error (HTTP {resp.status_code}): {detalle or 'sin detalle'}"))
+            mensaje = limpiar_texto(f"D1 respondió con error (HTTP {resp.status_code}): {detalle or 'sin detalle'}")
+            codigos = {e.get("code") for e in errores or [] if isinstance(e, dict)}
+            if resp.status_code == 429 or resp.status_code >= 500 or 7429 in codigos:
+                raise _ErrorReintentable(mensaje)
+            raise ErrorD1(mensaje)
         resultados = datos.get("result") or []
         primero = resultados[0] if resultados else {}
         if not primero.get("success", True):

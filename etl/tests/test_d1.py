@@ -203,3 +203,78 @@ def test_sembrar_no_expone_secretos_ni_rutas(d1):
     sembrar(d1)
     texto = str(d1.consultar("SELECT * FROM dim_fuente").filas)
     assert "key=" not in texto and "C:\\" not in texto
+
+
+def _rest_con_espera(handler, esperas):
+    cliente = httpx.Client(transport=httpx.MockTransport(handler))
+    return D1Rest("cuenta-falsa", "base-falsa", "tok-XYZ", cliente, espera=esperas.append)
+
+
+_OK = {"success": True, "errors": [], "messages": [], "result": [
+    {"success": True, "meta": {"changes": 1}, "results": []}]}
+
+
+def test_d1rest_reintenta_ante_429_y_luego_funciona():
+    llamadas, esperas = [], []
+
+    def handler(request):
+        llamadas.append(1)
+        if len(llamadas) == 1:
+            return httpx.Response(429, json={"success": False, "errors": [{"message": "demasiadas"}]})
+        return httpx.Response(200, json=_OK)
+
+    r = _rest_con_espera(handler, esperas).consultar("SELECT 1")
+    assert r.cambios == 1 and len(llamadas) == 2 and esperas == [1]
+
+
+def test_d1rest_reintenta_ante_5xx_y_codigo_7429():
+    llamadas, esperas = [], []
+
+    def handler(request):
+        llamadas.append(1)
+        if len(llamadas) == 1:
+            return httpx.Response(503, text="no disponible")
+        if len(llamadas) == 2:
+            return httpx.Response(200, json={"success": False, "errors": [{"code": 7429, "message": "límite"}]})
+        return httpx.Response(200, json=_OK)
+
+    assert _rest_con_espera(handler, esperas).consultar("SELECT 1").cambios == 1
+    assert len(llamadas) == 3 and esperas == [1, 2]
+
+
+def test_d1rest_tres_fallos_seguidos_lanzan_error_sin_token(monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok-XYZ")
+    llamadas, esperas = [], []
+
+    def handler(request):
+        llamadas.append(1)
+        raise httpx.ConnectError("fallo con tok-XYZ")
+
+    with pytest.raises(ErrorD1) as e:
+        _rest_con_espera(handler, esperas).consultar("SELECT 1")
+    assert len(llamadas) == 3 and esperas == [1, 2]
+    assert "tok-XYZ" not in str(e.value)
+
+
+def test_d1rest_tres_429_seguidos_lanzan_error():
+    llamadas, esperas = [], []
+
+    def handler(request):
+        llamadas.append(1)
+        return httpx.Response(429, json={"success": False, "errors": [{"message": "demasiadas"}]})
+
+    with pytest.raises(ErrorD1):
+        _rest_con_espera(handler, esperas).consultar("SELECT 1")
+    assert len(llamadas) == 3
+
+
+def test_d1rest_400_no_se_reintenta():
+    llamadas, esperas = [], []
+
+    def handler(request):
+        llamadas.append(1)
+        return httpx.Response(400, json={"success": False, "errors": [{"message": "sql malo"}]})
+
+    with pytest.raises(ErrorD1):
+        _rest_con_espera(handler, esperas).consultar("SELEC 1")
+    assert len(llamadas) == 1 and esperas == []
