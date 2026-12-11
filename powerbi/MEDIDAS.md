@@ -5,7 +5,8 @@ Este documento explica, en palabras simples, cada medida del modelo `PeruRiesgo3
 Antes de leerlas conviene saber tres cosas:
 
 - La API entrega las fechas en hora UTC (la hora de Greenwich). Lima está 5 horas atrás y no cambia de horario en el año, así que la hora de Lima es la hora UTC menos 5 horas.
-- `UTCNOW()` devuelve la hora actual en UTC en el momento en que se dibuja el visual. Las medidas que dicen "últimas 24 horas" o "vigente" se comparan contra esa hora.
+- Los datos del modelo son una foto: se toman cada vez que se actualiza el modelo (en Power BI Pro, hasta 8 veces al día). La tabla oculta `Actualización del modelo` guarda la hora UTC de esa foto. Las ventanas de sismos (24 horas, 7 y 30 días) y la frescura de las fuentes se miden contra esa hora, no contra la hora actual, para que un dato no parezca atrasado solo porque pasaron horas desde la última actualización.
+- `UTCNOW()` devuelve la hora actual en UTC en el momento en que se dibuja el visual. Solo la usan los avisos de SENAMHI: un aviso que ya venció está vencido aunque el modelo no se haya actualizado.
 - Una medida que devuelve un valor vacío (BLANK) hace que la fila desaparezca de una tabla. Algunas medidas usan ese efecto a propósito para mostrar solo ciertas filas.
 
 ## 01 Sismos
@@ -26,56 +27,69 @@ CALCULATE(COUNTROWS(Sismos), KEEPFILTERS(Sismos[Zona Perú] = 1))
 
 ### Sismos en las últimas 24 horas
 
-Qué calcula: cuántos sismos de la zona Perú ocurrieron en las últimas 24 horas. No cambia con los filtros de la página.
+Qué calcula: cuántos sismos de la zona Perú ocurrieron en las 24 horas anteriores a la última actualización del modelo. No cambia con los filtros de la página.
 
 Paso a paso:
 
-1. Calcula el momento de inicio: la hora actual UTC menos un día.
-2. Quita todos los filtros del reporte con `REMOVEFILTERS()`.
-3. Cuenta los sismos de la zona Perú cuya fecha UTC es igual o posterior a ese inicio.
-4. Suma 0 para que la tarjeta muestre 0 en vez de quedar vacía cuando no hubo sismos.
+1. Toma la hora UTC de la última actualización del modelo.
+2. Calcula el momento de inicio: esa hora menos un día.
+3. Quita todos los filtros del reporte con `REMOVEFILTERS()`.
+4. Cuenta los sismos de la zona Perú cuya fecha UTC es igual o posterior a ese inicio.
+5. Suma 0 para que la tarjeta muestre 0 en vez de quedar vacía cuando no hubo sismos. Si el modelo nunca se actualizó, queda vacía.
 
 ```dax
-VAR desde = UTCNOW() - 1
+VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+VAR desde = referencia - 1
 RETURN
-    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    IF(
+        NOT ISBLANK(referencia),
+        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    )
 ```
 
 ### Sismos en los últimos 7 días
 
-Qué calcula: lo mismo que la medida anterior, pero para los últimos 7 días.
+Qué calcula: lo mismo que la medida anterior, pero para los 7 días anteriores a la última actualización del modelo.
 
 Paso a paso:
 
-1. Calcula el inicio: la hora actual UTC menos 7 días.
+1. Calcula el inicio: la hora de la última actualización del modelo menos 7 días.
 2. Quita todos los filtros y cuenta los sismos de la zona Perú desde ese inicio.
 3. Suma 0 para mostrar 0 cuando no hubo sismos.
 
 ```dax
-VAR desde = UTCNOW() - 7
+VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+VAR desde = referencia - 7
 RETURN
-    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    IF(
+        NOT ISBLANK(referencia),
+        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    )
 ```
 
 ### Sismos en los últimos 30 días
 
-Qué calcula: lo mismo, para los últimos 30 días.
+Qué calcula: lo mismo, para los 30 días anteriores a la última actualización del modelo.
 
 Paso a paso:
 
-1. Calcula el inicio: la hora actual UTC menos 30 días.
+1. Calcula el inicio: la hora de la última actualización del modelo menos 30 días.
 2. Quita todos los filtros y cuenta los sismos de la zona Perú desde ese inicio.
 3. Suma 0 para mostrar 0 cuando no hubo sismos.
 
 ```dax
-VAR desde = UTCNOW() - 30
+VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
+VAR desde = referencia - 30
 RETURN
-    CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    IF(
+        NOT ISBLANK(referencia),
+        CALCULATE(COUNTROWS(Sismos), REMOVEFILTERS(), Sismos[Zona Perú] = 1, Sismos[Fecha y hora UTC] >= desde) + 0
+    )
 ```
 
 ### Magnitud máxima
 
-Qué calcula: la mayor magnitud entre los sismos de la zona Perú del periodo filtrado.
+Qué calcula: la mayor magnitud entre los sismos de la zona Perú del periodo filtrado. Se muestra en la tarjeta "Magnitud máxima" de la página Sismos y cambia con sus filtros de fecha, magnitud y departamento.
 
 Paso a paso:
 
@@ -443,7 +457,7 @@ DISTINCTCOUNT('Riesgo por distrito'[Ubigeo])
 
 ### Distritos en riesgo Muy Alto
 
-Qué calcula: cuántos distritos distintos tienen nivel Muy Alto en FONDES.
+Qué calcula: cuántos distritos distintos tienen nivel Muy Alto en FONDES. FONDES lista distritos con nivel de peligro o de riesgo, y hoy el dato no permite separar uno de otro; por eso la tarjeta se titula "Distritos con peligro o riesgo Muy Alto".
 
 Paso a paso:
 
@@ -459,46 +473,67 @@ CALCULATE([Distritos con nivel de riesgo], KEEPFILTERS('Riesgo por distrito'[Niv
 
 ### Avisos SENAMHI vigentes
 
-Qué calcula: cuántos avisos meteorológicos de SENAMHI siguen vigentes ahora.
+Qué calcula: cuántos avisos meteorológicos de SENAMHI están vigentes ahora. Usa la misma regla que la API del proyecto y además no cuenta los avisos que todavía no empiezan.
 
 Paso a paso:
 
 1. Toma la hora actual UTC.
-2. Cuenta los avisos cuya hora de fin (en UTC) es igual o posterior a la hora actual.
-3. Suma 0 para mostrar 0 cuando no hay avisos.
+2. Revisa los avisos uno por uno.
+3. Descarta los que tienen fecha de inicio posterior a la hora actual: aún no empiezan.
+4. Si el aviso tiene fecha de fin, cuenta si esa fecha es igual o posterior a la hora actual.
+5. Si no tiene fecha de fin, cuenta si empezó hace 3 días o menos, como hace la API.
+6. Suma 0 para mostrar 0 cuando no hay avisos.
 
 ```dax
 VAR ahora = UTCNOW()
 RETURN
-    CALCULATE(COUNTROWS('Avisos SENAMHI'), 'Avisos SENAMHI'[Fin (UTC)] >= ahora) + 0
+    COUNTROWS(
+        FILTER(
+            'Avisos SENAMHI',
+            VAR inicio = 'Avisos SENAMHI'[Inicio (UTC)]
+            VAR fin = 'Avisos SENAMHI'[Fin (UTC)]
+            RETURN
+                (ISBLANK(inicio) || inicio <= ahora)
+                    && (
+                        (NOT ISBLANK(fin) && fin >= ahora)
+                            || (ISBLANK(fin) && NOT ISBLANK(inicio) && inicio >= ahora - 3)
+                    )
+        )
+    ) + 0
 ```
 
 ### Vigencia restante del aviso
 
-Qué calcula: cuánto tiempo le queda a cada aviso, en horas o en días. En la tabla de avisos sirve también para ocultar los avisos vencidos.
+Qué calcula: cuánto tiempo le queda a cada aviso. En la tabla "Avisos de SENAMHI vigentes y próximos" sirve también para ocultar los avisos vencidos.
 
 Paso a paso:
 
-1. Toma la hora de fin del aviso y la hora actual, las dos en UTC.
-2. Calcula las horas que faltan: la diferencia en días por 24.
-3. Si faltan menos de 1 hora, muestra "Menos de 1 hora".
-4. Si faltan menos de 48 horas, muestra las horas completas, por ejemplo "8 horas".
-5. Si faltan 48 horas o más, muestra los días completos, por ejemplo "3 días".
-6. Si el aviso ya venció, queda vacía y la fila no se muestra.
+1. Toma la hora de inicio, la hora de fin y la hora actual, todas en UTC.
+2. Si el aviso todavía no empieza, muestra "Aún no empieza". Así se ve en la tabla, pero no suma en la tarjeta de avisos vigentes.
+3. Si el aviso tiene fin y no ha vencido, calcula las horas que faltan (la diferencia en días por 24):
+   - con menos de 1 hora, muestra "Menos de 1 hora";
+   - con menos de 48 horas, muestra las horas completas, por ejemplo "8 horas";
+   - con 48 horas o más, muestra los días completos, por ejemplo "3 días".
+4. Si no tiene fin y empezó hace 3 días o menos, muestra "Sin fecha de fin".
+5. En cualquier otro caso el aviso venció: queda vacía y la fila no se muestra.
 
 ```dax
+VAR inicio = MAX('Avisos SENAMHI'[Inicio (UTC)])
 VAR fin = MAX('Avisos SENAMHI'[Fin (UTC)])
 VAR ahora = UTCNOW()
 VAR horas = (fin - ahora) * 24
 RETURN
-    IF(
+    SWITCH(
+        TRUE(),
+        NOT ISBLANK(inicio) && inicio > ahora, "Aún no empieza",
         NOT ISBLANK(fin) && fin >= ahora,
-        SWITCH(
-            TRUE(),
-            horas < 1, "Menos de 1 hora",
-            horas < 48, FORMAT(INT(horas), "0") & " horas",
-            FORMAT(INT(horas / 24), "0") & " días"
-        )
+            SWITCH(
+                TRUE(),
+                horas < 1, "Menos de 1 hora",
+                horas < 48, FORMAT(INT(horas), "0") & " horas",
+                FORMAT(INT(horas / 24), "0") & " días"
+            ),
+        ISBLANK(fin) && NOT ISBLANK(inicio) && inicio >= ahora - 3, "Sin fecha de fin"
     )
 ```
 
@@ -575,87 +610,96 @@ SUM('Dengue histórico'[Casos])
 
 ## 05 Salud de fuentes
 
+Estas medidas usan tres columnas que la tabla `Salud de fuentes` calcula al cargar los datos:
+
+- `Frecuencia de lectura`: la frecuencia de la fuente según la tabla `Fuente`. SISMOS no está en esa tabla y toma la de S1 y S2 ("Cada 15 min"); ESQUEMA y dengue_hist tampoco están y se toman como "Una vez".
+- `Tipo de carga`: "Carga única" si la frecuencia empieza con "Una vez", "Carga manual" o "No se usa"; si no, "Periódica".
+- `Umbral (minutos)`: el tiempo máximo sin un éxito, derivado de la frecuencia. Va vacío en las cargas únicas.
+
+| Frecuencia de lectura | Umbral en minutos | Equivale a | Fuentes de hoy |
+|---|---|---|---|
+| Cada 15 min | 60 | 1 hora | S1, S2, SISMOS |
+| Cada 6 h | 720 | 12 horas | S12, S13, S14 |
+| Cada 12 h | 1440 | 1 día | S8 |
+| Diaria | 2880 | 2 días | S15, S16 |
+| Diaria, con dato mensual o trimestral | 64800 | 45 días | S6, S7 |
+| Semanal | 20160 | 14 días | S4b |
+| Una vez, carga manual o no se usa | sin umbral | carga única | S3, S4, S5, S11, ESQUEMA, dengue_hist |
+| Cualquier otra | 10080 | 7 días | ninguna |
+
+La escena web (`web/src/app/frescura.ts`) usa la misma tabla de frecuencias y los mismos umbrales. La diferencia es la hora de referencia: la web se compara con la hora actual porque lee la API en vivo, y Power BI con la hora de la última actualización del modelo.
+
 ### Minutos desde la última sincronización
 
-Qué calcula: cuántos minutos pasaron desde la última vez que el ETL leyó con éxito cada fuente.
+Qué calcula: cuántos minutos habían pasado desde el último éxito de cada fuente en el momento en que se actualizó el modelo. En la tabla se muestra como "Minutos sin éxito al actualizar".
 
 Paso a paso:
 
 1. Toma la fecha y hora UTC del último éxito de la fuente.
-2. Le resta esa hora a la hora actual UTC. El resultado está en días, así que lo multiplica por 1440 (los minutos de un día).
-3. Se queda con los minutos completos. Si la fuente nunca tuvo éxito, queda vacía.
+2. Toma la hora UTC de la última actualización del modelo.
+3. Resta el éxito a esa hora. El resultado está en días, así que lo multiplica por 1440 (los minutos de un día).
+4. Se queda con los minutos completos, nunca menos de 0. Si la fuente nunca tuvo éxito, queda vacía.
+
+Por qué no usa la hora actual: entre una actualización y la siguiente pueden pasar horas. Si se midiera contra la hora actual, las fuentes de 1 hora (S1, S2 y SISMOS) saldrían atrasadas casi todo el día aunque el ETL funcionara bien.
 
 ```dax
 VAR exito = MAX('Salud de fuentes'[Último éxito (UTC)])
+VAR referencia = MAX('Actualización del modelo'[Fecha y hora UTC])
 RETURN
-    IF(NOT ISBLANK(exito), INT((UTCNOW() - exito) * 1440))
+    IF(
+        NOT ISBLANK(exito) && NOT ISBLANK(referencia),
+        MAX(0, INT((referencia - exito) * 1440))
+    )
 ```
 
 ### Umbral de frescura (minutos)
 
-Qué calcula: cuántos minutos puede pasar cada fuente sin sincronizar antes de contarse como atrasada. Depende de cada cuánto se publica la fuente.
+Qué calcula: cuántos minutos puede pasar cada fuente sin un éxito antes de contarse como atrasada, según su frecuencia de lectura (ver la tabla de arriba).
 
 Paso a paso:
 
 1. Revisa que la fila tenga una sola fuente.
-2. Según el código de la fuente, devuelve su umbral:
-
-| Código de fuente | Umbral en minutos | Equivale a |
-|---|---|---|
-| S1, S2, SISMOS | 60 | 1 hora |
-| S13 | 720 | 12 horas |
-| S8 | 1440 | 1 día |
-| S15 | 2880 | 2 días |
-| S4b | 20160 | 14 días |
-| S6, S7 | 64800 | 45 días |
-| Cualquier otra | 10080 | 7 días |
+2. Devuelve el valor de su columna `Umbral (minutos)`. En las cargas únicas queda vacía.
 
 ```dax
 IF(
     HASONEVALUE('Salud de fuentes'[Código fuente]),
-    SWITCH(
-        SELECTEDVALUE('Salud de fuentes'[Código fuente]),
-        "S1", 60,
-        "S2", 60,
-        "SISMOS", 60,
-        "S13", 720,
-        "S8", 1440,
-        "S15", 2880,
-        "S6", 64800,
-        "S7", 64800,
-        "S4b", 20160,
-        10080
-    )
+    MAX('Salud de fuentes'[Umbral (minutos)])
 )
 ```
 
 ### Estado de frescura
 
-Qué calcula: si cada fuente está "Al día" o "Atrasada".
+Qué calcula: si cada fuente está "Al día", "Atrasada" o es una "Carga única".
 
 Paso a paso:
 
-1. Toma el código de la fuente, los minutos desde su última sincronización y su umbral.
+1. Toma el código y el tipo de carga de la fuente, los minutos sin éxito al actualizar y su umbral.
 2. Toma también la marca `Desactualizada` que deja el ETL.
-3. La fuente está "Atrasada" si nunca sincronizó, si pasó más minutos que su umbral o si el ETL la marcó como desactualizada.
-4. En cualquier otro caso está "Al día".
-5. Si la fila no tiene una fuente, queda vacía.
+3. Si la fila no tiene una fuente, queda vacía.
+4. Si la fuente es de carga única, muestra "Carga única" y no evalúa su frescura.
+5. La fuente está "Atrasada" si nunca tuvo éxito, si pasó más minutos que su umbral o si el ETL la marcó como desactualizada.
+6. En cualquier otro caso está "Al día".
 
 ```dax
 VAR codigo = SELECTEDVALUE('Salud de fuentes'[Código fuente])
+VAR tipo = SELECTEDVALUE('Salud de fuentes'[Tipo de carga])
 VAR minutos = [Minutos desde la última sincronización]
 VAR umbral = [Umbral de frescura (minutos)]
 VAR desactualizada = MAX('Salud de fuentes'[Desactualizada])
 RETURN
-    IF(
-        NOT ISBLANK(codigo),
-        IF(ISBLANK(minutos) || minutos > umbral || desactualizada = 1, "Atrasada", "Al día")
+    SWITCH(
+        TRUE(),
+        ISBLANK(codigo), BLANK(),
+        tipo = "Carga única", "Carga única",
+        ISBLANK(minutos) || minutos > umbral || desactualizada = 1, "Atrasada",
+        "Al día"
     )
 ```
 
 ### Color de frescura
 
-Qué calcula: el color de fondo de la celda del estado: verde si la fuente está al día y rojo si está atrasada. El texto de esa celda va en color oscuro para que se lea bien.
+Qué calcula: el color de fondo de la celda del estado: verde si la fuente está al día, rojo si está atrasada y lila si es una carga única. El texto de esa celda va en color oscuro (#170F49), que contrasta al menos 4,7 a 1 con los tres fondos.
 
 Paso a paso:
 
@@ -666,7 +710,8 @@ Paso a paso:
 SWITCH(
     [Estado de frescura],
     "Al día", "#5FB37A",
-    "Atrasada", "#E5534B"
+    "Atrasada", "#E5534B",
+    "Carga única", "#B9B4EA"
 )
 ```
 
