@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { estaAtrasada, umbralMs } from '../src/app/frescura';
-import { formatearFechaLima, formatearNumero } from '../src/app/formato';
+import { formatearEntero, formatearFechaLima, formatearNumero } from '../src/app/formato';
 import type { SaludFuente } from '../src/nucleo/tipos';
 
 const MIN = 60_000;
@@ -65,5 +65,11 @@ describe('formato', () => {
     expect(formatearNumero(4.56, 1)).toBe('4,6');
     expect(formatearNumero(-0.25, 2)).toBe('−0,25');
     expect(formatearNumero(null, 1)).toBe('—');
+  });
+
+  it('enteros sin coma de miles: 2000 y 12 345 con espacio fino', () => {
+    expect(formatearEntero(2000)).toBe('2000');
+    expect(formatearEntero(12345)).toBe('12 345');
+    expect(formatearEntero(1234567)).toBe('1 234 567');
   });
 });

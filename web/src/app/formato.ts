@@ -45,6 +45,14 @@ export function formatearNumero(valor: number | null | undefined, decimales: num
   return valor < 0 && redondeado !== 0 ? `−${texto}` : texto;
 }
 
+/** Enteros según la RAE: sin separador hasta 9999 y con espacio fino desde 10 000. */
+export function formatearEntero(valor: number): string {
+  const n = Math.round(valor);
+  const texto = String(Math.abs(n));
+  const agrupado = texto.length <= 4 ? texto : texto.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return n < 0 ? `−${agrupado}` : agrupado;
+}
+
 /** Igual que formatearNumero, con "+" para positivos. */
 export function formatearVariacion(valor: number | null | undefined, decimales: number): string {
   if (valor === null || valor === undefined || !Number.isFinite(valor)) return '—';
