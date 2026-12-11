@@ -1,0 +1,31 @@
+{
+  "name": "peru-riesgo-3d-visual",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Visual personalizado de Power BI con los sismos del Perú en 3D, sobre el núcleo de la escena web",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kennethguerra3/peru-riesgo-3d"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "pbiviz": "pbiviz",
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "lint": "pbiviz lint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.pruebas.json"
+  },
+  "dependencies": {
+    "powerbi-visuals-api": "5.11.1"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "powerbi-visuals-tools": "7.2.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

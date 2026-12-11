@@ -1,0 +1,140 @@
+// Colores de la escena web (web/src/app/estilos.css y web/src/nucleo/colores.ts).
+@fondo: #06131d;
+@texto: #e4edf3;
+@secundario: #93a9b8;
+@panel: rgba(8, 22, 33, 0.9);
+@borde: #1c3a4e;
+
+.sismos3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: @fondo;
+  color: var(--sismos3d-texto, @texto);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+
+  p,
+  ul {
+    margin: 0;
+  }
+
+  &__lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    canvas:focus-visible {
+      outline: 2px solid @texto;
+      outline-offset: -2px;
+    }
+  }
+
+  &__resumen,
+  &__leyenda,
+  &__aviso {
+    position: absolute;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    background: var(--sismos3d-panel, @panel);
+    border: 1px solid @borde;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  &__resumen {
+    top: 8px;
+  }
+
+  &__leyenda {
+    bottom: 8px;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    color: @secundario;
+    font-size: 11px;
+  }
+
+  &__leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__muestra {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  &__aviso {
+    top: 38px;
+    color: #f0c674;
+  }
+
+  &__mensaje {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: calc(100% - 32px);
+    padding: 10px 14px;
+    background: var(--sismos3d-panel, @panel);
+    border: 1px solid @borde;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  &__tooltip {
+    position: absolute;
+    z-index: 2;
+    max-width: 260px;
+    padding: 8px 10px;
+    background: var(--sismos3d-panel, @panel);
+    border: 1px solid @borde;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  &__tooltip-titulo {
+    font-weight: 600;
+  }
+
+  &__tooltip-linea {
+    color: @secundario;
+  }
+
+  &__oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &--alto-contraste &__resumen,
+  &--alto-contraste &__leyenda,
+  &--alto-contraste &__aviso,
+  &--alto-contraste &__mensaje,
+  &--alto-contraste &__tooltip {
+    color: var(--sismos3d-texto);
+    border-color: var(--sismos3d-texto);
+  }
+
+  &--alto-contraste &__tooltip-linea {
+    color: var(--sismos3d-texto);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}

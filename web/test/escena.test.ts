@@ -218,6 +218,29 @@ describe('escena', () => {
     escena.destroy();
   });
 
+  it('ajustarTamano aplica de inmediato el tamaño actual del contenedor, sin otro renderer', () => {
+    const renderer = rendererFalso();
+    const fabrica = vi.fn(() => renderer);
+    const contenedor = contenedorFalso() as unknown as { clientWidth: number; clientHeight: number };
+    const escena = crearEscena(contenedor as unknown as HTMLElement, {
+      crearRenderer: fabrica,
+      crearControles: () => controlesFalsos(),
+      reducirMovimiento: true,
+      animar: false,
+      ahora: () => AHORA,
+    });
+    contenedor.clientWidth = 400;
+    contenedor.clientHeight = 300;
+    escena.ajustarTamano();
+    expect(renderer.setSize).toHaveBeenLastCalledWith(400, 300);
+    expect(fabrica).toHaveBeenCalledTimes(1);
+    escena.destroy();
+    // Tras destroy no vuelve a tocar el renderer.
+    contenedor.clientWidth = 200;
+    escena.ajustarTamano();
+    expect(renderer.setSize).toHaveBeenLastCalledWith(400, 300);
+  });
+
   it('elegir devuelve el sismo bajo el puntero y null en el vacío', () => {
     const { escena } = nuevaEscena();
     const snap = snapshotSintetico({ cantidad: 1, ahora: AHORA });

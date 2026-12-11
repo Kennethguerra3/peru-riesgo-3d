@@ -33,6 +33,8 @@ export interface Escena {
   infoMemoria(): { geometrias: number; texturas: number; llamadas: number; triangulos: number };
   /** Registra una función por cuadro (por ejemplo, para reposicionar un tooltip). */
   alCuadro(fn: (tiempo: number, delta: number) => void): () => void;
+  /** Aplica ya el tamaño actual del contenedor, sin esperar al ResizeObserver (visual de Power BI). */
+  ajustarTamano(): void;
   destroy(): void;
 }
 
@@ -131,6 +133,10 @@ export function crearEscena(contenedor: HTMLElement, opciones: OpcionesEscena = 
     },
 
     alCuadro: (fn) => motor.alCuadro(fn),
+
+    ajustarTamano() {
+      if (!destruida) motor.ajustarTamano();
+    },
 
     destroy() {
       if (destruida) return;
