@@ -140,6 +140,109 @@ describe('servicio de datos', () => {
     expect(cb).toHaveBeenCalledTimes(13);
   });
 
+  it('un snapshot sin la forma mínima cuenta como fallo del intento y nunca se entrega a medias', async () => {
+    const snap = snapshotSintetico({ cantidad: 3, ahora: Date.now() });
+    const invalidos: unknown[] = [
+      null,
+      'texto',
+      { ...snap, sismos: 'no' },
+      { ...snap, sismos: [{ id: 'x' }] },
+      { ...snap, riesgos: null },
+      { ...snap, nivelesAlerta: [{ nivel: 3 }] },
+      { ...snap, enso: null },
+    ];
+    for (const malo of invalidos) {
+      const llamadas: string[] = [];
+      const fetchFalso = vi.fn(async (url: string) => {
+        llamadas.push(url);
+        return respuesta(malo);
+      });
+      const resultados: ResultadoDatos[] = [];
+      const servicio = crearServicioDatos({ base: '', fetch: fetchFalso as unknown as typeof fetch });
+      servicio.iniciar((r) => resultados.push(r));
+      await vi.advanceTimersByTimeAsync(8000);
+      servicio.detener();
+      expect(llamadas.filter((u) => u === '/api/v1/snapshot')).toHaveLength(4);
+      expect(resultados).toEqual([{ tipo: 'sin-datos', mensaje: 'Sin datos: la API no respondió' }]);
+    }
+  });
+
+  it('un geojson sin la forma mínima no reemplaza la geometría', async () => {
+    const snap = snapshotSintetico({ cantidad: 2, ahora: Date.now() });
+    const fetchFalso = vi.fn(async (url: string) =>
+      url.endsWith('/api/v1/snapshot') ? respuesta(snap) : respuesta({ type: 'Feature' }),
+    );
+    const resultados: ResultadoDatos[] = [];
+    const servicio = crearServicioDatos({ base: '', fetch: fetchFalso as unknown as typeof fetch });
+    servicio.iniciar((r) => resultados.push(r));
+    await vi.advanceTimersByTimeAsync(8000);
+    servicio.detener();
+    expect(resultados).toHaveLength(1);
+    const r = resultados[0]!;
+    expect(r.tipo === 'ok' && r.geo).toBe(null);
+  });
+
+  it('el mock solo se usa si todavía no hubo datos reales', async () => {
+    const snap = snapshotSintetico({ cantidad: 2, ahora: Date.now() });
+    let apiViva = true;
+    const llamadas: string[] = [];
+    const fetchFalso = vi.fn(async (url: string) => {
+      llamadas.push(url);
+      if (url === 'mock/peru_sample.json') return respuesta({ ...snap, mock: false });
+      if (!apiViva) throw new TypeError('red caída');
+      return url.endsWith('/api/v1/snapshot') ? respuesta(snap) : respuesta(geoSintetico());
+    });
+    const resultados: ResultadoDatos[] = [];
+    const servicio = crearServicioDatos({ base: '', fetch: fetchFalso as unknown as typeof fetch });
+    servicio.iniciar((r) => resultados.push(r));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(resultados[0]?.tipo).toBe('ok');
+
+    apiViva = false;
+    await vi.advanceTimersByTimeAsync(300_000 + 8000);
+    servicio.detener();
+    expect(llamadas).not.toContain('mock/peru_sample.json');
+    expect(resultados).toHaveLength(2);
+    expect(resultados[1]).toEqual({ tipo: 'sin-datos', mensaje: 'Sin datos: la API no respondió' });
+  });
+
+  it('detener() seguido de iniciar() no deja dos ciclos en paralelo', async () => {
+    let activas = 0;
+    let maximo = 0;
+    const snap = snapshotSintetico({ cantidad: 2, ahora: Date.now() });
+    // Fetch que tarda 1 s y respeta el abort, como el real.
+    const fetchFalso = vi.fn(
+      (url: string, init?: RequestInit) =>
+        new Promise<Response>((resolver, rechazar) => {
+          activas++;
+          maximo = Math.max(maximo, activas);
+          const t = setTimeout(() => {
+            activas--;
+            resolver(url.endsWith('/api/v1/snapshot') ? respuesta(snap) : respuesta(geoSintetico()));
+          }, 1000);
+          init?.signal?.addEventListener('abort', () => {
+            clearTimeout(t);
+            activas--;
+            rechazar(new DOMException('abortado', 'AbortError'));
+          });
+        }),
+    );
+    const cb = vi.fn();
+    const servicio = crearServicioDatos({ base: '', fetch: fetchFalso as unknown as typeof fetch });
+    servicio.iniciar(cb);
+    await vi.advanceTimersByTimeAsync(10);
+    servicio.detener();
+    servicio.iniciar(cb);
+    await vi.advanceTimersByTimeAsync(10);
+    maximo = activas;
+    servicio.refrescar();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(maximo).toBe(1);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(maximo).toBe(1);
+    servicio.detener();
+  });
+
   it('refrescar() pide los datos de inmediato', async () => {
     const snap = snapshotSintetico({ cantidad: 2, ahora: Date.now() });
     const fetchFalso = vi.fn(async (url: string) =>
