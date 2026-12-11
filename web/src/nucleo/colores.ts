@@ -72,11 +72,19 @@ export function asegurarContraste(hex: string, fondo = FONDO_ESCENA, minimo = 3)
   return '#ffffff';
 }
 
+const COLOR_HEX = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i;
+
+/** Solo colores hexadecimales #rgb o #rrggbb: el dato externo nunca llega tal cual al CSS. */
+export function esColorHex(valor: unknown): valor is string {
+  return typeof valor === 'string' && COLOR_HEX.test(valor);
+}
+
 /** Color de un nivel de alerta según `nivelesAlerta`, asegurando 3:1 sobre el fondo. */
 export function colorAlerta(nivel: string | null | undefined, niveles: readonly NivelAlerta[]): string {
   const clave = (nivel ?? '').trim().toLowerCase();
-  const encontrado = niveles.find((n) => n.nivel.trim().toLowerCase() === clave);
-  const base = encontrado?.color ?? ALERTA_POR_DEFECTO.find((n) => n.nivel === clave)?.color ?? COLOR_ALERTA_DESCONOCIDA;
+  const encontrado = niveles.find((n) => typeof n.nivel === 'string' && n.nivel.trim().toLowerCase() === clave);
+  const propio = esColorHex(encontrado?.color) ? encontrado.color : null;
+  const base = propio ?? ALERTA_POR_DEFECTO.find((n) => n.nivel === clave)?.color ?? COLOR_ALERTA_DESCONOCIDA;
   return asegurarContraste(base, FONDO_ESCENA, 3);
 }
 

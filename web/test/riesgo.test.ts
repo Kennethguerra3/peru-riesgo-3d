@@ -65,6 +65,20 @@ describe('colores', () => {
     }
   });
 
+  it('colorAlerta solo acepta #rgb o #rrggbb; cualquier otra cosa usa el color por omisión', () => {
+    const malo = [
+      { nivel: 'verde', mag_min: 0, mag_max: 4.5, color: '#ffffff url(https://x)', nota: null },
+      { nivel: 'amarillo', mag_min: 4.5, mag_max: 6, color: 'red', nota: null },
+      { nivel: 'rojo', mag_min: 6, mag_max: null, color: '#c6282', nota: null },
+      { nivel: 'otro', mag_min: 0, mag_max: null, color: 'javascript:alert(1)', nota: null },
+    ];
+    expect(colorAlerta('verde', malo)).toBe('#2e7d32');
+    expect(colorAlerta('amarillo', malo)).toBe('#f9a825');
+    expect(colorAlerta('rojo', malo)).toBe('#c62828');
+    expect(colorAlerta('otro', malo)).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(colorAlerta('verde', [{ ...malo[0]!, color: '#ABC' }])).toMatch(/^#[0-9a-f]{3,6}$/i);
+  });
+
   it('colorIcen: azul en -1,5 o menos, blanco en 0, rojo en 2,5 o más', () => {
     expect(colorIcen(-3)).toEqual(colorIcen(-1.5));
     expect(colorIcen(0)).toEqual([1, 1, 1]);
