@@ -2,6 +2,9 @@
 
 import { TABLAS } from "./consultas";
 
+/** Versión del contrato de la API. */
+export const VERSION = "2.0.0";
+
 const texto = { type: "string" };
 const textoNulo = { type: ["string", "null"] };
 const numeroNulo = { type: ["number", "null"] };
@@ -34,7 +37,7 @@ export const DOCUMENTO_OPENAPI = {
   openapi: "3.1.0",
   info: {
     title: "API de riesgo del Perú: sismos y El Niño",
-    version: "2.0.0",
+    version: VERSION,
     description:
       "API pública de solo lectura del tablero de sismos y El Niño en el Perú. Entrega JSON a la escena 3D y CSV " +
       "a Power BI. Las respuestas llevan caché HTTP y ETag; hay un límite de 120 solicitudes por minuto por IP. " +

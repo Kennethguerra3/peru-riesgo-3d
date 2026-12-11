@@ -5,7 +5,7 @@ import {
   consultarTabla,
 } from "./consultas";
 import departamentos from "./datos/departamentos.json";
-import { DOCUMENTO_OPENAPI } from "./openapi";
+import { DOCUMENTO_OPENAPI, VERSION } from "./openapi";
 import {
   ErrorApi, TIPO_CSV, TIPO_GEOJSON, TIPO_JSON, aCsv, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
@@ -13,7 +13,6 @@ import {
 import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
 import { CLAVES_NIVEL, nombreDepartamento, validarRiesgos, validarSismos } from "./validar";
 
-export const VERSION = "2.0.0";
 
 /** Lo que una ruta de datos necesita: la clave de caché y cómo producir la respuesta 200. */
 interface Plan {

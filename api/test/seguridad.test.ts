@@ -8,6 +8,13 @@ const archivos = import.meta.glob("../src/**/*", { query: "?raw", import: "defau
 
 const PALABRAS_DE_ESCRITURA = ["INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "CREATE", "REPLACE"];
 
+describe("módulo principal", () => {
+  it("solo exporta default: workerd rechaza otras exportaciones que no sean manejadores", async () => {
+    const modulo = await import("../src/index");
+    expect(Object.keys(modulo)).toEqual(["default"]);
+  });
+});
+
 describe("solo lectura", () => {
   it("lee todos los archivos de src/", () => {
     const nombres = Object.keys(archivos);
