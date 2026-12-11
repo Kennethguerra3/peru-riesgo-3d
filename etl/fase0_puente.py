@@ -18,22 +18,48 @@ from conectores import dkan  # noqa: E402
 from conectores.base import leer_clave, quitar_secreto  # noqa: E402
 from conectores.s3_catalogo_igp import analizar_csv  # noqa: E402
 from conectores.s1_usgs import BASE as BASE_USGS, CAJA as CAJA_USGS  # noqa: E402
+from conectores.s6_icen import URL_HTTP as URL_ICEN  # noqa: E402
+from conectores.s7_noaa import URLS as URLS_NOAA  # noqa: E402
+from conectores.s8_enfen import (  # noqa: E402
+    ENFEN_API, ENFEN_PARAMS, PAGINA as PAGINA_SENAMHI_ENFEN,
+    comunicados_enfen, enlaces_comunicados, es_desafio_cloudflare,
+)
+from conectores.s16_dhn_fensat import KPIS as URL_KPIS_DHN, resumir_kpis, ultima_fecha  # noqa: E402
 from http_util import Respuesta, crear_cliente, ocultar_secretos, pedir  # noqa: E402
 from models import IgpSismoReportado  # noqa: E402
-from parsers import fecha_hora_utc_igp, parse_usgs_geojson  # noqa: E402
+from parsers import (  # noqa: E402
+    ESTADOS_ENFEN, detectar_estado_enfen, extraer_cabecera_comunicado, fecha_hora_utc_igp,
+    mes_de_temporada, parse_indice_texto, parse_usgs_geojson,
+)
 
 __all__ = [
+    "ENFEN_API",
+    "ENFEN_PARAMS",
+    "ESTADOS_ENFEN",
+    "PAGINA_SENAMHI_ENFEN",
+    "URLS_NOAA",
+    "URL_ICEN",
+    "URL_KPIS_DHN",
     "analizar_csv",
     "BASE_USGS",
     "CAJA_USGS",
     "IgpSismoReportado",
     "Respuesta",
+    "comunicados_enfen",
+    "detectar_estado_enfen",
     "dkan",
+    "enlaces_comunicados",
+    "es_desafio_cloudflare",
+    "extraer_cabecera_comunicado",
     "fecha_hora_utc_igp",
     "crear_cliente",
     "leer_clave",
+    "mes_de_temporada",
     "ocultar_secretos",
+    "parse_indice_texto",
     "parse_usgs_geojson",
     "pedir",
     "quitar_secreto",
+    "resumir_kpis",
+    "ultima_fecha",
 ]
