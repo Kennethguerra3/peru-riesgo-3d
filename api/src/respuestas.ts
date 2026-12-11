@@ -83,6 +83,8 @@ async function calcularEtag(cuerpo: string): Promise<string> {
 export async function respuestaConEtag(cuerpo: string, tipo: string, maxAge: number): Promise<Response> {
   const cabeceras = cabecerasBase(tipo, `public, max-age=${maxAge}`);
   cabeceras.set("ETag", await calcularEtag(cuerpo));
+  // Siempre, se permita CORS o no: una caché intermedia no debe mezclar respuestas de orígenes distintos.
+  cabeceras.set("Vary", "Origin");
   return new Response(cuerpo, { status: 200, headers: cabeceras });
 }
 
@@ -124,7 +126,8 @@ export function conCors(request: Request, env: Env, respuesta: Response): Respon
   const origen = origenPermitido(request, env);
   if (origen !== null) {
     r.headers.set("Access-Control-Allow-Origin", origen);
-    r.headers.append("Vary", "Origin");
+    const vary = (r.headers.get("Vary") ?? "").split(",").map((v) => v.trim().toLowerCase());
+    if (!vary.includes("origin")) r.headers.append("Vary", "Origin");
   }
   return r;
 }

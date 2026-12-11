@@ -45,6 +45,25 @@ describe("CORS", () => {
     expect(r.headers.get("Vary")).toContain("Origin");
   });
 
+  it.each([
+    ["sin Origin", undefined],
+    ["origen permitido", "https://kennethguerra3.github.io"],
+    ["origen no permitido", "https://otro.example"],
+  ])("las respuestas cacheables llevan Vary: Origin una sola vez (%s)", async (_caso, origen) => {
+    const cabeceras: Record<string, string> = origen ? { Origin: origen } : {};
+    for (const ruta of ["/api/v1/snapshot", "/api/v1/sismos", "/api/v1/riesgos.geojson", "/api/v1/tablas/fuente.csv",
+      "/api/v1/openapi.json"]) {
+      const r = await pedir(ruta, { headers: cabeceras });
+      expect(r.status).toBe(200);
+      const vary = (r.headers.get("Vary") ?? "").split(",").map((v) => v.trim().toLowerCase());
+      expect(vary.filter((v) => v === "origin")).toHaveLength(1);
+      const etag = r.headers.get("ETag")!;
+      const r304 = await pedir(ruta, { headers: { ...cabeceras, "If-None-Match": etag } });
+      expect(r304.status).toBe(304);
+      expect(r304.headers.get("Vary")).toContain("Origin");
+    }
+  });
+
   it("el mismo origen del Worker está permitido", async () => {
     const r = await pedir("/api/v1/sismos", { headers: { Origin: BASE } });
     expect(r.headers.get("Access-Control-Allow-Origin")).toBe(BASE);
