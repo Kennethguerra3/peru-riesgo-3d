@@ -4,12 +4,20 @@
   "name": "peru-riesgo-3d",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // El driver de PostgreSQL (pg) necesita las API de Node.js.
+  "compatibility_flags": ["nodejs_compat"],
+  // D1 queda mientras dure la migración: la usan las pruebas y es el respaldo si no hay PostgreSQL.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "peru-riesgo",
       "database_id": "f920eb88-307c-45f6-9996-2d94fa81ca3b"
     }
+  ],
+  // PostgreSQL: la API usa env.HYPERDRIVE si existe y, si no, el secreto DATABASE_URL
+  // (`npx wrangler secret put DATABASE_URL`, rol de solo lectura).
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "cc8a66b954aa4693896b19311c46457e" }
   ],
   "ratelimits": [
     {
@@ -28,5 +36,28 @@
   },
   "observability": {
     "enabled": true
+  },
+  "env": {
+    // Solo para `npm test`: igual que producción pero sin Hyperdrive, para que las pruebas usen la D1 local.
+    // Estos bindings no se heredan de arriba: si cambian en producción, hay que repetirlos aquí.
+    "pruebas": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "peru-riesgo",
+          "database_id": "f920eb88-307c-45f6-9996-2d94fa81ca3b"
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "LIMITE",
+          "namespace_id": "4101",
+          "simple": { "limit": 120, "period": 60 }
+        }
+      ],
+      "vars": {
+        "ORIGENES_PERMITIDOS": "https://kennethguerra3.github.io,http://localhost:5173"
+      }
+    }
   }
 }

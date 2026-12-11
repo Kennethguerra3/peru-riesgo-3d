@@ -2,23 +2,25 @@
 -- Sin más índices que los de clave, fact_sismos.fecha_utc y etl_runs (fuente, inicio_utc): cada índice suma
 -- filas escritas. El de etl_runs deja que las alertas lean 3 filas por fuente en vez de toda la tabla.
 -- Fechas en UTC (sufijo _utc); las columnas _lima son derivadas.
+-- Vale tal cual en SQLite/D1 y en PostgreSQL. Los decimales son DOUBLE PRECISION (8 bytes en ambos motores):
+-- en PostgreSQL REAL es de 4 bytes y redondearía coordenadas y magnitudes.
 
 CREATE TABLE IF NOT EXISTS stg_sismos_usgs (
-  event_id TEXT PRIMARY KEY, fecha_utc TEXT, lat REAL, lon REAL, prof_km REAL, mag REAL,
+  event_id TEXT PRIMARY KEY, fecha_utc TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION, prof_km DOUBLE PRECISION, mag DOUBLE PRECISION,
   mag_tipo TEXT, lugar TEXT, estado TEXT, url TEXT, actualizado_utc TEXT
 );
 
 CREATE TABLE IF NOT EXISTS stg_sismos_igp (
-  codigo TEXT PRIMARY KEY, fecha_utc TEXT, lat REAL, lon REAL, prof_km REAL, mag REAL,
+  codigo TEXT PRIMARY KEY, fecha_utc TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION, prof_km DOUBLE PRECISION, mag DOUBLE PRECISION,
   referencia TEXT, intensidad TEXT, url TEXT, actualizado_utc TEXT
 );
 
 CREATE TABLE IF NOT EXISTS stg_sismos_catalogo (
-  codigo TEXT PRIMARY KEY, fecha_utc TEXT, lat REAL, lon REAL, prof_km REAL, mag REAL, mag_tipo TEXT
+  codigo TEXT PRIMARY KEY, fecha_utc TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION, prof_km DOUBLE PRECISION, mag DOUBLE PRECISION, mag_tipo TEXT
 );
 
 CREATE TABLE IF NOT EXISTS fact_sismos (
-  sismo_id TEXT PRIMARY KEY, fecha_utc TEXT, fecha_lima TEXT, lat REAL, lon REAL, prof_km REAL, mag REAL,
+  sismo_id TEXT PRIMARY KEY, fecha_utc TEXT, fecha_lima TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION, prof_km DOUBLE PRECISION, mag DOUBLE PRECISION,
   fuente_oficial TEXT, id_usgs TEXT, id_igp TEXT, id_catalogo TEXT, ubigeo TEXT, en_mar INTEGER,
   zona_peru INTEGER, nivel_alerta TEXT, url_fuente TEXT, actualizado_utc TEXT
 );
@@ -26,12 +28,12 @@ CREATE TABLE IF NOT EXISTS fact_sismos (
 CREATE INDEX IF NOT EXISTS idx_fact_sismos_fecha_utc ON fact_sismos (fecha_utc);
 
 CREATE TABLE IF NOT EXISTS fact_clima_enso (
-  indice TEXT NOT NULL, anio INTEGER NOT NULL, periodo TEXT NOT NULL, mes INTEGER, valor REAL, fuente TEXT,
+  indice TEXT NOT NULL, anio INTEGER NOT NULL, periodo TEXT NOT NULL, mes INTEGER, valor DOUBLE PRECISION, fuente TEXT,
   PRIMARY KEY (indice, anio, periodo)
 );
 
 CREATE TABLE IF NOT EXISTS fact_tsm_dhn (
-  region TEXT NOT NULL, fecha TEXT NOT NULL, tsm REAL, anomalia REAL,
+  region TEXT NOT NULL, fecha TEXT NOT NULL, tsm DOUBLE PRECISION, anomalia DOUBLE PRECISION,
   PRIMARY KEY (region, fecha)
 );
 
@@ -47,7 +49,7 @@ CREATE TABLE IF NOT EXISTS fact_avisos_senamhi (
 );
 
 CREATE TABLE IF NOT EXISTS fact_pronostico_lluvia (
-  fuente TEXT NOT NULL, punto TEXT NOT NULL, fecha_hora_utc TEXT NOT NULL, precip_mm REAL, prob_lluvia REAL,
+  fuente TEXT NOT NULL, punto TEXT NOT NULL, fecha_hora_utc TEXT NOT NULL, precip_mm DOUBLE PRECISION, prob_lluvia DOUBLE PRECISION,
   extraido_utc TEXT,
   PRIMARY KEY (fuente, punto, fecha_hora_utc)
 );
@@ -71,7 +73,7 @@ CREATE TABLE IF NOT EXISTS fact_escenarios_riesgo (
 
 CREATE TABLE IF NOT EXISTS dim_ubigeo (
   ubigeo TEXT PRIMARY KEY, nivel TEXT, departamento TEXT, provincia TEXT, distrito TEXT,
-  lon_centro REAL, lat_centro REAL
+  lon_centro DOUBLE PRECISION, lat_centro DOUBLE PRECISION
 );
 
 CREATE TABLE IF NOT EXISTS dim_tiempo (
@@ -79,7 +81,7 @@ CREATE TABLE IF NOT EXISTS dim_tiempo (
 );
 
 CREATE TABLE IF NOT EXISTS dim_nivel_alerta (
-  nivel TEXT PRIMARY KEY, mag_min REAL, mag_max REAL, color TEXT, nota TEXT
+  nivel TEXT PRIMARY KEY, mag_min DOUBLE PRECISION, mag_max DOUBLE PRECISION, color TEXT, nota TEXT
 );
 
 CREATE TABLE IF NOT EXISTS dim_nivel_riesgo (

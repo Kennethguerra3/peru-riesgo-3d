@@ -11,6 +11,7 @@ from etl.common.contexto import Contexto
 from etl.common.errores import DescuadreTotales, ErrorD1, FormatoCambiado, FuenteNoDisponible
 from etl.common.logs import reiniciar_cache
 from etl.common.lote import Lote
+from etl.load import fabrica as fabrica_base
 from etl.load.d1 import D1Local, ResultadoD1, aplicar_esquema
 from etl.registro import actualizar_salud, registrar_corrida
 
@@ -365,7 +366,7 @@ def test_cli_aplica_esquema_sin_sembrar_y_ejecuta(monkeypatch, grupo):
         return creada["d1"]
 
     monkeypatch.setattr(run, "secreto", SECRETOS.get)
-    monkeypatch.setattr(run, "D1Rest", fabrica)
+    monkeypatch.setattr(fabrica_base, "D1Rest", fabrica)
     monkeypatch.setattr(run, "crear_cliente", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: None)))
     grupo.append(("S6", lambda c: [_enso()]))
     assert run.main(["--grupo", "prueba"]) == 0

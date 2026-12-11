@@ -1,4 +1,7 @@
-"""Respaldo de D1: `python -m etl.respaldo --carpeta respaldo`.
+"""Respaldo de la base: `python -m etl.respaldo --carpeta respaldo`.
+
+Con `DATABASE_URL` (PostgreSQL) usa `pg_dump` y deja `respaldo-pg-<fecha>Z.sql.gz` (ver `exportar_pg`).
+Sin ella, exporta Cloudflare D1 como se describe abajo.
 
 Usa la API de exportación de Cloudflare D1 (documentada en
 https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/export/):
@@ -18,12 +21,16 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import os
+import re
 import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import httpx
 
@@ -141,10 +148,104 @@ def exportar(cliente: httpx.Client, cuenta: str, base: str, token: str, carpeta:
     return destino
 
 
+_RE_IP_PG = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+_RE_SERVIDOR_PG = re.compile(r'(server at |host |user |database )"[^"]*"', re.I)
+
+
+def _limpio_pg(texto: str, url: str) -> str:
+    """Quita del texto todo lo que identifica el servidor y la cuenta: URL, clave, usuario, host, IP, puerto y base.
+
+    Los logs de GitHub Actions del repositorio son públicos, así que un error de pg_dump no debe mostrar estos datos.
+    """
+    if url:
+        texto = texto.replace(url, "***")
+        partes = urlsplit(url)
+        valores = {partes.password, partes.username, partes.hostname, str(partes.port or ""),
+                   unquote(partes.password or ""), unquote(partes.username or ""),
+                   unquote(partes.path.lstrip("/"))}
+        for valor in sorted((v for v in valores if v and len(v) >= 3), key=len, reverse=True):
+            texto = texto.replace(valor, "***")
+    texto = _RE_SERVIDOR_PG.sub(lambda m: f'{m.group(1)}"***"', texto)
+    texto = _RE_IP_PG.sub("***", texto)
+    return limpiar_texto(texto)
+
+
+def _entorno_pg(url: str) -> dict[str, str]:
+    """Separa la URL en las variables PG* de libpq (libpq no interpreta una URL dentro de PGDATABASE)."""
+    partes = urlsplit(url)
+    if partes.scheme not in ("postgres", "postgresql") or not partes.hostname:
+        raise ErrorRespaldo("DATABASE_URL no es una URL de PostgreSQL válida (postgresql://usuario:clave@host:puerto/base)")
+    entorno = {"PGHOST": partes.hostname, "PGCONNECT_TIMEOUT": "30"}
+    if partes.port:
+        entorno["PGPORT"] = str(partes.port)
+    if partes.username:
+        entorno["PGUSER"] = unquote(partes.username)
+    if partes.password:
+        entorno["PGPASSWORD"] = unquote(partes.password)
+    base = unquote(partes.path.lstrip("/"))
+    if base:
+        entorno["PGDATABASE"] = base
+    modo = parse_qs(partes.query).get("sslmode")
+    if modo:
+        entorno["PGSSLMODE"] = modo[0]
+    return entorno
+
+
+def exportar_pg(url: str, carpeta: Path, *, ahora: datetime | None = None, pg_dump: str | None = None,
+                ejecutar: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> Path:
+    """Respalda PostgreSQL con `pg_dump` (SQL plano, sin dueños ni permisos) en un `.sql.gz`.
+
+    La conexión va por las variables PG* del proceso hijo, no en la línea de órdenes, para que la clave no
+    aparezca en la lista de procesos. `--no-password` evita que pg_dump se quede esperando una clave.
+    Si `pg_dump` falla no queda archivo.
+    """
+    entorno = {**{k: v for k, v in os.environ.items() if not k.startswith("PG") or k == "PG_DUMP"},
+               **_entorno_pg(url)}
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    momento = (ahora or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    destino = carpeta / f"respaldo-pg-{momento:%Y-%m-%dT%H%M%S}Z.sql.gz"
+    parcial = destino.with_name(destino.name + ".parcial")
+    # pg_dump escribe en el descriptor del archivo: si recibiera el GzipFile se saltaría la compresión.
+    # Por eso primero deja un .sql plano y después Python lo comprime.
+    crudo = destino.with_name(destino.name + ".sql.tmp")
+    orden = [pg_dump or os.environ.get("PG_DUMP") or "pg_dump", "--no-password", "--no-owner", "--no-privileges",
+             "--format=plain"]
+    try:
+        with open(crudo, "wb") as salida:
+            try:
+                proceso = ejecutar(orden, stdout=salida, stderr=subprocess.PIPE, env=entorno, timeout=TOPE_SEGUNDOS)
+            except FileNotFoundError:
+                raise ErrorRespaldo("No se encontró pg_dump. Instala el cliente de PostgreSQL 18 o indica su ruta "
+                                    "en la variable PG_DUMP.") from None
+            except subprocess.TimeoutExpired:
+                raise ErrorRespaldo(f"pg_dump no terminó en {TOPE_SEGUNDOS // 60} minutos; se cancela el respaldo") from None
+        if proceso.returncode != 0:
+            error = (proceso.stderr or b"").decode("utf-8", "replace").strip()
+            raise ErrorRespaldo(_limpio_pg(f"pg_dump falló (código {proceso.returncode}): {error or 'sin detalle'}", url))
+        with open(crudo, "rb") as entrada, gzip.open(parcial, "wb") as comprimido:
+            shutil.copyfileobj(entrada, comprimido)
+        shutil.move(parcial, destino)
+    finally:
+        crudo.unlink(missing_ok=True)
+        parcial.unlink(missing_ok=True)
+    return destino
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m etl.respaldo", description="Exporta D1 a un .sql.gz.")
+    parser = argparse.ArgumentParser(prog="python -m etl.respaldo",
+                                     description="Respalda la base (PostgreSQL si hay DATABASE_URL; si no, D1) en un .sql.gz.")
     parser.add_argument("--carpeta", default="respaldo", help="Carpeta donde queda el archivo (por defecto respaldo)")
     carpeta = Path(parser.parse_args(argv).carpeta)
+    url_pg = secreto("DATABASE_URL")
+    if url_pg:
+        try:
+            ruta = exportar_pg(url_pg, carpeta)
+        except ErrorRespaldo as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        print(f"Respaldo listo: {ruta} ({ruta.stat().st_size} bytes comprimidos)")
+        return 0
     valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
     faltan = [nombre for nombre, valor in valores.items() if not valor]
     if faltan:

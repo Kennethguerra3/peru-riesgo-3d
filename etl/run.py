@@ -13,7 +13,8 @@ from etl.common.contexto import Contexto, Extractor
 from etl.common.errores import DescuadreTotales, FuenteNoDisponible
 from etl.common.logs import limpiar_texto, log_evento
 from etl.fase0_puente import crear_cliente
-from etl.load.d1 import D1Rest, aplicar_esquema, upsert
+from etl.load.d1 import aplicar_esquema, upsert
+from etl.load.fabrica import abrir_base, leer_variables, mensaje_faltantes
 from etl.registro import actualizar_salud, purgar_etl_runs, registrar_corrida, texto_utc
 from etl.sources import pronostico, s1_usgs, s2_igp, s4b_fondes, s6_icen, s7_noaa, s8_enfen, s13_senamhi, s15_dengue, s16_dhn, sismos
 from etl.sources.s11_limites import extraer_dim_ubigeo
@@ -35,7 +36,6 @@ GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
 }
 
 MAX_ERROR = 500
-SECRETOS_CLOUDFLARE = ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN")
 
 
 def _texto_error(texto: str) -> str:
@@ -71,7 +71,7 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
         if avisos:
             res["error"] = _texto_error("; ".join(avisos))
     except (FuenteNoDisponible, httpx.HTTPError) as exc:  # FormatoCambiado y errores de red de la fuente
-        # D1Rest envuelve sus errores de red en ErrorD1, así que aquí solo llegan los de la fuente.
+        # D1Rest y PgBase envuelven sus errores de red en ErrorD1, así que aquí solo llegan los de la fuente.
         res.update(estado="fallo_fuente", error=_texto_error(f"{type(exc).__name__}: {exc}"))
     except DescuadreTotales as exc:
         res.update(estado="descuadre", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
@@ -122,14 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     if grupo not in GRUPOS:
         print(f"Grupo desconocido: {grupo}. Grupos válidos: {', '.join(GRUPOS)}", file=sys.stderr)
         return 2
-    valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
-    faltan = [nombre for nombre, valor in valores.items() if not valor]
+    valores, faltan = leer_variables(secreto)
     if faltan:
-        print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+        print(mensaje_faltantes(faltan), file=sys.stderr)
         return 2
-    with crear_cliente() as cliente:
-        d1 = D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
-                    valores["CLOUDFLARE_API_TOKEN"], cliente)
+    with crear_cliente() as cliente, abrir_base(valores, cliente) as d1:
         try:
             aplicar_esquema(d1)  # solo crea lo que falte; las semillas van por `cargas_unicas`
         except Exception as exc:

@@ -1,6 +1,13 @@
 // Todas las consultas de la API. Solo lectura (SELECT) y siempre con parámetros enlazados (?):
 // ningún texto que llega en la solicitud se concatena en el SQL.
+//
+// El mismo SQL corre en D1 (SQLite) y en PostgreSQL (ver bd.ts). Para que ambos den lo mismo:
+// - Los ORDER BY sobre columnas que admiten NULL dicen NULLS FIRST/LAST de forma explícita, con el orden que
+//   SQLite usa por defecto (en PostgreSQL los NULL van al revés).
+// - Las subconsultas en FROM llevan alias.
+// - Lo que solo existe en un motor (json_each de SQLite) tiene su variante `sqlPostgres`.
 
+import type { BaseDatos } from "./bd";
 import { ocultarSecretos } from "./respuestas";
 import type {
   Aviso, ConteoRiesgo, Dengue, Enfen, FiltroSismos, Indice, NivelAlerta, SaludFuente, Sismo,
@@ -25,8 +32,8 @@ export function diaSiguiente(dia: string): string {
 
 // ---------------------------------------------------------------- health
 
-export async function consultarSalud(db: D1Database): Promise<void> {
-  await db.prepare("SELECT 1 AS uno").first();
+export async function consultarSalud(db: BaseDatos): Promise<void> {
+  await db.primera("SELECT 1 AS uno");
 }
 
 // ---------------------------------------------------------------- sismos
@@ -73,16 +80,16 @@ function condicionesSismos(f: FiltroSismos): { donde: string; valores: unknown[]
 }
 
 export async function consultarSismos(
-  db: D1Database,
+  db: BaseDatos,
   f: FiltroSismos,
 ): Promise<{ total: number; sismos: Sismo[] }> {
   const { donde, valores } = condicionesSismos(f);
-  const [conteo, filas] = await db.batch([
-    db.prepare(`SELECT COUNT(*) AS total FROM fact_sismos s WHERE ${donde}`).bind(...valores),
-    db.prepare(`${SQL_SISMO} WHERE ${donde} ORDER BY s.fecha_utc DESC LIMIT ?`).bind(...valores, f.limite),
+  const [conteo, filas] = await db.varias([
+    { sql: `SELECT COUNT(*) AS total FROM fact_sismos s WHERE ${donde}`, valores },
+    { sql: `${SQL_SISMO} WHERE ${donde} ORDER BY s.fecha_utc DESC LIMIT ?`, valores: [...valores, f.limite] },
   ]);
-  const total = Number((conteo!.results[0] as { total: number } | undefined)?.total ?? 0);
-  return { total, sismos: filas!.results as unknown as Sismo[] };
+  const total = Number((conteo?.[0] as { total: number } | undefined)?.total ?? 0);
+  return { total, sismos: (filas ?? []) as unknown as Sismo[] };
 }
 
 // ---------------------------------------------------------------- riesgos
@@ -98,19 +105,18 @@ FROM fact_escenarios_riesgo
 GROUP BY dep
 ORDER BY dep`;
 
-export async function consultarConteoRiesgos(db: D1Database): Promise<ConteoRiesgo[]> {
-  const r = await db.prepare(SQL_CONTEO_RIESGOS).all<ConteoRiesgo>();
-  return r.results;
+export async function consultarConteoRiesgos(db: BaseDatos): Promise<ConteoRiesgo[]> {
+  return db.todas<ConteoRiesgo>(SQL_CONTEO_RIESGOS);
 }
 
 // ---------------------------------------------------------------- snapshot
 
 const SQL_ENSO = `SELECT indice, anio, periodo, mes, valor FROM (
   SELECT indice, anio, periodo, mes, valor,
-    ROW_NUMBER() OVER (PARTITION BY indice ORDER BY anio DESC, mes DESC) AS orden
+    ROW_NUMBER() OVER (PARTITION BY indice ORDER BY anio DESC, mes DESC NULLS LAST) AS orden
   FROM fact_clima_enso
   WHERE indice IN ('ICEN', 'RONI', 'RNINO34')
-) WHERE orden <= 2
+) AS recientes WHERE orden <= 2
 ORDER BY indice, orden`;
 
 const SQL_ENFEN = `SELECT anio, numero, fecha, estado, frase_literal, url
@@ -119,7 +125,7 @@ FROM fact_estado_enfen ORDER BY anio DESC, numero DESC LIMIT 1`;
 const SQL_AVISOS = `SELECT anio, nro_aviso, titulo, nivel, inicio_utc, fin_utc, ubigeos_json, url
 FROM fact_avisos_senamhi
 WHERE fin_utc >= ? OR (fin_utc IS NULL AND inicio_utc >= ?)
-ORDER BY inicio_utc DESC, anio DESC, nro_aviso DESC`;
+ORDER BY inicio_utc DESC NULLS LAST, anio DESC, nro_aviso DESC`;
 
 // Solo las filas por departamento (ubigeo de 2 dígitos): el mismo corte trae también las de distrito.
 const SQL_DENGUE = `SELECT fecha_corte, SUM(total_casos) AS total_casos, SUM(fallecidos) AS fallecidos
@@ -127,7 +133,7 @@ FROM fact_dengue_diario
 WHERE fecha_corte = (SELECT MAX(fecha_corte) FROM fact_dengue_diario) AND length(ubigeo) = 2
 GROUP BY fecha_corte`;
 
-const SQL_NIVELES_ALERTA = `SELECT nivel, mag_min, mag_max, color, nota FROM dim_nivel_alerta ORDER BY mag_min`;
+const SQL_NIVELES_ALERTA = `SELECT nivel, mag_min, mag_max, color, nota FROM dim_nivel_alerta ORDER BY mag_min NULLS FIRST`;
 
 const SQL_SALUD_FUENTES = `SELECT h.fuente, f.nombre, h.estado, h.ultimo_intento_utc, h.ultimo_exito_utc,
   h.fecha_ultimo_dato_utc, h.desactualizada
@@ -164,21 +170,21 @@ function ubigeosDeJson(texto: string | null): string[] {
   }
 }
 
-/** Todo el snapshot en una sola llamada a DB.batch(). */
-export async function consultarSnapshot(db: D1Database, ahora: Date): Promise<DatosSnapshot> {
+/** Todo el snapshot en una sola llamada (en D1, un solo DB.batch()). */
+export async function consultarSnapshot(db: BaseDatos, ahora: Date): Promise<DatosSnapshot> {
   const ahoraIso = isoUtc(ahora);
-  const resultados = await db.batch([
-    db.prepare(SQL_SISMOS_SNAPSHOT).bind(isoUtc(haceDias(ahora, 30))),
-    db.prepare(SQL_ULTIMO_SISMO),
-    db.prepare(SQL_ENSO),
-    db.prepare(SQL_ENFEN),
-    db.prepare(SQL_AVISOS).bind(ahoraIso, isoUtc(haceDias(ahora, 3))),
-    db.prepare(SQL_CONTEO_RIESGOS),
-    db.prepare(SQL_DENGUE),
-    db.prepare(SQL_NIVELES_ALERTA),
-    db.prepare(SQL_SALUD_FUENTES),
+  const resultados = await db.varias([
+    { sql: SQL_SISMOS_SNAPSHOT, valores: [isoUtc(haceDias(ahora, 30))] },
+    { sql: SQL_ULTIMO_SISMO },
+    { sql: SQL_ENSO },
+    { sql: SQL_ENFEN },
+    { sql: SQL_AVISOS, valores: [ahoraIso, isoUtc(haceDias(ahora, 3))] },
+    { sql: SQL_CONTEO_RIESGOS },
+    { sql: SQL_DENGUE },
+    { sql: SQL_NIVELES_ALERTA },
+    { sql: SQL_SALUD_FUENTES },
   ]);
-  const filas = <T>(i: number): T[] => (resultados[i]?.results ?? []) as T[];
+  const filas = <T>(i: number): T[] => (resultados[i] ?? []) as T[];
   return {
     sismos: filas<Sismo>(0),
     ultimoSismo: filas<Sismo>(1)[0] ?? null,
@@ -199,6 +205,8 @@ export async function consultarSnapshot(db: D1Database, ahora: Date): Promise<Da
 
 export interface ConsultaTabla {
   sql: string;
+  /** Variante para PostgreSQL cuando `sql` usa algo propio de SQLite; si falta, se usa `sql`. */
+  sqlPostgres?: string;
   maxAge: number;
   /** Algunas tablas filtran por fecha relativa a ahora. */
   valores?: (ahora: Date) => unknown[];
@@ -210,7 +218,7 @@ export const TABLAS: Record<string, ConsultaTabla> = {
   sismos: {
     sql: `SELECT sismo_id, fecha_utc, fecha_lima, lat, lon, prof_km, mag, fuente_oficial, id_usgs, id_igp,
       id_catalogo, ubigeo, en_mar, zona_peru, nivel_alerta, url_fuente, actualizado_utc
-      FROM fact_sismos ORDER BY fecha_utc, sismo_id`,
+      FROM fact_sismos ORDER BY fecha_utc NULLS FIRST, sismo_id`,
     maxAge: 300,
   },
   ubigeo: {
@@ -219,11 +227,11 @@ export const TABLAS: Record<string, ConsultaTabla> = {
     maxAge: 86400,
   },
   nivel_alerta: {
-    sql: `SELECT nivel, mag_min, mag_max, color, nota FROM dim_nivel_alerta ORDER BY mag_min`,
+    sql: `SELECT nivel, mag_min, mag_max, color, nota FROM dim_nivel_alerta ORDER BY mag_min NULLS FIRST`,
     maxAge: 86400,
   },
   nivel_riesgo: {
-    sql: `SELECT nivel, orden, color FROM dim_nivel_riesgo ORDER BY orden`,
+    sql: `SELECT nivel, orden, color FROM dim_nivel_riesgo ORDER BY orden NULLS FIRST`,
     maxAge: 86400,
   },
   fuente: {
@@ -231,7 +239,7 @@ export const TABLAS: Record<string, ConsultaTabla> = {
     maxAge: 86400,
   },
   clima_enso: {
-    sql: `SELECT indice, anio, periodo, mes, valor, fuente FROM fact_clima_enso ORDER BY indice, anio, mes`,
+    sql: `SELECT indice, anio, periodo, mes, valor, fuente FROM fact_clima_enso ORDER BY indice, anio, mes NULLS FIRST`,
     maxAge: 3600,
   },
   estado_enfen: {
@@ -248,6 +256,12 @@ export const TABLAS: Record<string, ConsultaTabla> = {
     sql: `SELECT a.anio, a.nro_aviso, CAST(j.value AS TEXT) AS ubigeo
       FROM fact_avisos_senamhi a,
         json_each(CASE WHEN json_valid(a.ubigeos_json) THEN a.ubigeos_json ELSE '[]' END) j
+      ORDER BY a.anio, a.nro_aviso, ubigeo`,
+    // ubigeos_json siempre es un arreglo JSON de textos (o NULL); lo que no sea un arreglo válido no da filas.
+    sqlPostgres: `SELECT a.anio, a.nro_aviso, j.value AS ubigeo
+      FROM fact_avisos_senamhi a
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+          CASE WHEN a.ubigeos_json IS JSON ARRAY THEN a.ubigeos_json::jsonb ELSE '[]'::jsonb END) AS j(value)
       ORDER BY a.anio, a.nro_aviso, ubigeo`,
     maxAge: 300,
   },
@@ -294,9 +308,10 @@ export const TABLAS: Record<string, ConsultaTabla> = {
 };
 
 /** Devuelve [columnas, ...filas] aunque la tabla esté vacía. */
-export async function consultarTabla(db: D1Database, consulta: ConsultaTabla, ahora: Date): Promise<unknown[][]> {
+export async function consultarTabla(db: BaseDatos, consulta: ConsultaTabla, ahora: Date): Promise<unknown[][]> {
   const valores = consulta.valores ? consulta.valores(ahora) : [];
-  const filas = await db.prepare(consulta.sql).bind(...valores).raw({ columnNames: true });
+  const sql = db.motor === "postgres" ? (consulta.sqlPostgres ?? consulta.sql) : consulta.sql;
+  const filas = await db.tabla(sql, valores);
   const sensibles = consulta.columnasSensibles ?? [];
   if (sensibles.length === 0 || filas.length === 0) return filas;
   const indices = (filas[0] as string[]).flatMap((nombre, i) => (sensibles.includes(nombre) ? [i] : []));

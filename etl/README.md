@@ -80,6 +80,9 @@ Se guardan como secretos del repositorio en GitHub (Settings, Secrets and variab
 | `D1_DATABASE_ID` | identificador de la base D1 | todos los workflows |
 | `WEATHERAPI_KEY` | clave de WeatherAPI | `etl-cada6h.yml` |
 | `OPENWEATHER_KEY` | clave de OpenWeather | `etl-cada6h.yml` |
+| `DATABASE_URL` | cadena de conexión de PostgreSQL con el rol de escritura. Si existe, el ETL escribe en PostgreSQL (`etl/load/pg.py`) y no pide las tres variables de Cloudflare; sin ella usa D1 | migración a PostgreSQL |
+
+Con PostgreSQL no hay cupo diario de escrituras: las cargas únicas van completas, sin aviso `parcial`.
 
 No hay más variables que lea el código. Las fuentes sin clave (USGS, IGP, NOAA, INEI, entre otras) no necesitan ninguna.
 

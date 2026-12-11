@@ -1,7 +1,13 @@
 // Tipos compartidos de la API.
 
 export interface Env {
+  // D1: la usan las pruebas y queda como respaldo mientras dure la migración.
   DB: D1Database;
+  // PostgreSQL por Hyperdrive (enlace `hyperdrive` en wrangler.jsonc). Si existe, tiene prioridad.
+  HYPERDRIVE?: Hyperdrive;
+  // PostgreSQL por conexión TCP directa con TLS obligatorio. Es un secreto del Worker
+  // (`npx wrangler secret put DATABASE_URL`), con el rol de solo lectura; nunca va en wrangler.jsonc.
+  DATABASE_URL?: string;
   // Enlace de límite de solicitudes. Si no existe (algunas pruebas), se omite el límite.
   LIMITE?: RateLimit;
   ORIGENES_PERMITIDOS?: string;

@@ -29,10 +29,10 @@ from zoneinfo import ZoneInfo
 from etl.common.config import secreto
 from etl.common.logs import limpiar_texto
 from etl.fase0_puente import crear_cliente
-from etl.load.d1 import BaseD1, D1Rest
+from etl.load.d1 import BaseD1
+from etl.load.fabrica import abrir_base, leer_variables, mensaje_faltantes
 from etl.registro import texto_utc
 
-SECRETOS_CLOUDFLARE = ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN")
 ZONA_LIMA = ZoneInfo("America/Lima")
 CORRIDAS_SEGUIDAS = 3
 HORAS_SISMO = 6
@@ -173,14 +173,12 @@ def main(argv: list[str] | None = None, d1: BaseD1 | None = None, ahora_utc: dat
         if d1 is not None:
             datos = _construir(d1, ahora)
         else:
-            valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
-            faltan = [nombre for nombre, valor in valores.items() if not valor]
+            valores, faltan = leer_variables(secreto)
             if faltan:
-                print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+                print(mensaje_faltantes(faltan), file=sys.stderr)
                 return 2
-            with crear_cliente() as cliente:
-                datos = _construir(D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
-                                          valores["CLOUDFLARE_API_TOKEN"], cliente), ahora)
+            with crear_cliente() as cliente, abrir_base(valores, cliente) as base:
+                datos = _construir(base, ahora)
     except Exception as exc:  # ErrorD1 o red: no se escribe nada
         print(limpiar_texto(f"No se pudieron leer las alertas en D1: {type(exc).__name__}: {exc}"), file=sys.stderr)
         return 1

@@ -21,9 +21,10 @@ from datetime import datetime, timedelta, timezone
 from etl.common.config import secreto
 from etl.common.logs import limpiar_texto
 from etl.fase0_puente import crear_cliente
-from etl.load.d1 import BaseD1, D1Rest, _sentencias_esquema
+from etl.load.d1 import BaseD1, _sentencias_esquema
+from etl.load.fabrica import abrir_base, leer_variables, mensaje_faltantes
 from etl.registro import texto_utc
-from etl.run import GRUPOS, SECRETOS_CLOUDFLARE
+from etl.run import GRUPOS
 from etl.transform.sismos import VENTANA_SEGUNDOS, SismoFuente, _costo_union, _leer_fecha
 
 DIAS_VENTANA = 30
@@ -32,7 +33,10 @@ MAX_EJEMPLOS = 10
 
 
 def _claves_por_tabla() -> dict[str, list[str]]:
-    """Columnas de la clave primaria de cada tabla, leídas del esquema sobre una SQLite en memoria."""
+    """Columnas de la clave primaria de cada tabla, leídas del esquema sobre una SQLite en memoria.
+
+    Solo lee `esquema.sql` en local (no consulta la base remota), así que sirve igual con D1 y con PostgreSQL.
+    """
     conn = sqlite3.connect(":memory:")
     for sentencia in _sentencias_esquema():
         conn.execute(sentencia)
@@ -89,7 +93,7 @@ def ultimas_corridas(d1: BaseD1) -> dict[str, dict[str, list[dict]]]:
     filas = d1.consultar(
         "SELECT grupo, fuente, inicio_utc, estado, filas_leidas, filas_escritas, error FROM ("
         "SELECT *, ROW_NUMBER() OVER (PARTITION BY grupo, fuente ORDER BY inicio_utc DESC) AS orden FROM etl_runs"
-        ") WHERE orden <= ? ORDER BY grupo, fuente, inicio_utc DESC", [CORRIDAS_POR_FUENTE]).filas
+        ") AS ultimas WHERE orden <= ? ORDER BY grupo, fuente, inicio_utc DESC", [CORRIDAS_POR_FUENTE]).filas
     resultado: dict[str, dict[str, list[dict]]] = {grupo: {} for grupo in GRUPOS}
     for f in filas:
         resultado.setdefault(f["grupo"], {}).setdefault(f["fuente"], []).append(
@@ -125,14 +129,12 @@ def main(argv: list[str] | None = None, d1: BaseD1 | None = None, ahora_utc: dat
                             description="Verifica duplicados y las últimas corridas del ETL en D1.").parse_args(argv)
     if d1 is not None:
         return ejecutar(d1, ahora_utc)
-    valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
-    faltan = [nombre for nombre, valor in valores.items() if not valor]
+    valores, faltan = leer_variables(secreto)
     if faltan:
-        print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+        print(mensaje_faltantes(faltan), file=sys.stderr)
         return 2
-    with crear_cliente() as cliente:
-        return ejecutar(D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
-                               valores["CLOUDFLARE_API_TOKEN"], cliente), ahora_utc)
+    with crear_cliente() as cliente, abrir_base(valores, cliente) as base:
+        return ejecutar(base, ahora_utc)
 
 
 if __name__ == "__main__":

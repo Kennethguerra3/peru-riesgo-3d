@@ -1,5 +1,6 @@
 // Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
 
+import { type BaseDatos, abrirBaseDatos } from "./bd";
 import { cacheMemoria } from "./cache-memoria";
 import {
   type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
@@ -21,14 +22,14 @@ interface Plan {
   producir: () => Promise<Response>;
 }
 
-type Ruta = (url: URL, env: Env, ahora: Date) => Plan;
+type Ruta = (url: URL, bd: BaseDatos, ahora: Date) => Plan;
 
 // ---------------------------------------------------------------- health
 
-async function salud(env: Env): Promise<Response> {
+async function salud(bd: BaseDatos): Promise<Response> {
   const ahora_utc = new Date().toISOString();
   try {
-    await consultarSalud(env.DB);
+    await consultarSalud(bd);
     return respuestaJson({ estado: "ok", version: VERSION, ahora_utc, bd: "ok" }, 200, "no-store");
   } catch {
     return respuestaJson({ estado: "error", version: VERSION, ahora_utc, bd: "error" }, 503, "no-store");
@@ -37,10 +38,10 @@ async function salud(env: Env): Promise<Response> {
 
 // ---------------------------------------------------------------- snapshot
 
-const rutaSnapshot: Ruta = (url, env, ahora) => ({
+const rutaSnapshot: Ruta = (url, bd, ahora) => ({
   clave: claveCache(url, {}),
   producir: async () => {
-    const d = await consultarSnapshot(env.DB, ahora);
+    const d = await consultarSnapshot(bd, ahora);
     const indice = (nombre: string, posicion: number): Indice | null => {
       const fila = d.enso.filter((e) => e.indice === nombre)[posicion];
       return fila ? { anio: fila.anio, periodo: fila.periodo, mes: fila.mes, valor: fila.valor } : null;
@@ -68,14 +69,14 @@ const rutaSnapshot: Ruta = (url, env, ahora) => ({
 
 // ---------------------------------------------------------------- sismos
 
-const rutaSismos: Ruta = (url, env, ahora) => {
+const rutaSismos: Ruta = (url, bd, ahora) => {
   const f = validarSismos(url, ahora);
   return {
     clave: claveCache(url, {
       desde: f.desde, hasta: f.hasta, mag_min: f.mag_min, departamento: f.dep, zona: f.zona, limite: f.limite,
     }),
     producir: async () => {
-      const { total, sismos } = await consultarSismos(env.DB, f);
+      const { total, sismos } = await consultarSismos(bd, f);
       return respuestaConEtag(JSON.stringify({ total, limite: f.limite, sismos }), TIPO_JSON, 60);
     },
   };
@@ -87,12 +88,12 @@ const ETIQUETA_NIVEL: Record<ClaveNivel, NivelRiesgo> = {
   muy_alto: "Muy Alto", alto: "Alto", medio: "Medio", bajo: "Bajo", muy_bajo: "Muy Bajo",
 };
 
-const rutaRiesgos: Ruta = (url, env) => {
+const rutaRiesgos: Ruta = (url, bd) => {
   const f = validarRiesgos(url);
   return {
     clave: claveCache(url, { departamento: f.dep, nivel: f.nivel }),
     producir: async () => {
-      const conteos = new Map((await consultarConteoRiesgos(env.DB)).map((c) => [c.dep, c]));
+      const conteos = new Map((await consultarConteoRiesgos(bd)).map((c) => [c.dep, c]));
       const features = departamentos.features
         .map((feature) => {
           const { dep, departamento } = feature.properties as { dep: string; departamento: string };
@@ -120,10 +121,10 @@ const rutaRiesgos: Ruta = (url, env) => {
 
 function rutaTabla(consulta: ConsultaTabla): Ruta {
   // Se ignora la cadena de consulta: la clave de caché es solo la ruta.
-  return (url, env, ahora) => ({
+  return (url, bd, ahora) => ({
     clave: claveCache(url, {}),
     producir: async () => {
-      const filas = await consultarTabla(env.DB, consulta, ahora);
+      const filas = await consultarTabla(bd, consulta, ahora);
       return respuestaConEtag(aCsv(filas), TIPO_CSV, consulta.maxAge);
     },
   });
@@ -159,7 +160,20 @@ const DEMASIADAS = () =>
   respuestaError(429, "Demasiadas solicitudes; espera un minuto", { "Retry-After": "60" });
 
 async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
-  if (url.pathname === "/api/v1/health") return salud(env);
+  // La base no se conecta hasta la primera consulta: un acierto de caché no abre conexión.
+  // Al terminar la petición se cierra (con PostgreSQL, un cliente por petición; en D1 no hace nada).
+  const bd = abrirBaseDatos(env);
+  try {
+    return await atenderConBase(request, env, ctx, url, bd);
+  } finally {
+    ctx.waitUntil(bd.cerrar());
+  }
+}
+
+async function atenderConBase(
+  request: Request, env: Env, ctx: ExecutionContext, url: URL, bd: BaseDatos,
+): Promise<Response> {
+  if (url.pathname === "/api/v1/health") return salud(bd);
 
   const ruta = buscarRuta(url.pathname);
   if (!ruta) {
@@ -167,7 +181,7 @@ async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url
     return respuestaError(404, "Ruta no encontrada");
   }
 
-  const plan = ruta(url, env, new Date());
+  const plan = ruta(url, bd, new Date());
 
   // Primer nivel: memoria del isolate (funciona también en *.workers.dev). Un acierto no gasta cupo.
   const enMemoria = cacheMemoria.obtener(plan.clave.url);
@@ -185,7 +199,7 @@ async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url
     nueva = await plan.producir();
   } catch (e) {
     if (e instanceof ErrorApi) throw e;
-    console.error("Error al consultar D1", e);
+    console.error("Error al consultar la base", e);
     return respuestaError(503, "La base de datos no respondió");
   }
   await cacheMemoria.guardar(plan.clave.url, nueva.clone());

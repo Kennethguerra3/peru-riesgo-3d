@@ -110,7 +110,7 @@ def test_upsert_clave_compuesta_y_columnas_union():
     sql, params = espia.llamadas[0]
     assert "(a, b, m, z)" in sql and "ON CONFLICT (a, b)" in sql
     assert params == [1, 2, None, 3, 4, 5, 6, None]
-    assert "IS NOT" in sql
+    assert "t.m IS DISTINCT FROM excluded.m" in sql   # válido en PostgreSQL y en SQLite 3.39+
 
 
 def test_upsert_todo_clave_o_sin_comparar_usa_do_nothing():

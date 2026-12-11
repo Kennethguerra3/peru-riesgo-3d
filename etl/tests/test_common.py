@@ -67,7 +67,7 @@ def test_puente_reexporta_todo():
 def test_nombres_secretos():
     assert set(NOMBRES_SECRETOS) == {
         "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID",
-        "WEATHERAPI_KEY", "OPENWEATHER_KEY",
+        "WEATHERAPI_KEY", "OPENWEATHER_KEY", "DATABASE_URL",
     }
 
 

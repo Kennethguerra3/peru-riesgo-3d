@@ -1,11 +1,12 @@
-﻿# Trae los avisos meteorológicos de SENAMHI (S13) desde esta PC y los guarda en Cloudflare D1.
+﻿# Trae los avisos meteorológicos de SENAMHI (S13) desde esta PC y los guarda en la base del tablero.
 #
 # Por qué existe: SENAMHI no responde a los servidores de GitHub Actions, pero sí a una conexión
 # en el Perú. Este script corre el grupo `senamhi_pc` del ETL; lo lanza una tarea programada de
 # Windows cada 6 horas (ver scripts/instalar-tarea-senamhi.ps1).
 #
-# Las credenciales no están en este archivo: se leen de las variables de usuario de Windows
-# CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID y CLOUDFLARE_API_TOKEN.
+# Las credenciales no están en este archivo: se leen de las variables de usuario de Windows.
+# Si existe PERU_RIESGO_PG_URL, se escribe en PostgreSQL (se pasa al ETL como DATABASE_URL);
+# si no, en Cloudflare D1 con CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID y CLOUDFLARE_API_TOKEN.
 
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -23,13 +24,19 @@ function Escribir-Registro([string]$texto) {
     Add-Content -Encoding utf8 -Path $registro -Value ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'), $texto)
 }
 
-foreach ($nombre in 'CLOUDFLARE_ACCOUNT_ID', 'D1_DATABASE_ID', 'CLOUDFLARE_API_TOKEN') {
-    $valor = [Environment]::GetEnvironmentVariable($nombre, 'User')
-    if (-not $valor) {
-        Escribir-Registro "Falta la variable de usuario $nombre; no se corre."
-        exit 2
+$urlPostgres = [Environment]::GetEnvironmentVariable('PERU_RIESGO_PG_URL', 'User')
+if ($urlPostgres) {
+    $env:DATABASE_URL = $urlPostgres
+    $urlPostgres = $null
+} else {
+    foreach ($nombre in 'CLOUDFLARE_ACCOUNT_ID', 'D1_DATABASE_ID', 'CLOUDFLARE_API_TOKEN') {
+        $valor = [Environment]::GetEnvironmentVariable($nombre, 'User')
+        if (-not $valor) {
+            Escribir-Registro "Falta la variable de usuario $nombre; no se corre."
+            exit 2
+        }
+        Set-Item -Path "Env:$nombre" -Value $valor
     }
-    Set-Item -Path "Env:$nombre" -Value $valor
 }
 
 if (-not (Test-Path $python)) {

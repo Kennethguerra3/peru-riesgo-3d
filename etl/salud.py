@@ -16,9 +16,8 @@ from pathlib import Path
 from etl.common.config import secreto
 from etl.common.logs import limpiar_texto
 from etl.fase0_puente import crear_cliente
-from etl.load.d1 import BaseD1, D1Rest
-
-SECRETOS_CLOUDFLARE = ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN")
+from etl.load.d1 import BaseD1
+from etl.load.fabrica import abrir_base, leer_variables, mensaje_faltantes
 
 
 class SaludNoDisponible(Exception):
@@ -53,14 +52,12 @@ def main(argv: list[str] | None = None, d1: BaseD1 | None = None) -> int:
         if d1 is not None:
             texto = _texto(construir(d1))
         else:
-            valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
-            faltan = [nombre for nombre, valor in valores.items() if not valor]
+            valores, faltan = leer_variables(secreto)
             if faltan:
-                print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+                print(mensaje_faltantes(faltan), file=sys.stderr)
                 return 2
-            with crear_cliente() as cliente:
-                texto = _texto(construir(D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
-                                                valores["CLOUDFLARE_API_TOKEN"], cliente)))
+            with crear_cliente() as cliente, abrir_base(valores, cliente) as base:
+                texto = _texto(construir(base))
     except Exception as exc:  # ErrorD1, red o tabla vacía: el archivo anterior se conserva
         print(limpiar_texto(f"No se pudo leer la salud de las fuentes en D1: {type(exc).__name__}: {exc}"), file=sys.stderr)
         return 1

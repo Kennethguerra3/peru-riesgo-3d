@@ -22,7 +22,8 @@ export default defineConfig(async () => {
   return {
     plugins: [
       cloudflareTest({
-        wrangler: { configPath: "./wrangler.jsonc" },
+        // Entorno "pruebas": sin Hyperdrive, para correr contra la D1 local.
+        wrangler: { configPath: "./wrangler.jsonc", environment: "pruebas" },
         miniflare: {
           bindings: { SQL_PRUEBAS: [...esquema, ...semilla] },
         },

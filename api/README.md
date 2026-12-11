@@ -62,6 +62,15 @@ Para desplegar se necesitan `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en 
 npx wrangler deploy
 ```
 
+### PostgreSQL
+
+La API lee PostgreSQL si tiene una de estas dos fuentes y, si no, D1 (`src/bd.ts`):
+
+1. El enlace `HYPERDRIVE` de `wrangler.jsonc`. Es el camino de producción: la configuración de Hyperdrive guarda la URL del rol de solo lectura y se conecta a Railway por su proxy TCP público.
+2. El secreto `DATABASE_URL`, con el rol de solo lectura: `npx wrangler secret put DATABASE_URL`. La conexión es TCP directa desde el Worker con TLS obligatorio (se ignora `sslmode` en la cadena). Con Railway esa conexión directa se corta en el saludo TLS, por eso producción usa Hyperdrive.
+
+Se abre un cliente de `pg` por petición, solo si la respuesta no salió de la caché, y se cierra al terminar la petición. Las pruebas usan D1 local con el entorno `pruebas` de `wrangler.jsonc`, que no tiene Hyperdrive; si cambian los enlaces de producción, hay que repetirlos en ese entorno.
+
 ## Por qué no hay clave de API
 
 El plan original pedía una clave por cabecera para Power BI. No se pone porque todos los datos son públicos, el reporte se publica con "Publicar en la web" y guardar la clave en un repositorio público la dejaría expuesta. El cupo de lectura de D1 se protege con la caché de borde (las tablas ignoran la cadena de consulta, así que no se puede saltar la caché variando parámetros) y con el límite de 120 solicitudes por minuto por IP. Si algún día hace falta, se agrega un `X-API-Key` como secreto del Worker.

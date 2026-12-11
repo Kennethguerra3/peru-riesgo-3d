@@ -1,6 +1,6 @@
-name: Respaldo diario de D1
+name: Respaldo diario de la base
 
-# Exporta la base D1 a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
+# Exporta la base (PostgreSQL con pg_dump, o D1 si no hay DATABASE_URL) a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
 # El archivo nunca se sube al repositorio. 06:29 UTC son las 01:29 en Lima: queda entre las corridas de sismos de las :22 y las :37, porque la exportación bloquea D1.
 # Mientras corre la exportación, D1 no atiende otras consultas (lo dice la documentación de Cloudflare).
 on:
@@ -26,17 +26,26 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      # Si el token no tiene el permiso de exportación, este paso falla y el registro dice qué permiso falta.
-      - name: Exportar D1
+      # pg_dump debe ser de la misma versión mayor que el servidor (PostgreSQL 18) o más nueva.
+      - name: Instalar el cliente de PostgreSQL 18
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-18
+          echo "PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump" >> "$GITHUB_ENV"
+      # Con DATABASE_URL respalda PostgreSQL con pg_dump; sin ella, exporta D1.
+      - name: Exportar la base
         run: python -m etl.respaldo --carpeta respaldo
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Guardar el respaldo como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: respaldo-d1-${{ github.run_id }}
+          name: respaldo-bd-${{ github.run_id }}
           path: respaldo/*.sql.gz
           retention-days: 30
           if-no-files-found: error

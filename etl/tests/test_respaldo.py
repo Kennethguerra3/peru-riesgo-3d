@@ -142,7 +142,7 @@ def test_main_sin_variables_sale_con_2(tmp_path, monkeypatch):
 
 
 def test_main_con_permiso_faltante_sale_con_1_y_lo_explica(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(respaldo, "secreto", lambda nombre: f"valor-{nombre}")
+    monkeypatch.setattr(respaldo, "secreto", lambda nombre: None if nombre == "DATABASE_URL" else f"valor-{nombre}")
     negado = httpx.Response(403, json={"success": False, "errors": [{"code": 10000, "message": "Authentication error"}]})
     monkeypatch.setattr(respaldo, "crear_cliente",
                         lambda: httpx.Client(transport=httpx.MockTransport(lambda request: negado)))
@@ -152,7 +152,7 @@ def test_main_con_permiso_faltante_sale_con_1_y_lo_explica(tmp_path, monkeypatch
 
 
 def test_main_ok_imprime_la_ruta(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(respaldo, "secreto", lambda nombre: f"valor-{nombre}")
+    monkeypatch.setattr(respaldo, "secreto", lambda nombre: None if nombre == "DATABASE_URL" else f"valor-{nombre}")
     url = "https://api.cloudflare.com/client/v4/accounts/valor-CLOUDFLARE_ACCOUNT_ID/d1/database/valor-D1_DATABASE_ID/export"
 
     def handler(request):
@@ -165,3 +165,116 @@ def test_main_ok_imprime_la_ruta(tmp_path, monkeypatch, capsys):
     assert respaldo.main(["--carpeta", str(tmp_path)]) == 0
     (archivo,) = tmp_path.iterdir()
     assert archivo.name in capsys.readouterr().out
+
+
+# --- Respaldo de PostgreSQL con pg_dump (ejecutor simulado, sin servidor) ---
+
+URL_PG = "postgresql://usuario_falso:clave-falsa-77@db.ejemplo-falso.net:5432/base_falsa"
+
+
+def _ejecutor(codigo=0, salida=b"CREATE TABLE t (a integer);\n", error=b""):
+    llamadas = []
+
+    def ejecutar(orden, stdout, stderr, env, timeout):
+        llamadas.append({"orden": orden, "env": env, "timeout": timeout})
+        stdout.write(salida)
+        return respaldo.subprocess.CompletedProcess(orden, codigo, None, error)
+
+    return ejecutar, llamadas
+
+
+def test_pg_deja_sql_gz_y_no_pasa_la_url_en_la_orden(tmp_path):
+    ejecutar, llamadas = _ejecutor()
+    ruta = respaldo.exportar_pg(URL_PG, tmp_path, ahora=AHORA, pg_dump="pg_dump", ejecutar=ejecutar)
+    assert ruta.name == "respaldo-pg-2026-12-11T062305Z.sql.gz"
+    assert gzip.decompress(ruta.read_bytes()) == b"CREATE TABLE t (a integer);\n"
+    env = llamadas[0]["env"]
+    assert env["PGHOST"] == "db.ejemplo-falso.net"
+    assert env["PGPORT"] == "5432"
+    assert env["PGUSER"] == "usuario_falso"
+    assert env["PGPASSWORD"] == "clave-falsa-77"
+    assert env["PGDATABASE"] == "base_falsa"
+    assert "PGSSLMODE" not in env
+    assert all(URL_PG not in parte and "clave-falsa-77" not in parte for parte in llamadas[0]["orden"])
+    assert "--no-owner" in llamadas[0]["orden"]
+    assert "--no-password" in llamadas[0]["orden"]
+    assert list(tmp_path.iterdir()) == [ruta]
+
+
+def test_pg_con_proceso_real_deja_un_gzip_valido(tmp_path):
+    """Un proceso hijo escribe en el descriptor del archivo, no por `write`: el .sql.gz debe seguir siendo gzip."""
+    import sys
+
+    def ejecutar(orden, stdout, stderr, env, timeout):
+        return respaldo.subprocess.run(
+            [sys.executable, "-c", "import sys; sys.stdout.write('CREATE TABLE t (a integer);\\n')"],
+            stdout=stdout, stderr=stderr, env=env, timeout=timeout)
+
+    ruta = respaldo.exportar_pg(URL_PG, tmp_path, ahora=AHORA, ejecutar=ejecutar)
+    assert gzip.decompress(ruta.read_bytes()).replace(b"\r\n", b"\n") == b"CREATE TABLE t (a integer);\n"
+    assert list(tmp_path.iterdir()) == [ruta]
+
+
+def test_pg_entorno_decodifica_clave_y_toma_sslmode():
+    env = respaldo._entorno_pg("postgresql://u%40x:cl%2Fave@h.ejemplo-falso.net/b?sslmode=require")
+    assert env["PGUSER"] == "u@x"
+    assert env["PGPASSWORD"] == "cl/ave"
+    assert env["PGSSLMODE"] == "require"
+    assert "PGPORT" not in env
+
+
+def test_pg_url_invalida_da_error_claro(tmp_path):
+    ejecutar, llamadas = _ejecutor()
+    with pytest.raises(respaldo.ErrorRespaldo, match="no es una URL de PostgreSQL"):
+        respaldo.exportar_pg("mysql://x@y/z", tmp_path, ejecutar=ejecutar)
+    assert llamadas == []
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_pg_error_no_muestra_host_ip_usuario_ni_base(tmp_path):
+    error = (
+        'connection to server at "db.ejemplo-falso.net" (203.0.113.7), port 5432 failed: '
+        'FATAL:  password authentication failed for user "usuario_falso"\n'
+        'FATAL:  database "base_falsa" does not exist'
+    ).encode()
+    ejecutar, _ = _ejecutor(codigo=1, error=error)
+    with pytest.raises(respaldo.ErrorRespaldo) as exc:
+        respaldo.exportar_pg(URL_PG, tmp_path, ahora=AHORA, ejecutar=ejecutar)
+    mensaje = str(exc.value)
+    for dato in ("db.ejemplo-falso.net", "203.0.113.7", "usuario_falso", "base_falsa", "clave-falsa-77", "5432"):
+        assert dato not in mensaje, dato
+    assert "pg_dump falló" in mensaje
+
+
+def test_pg_falla_sin_archivo_y_sin_mostrar_la_clave(tmp_path):
+    ejecutar, _ = _ejecutor(codigo=1, error=f"connection to {URL_PG} failed: clave-falsa-77".encode())
+    with pytest.raises(respaldo.ErrorRespaldo) as exc:
+        respaldo.exportar_pg(URL_PG, tmp_path, ahora=AHORA, ejecutar=ejecutar)
+    assert "clave-falsa-77" not in str(exc.value)
+    assert URL_PG not in str(exc.value)
+    assert "código 1" in str(exc.value)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_pg_sin_pg_dump_da_error_claro(tmp_path):
+    def ejecutar(*_a, **_k):
+        raise FileNotFoundError("pg_dump")
+
+    with pytest.raises(respaldo.ErrorRespaldo, match="No se encontró pg_dump"):
+        respaldo.exportar_pg(URL_PG, tmp_path, ahora=AHORA, ejecutar=ejecutar)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_main_usa_pg_si_hay_database_url(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", URL_PG)
+    usados = []
+    monkeypatch.setattr(respaldo, "exportar_pg", lambda url, carpeta: usados.append(url) or _archivo(carpeta))
+    monkeypatch.setattr(respaldo, "exportar", lambda *a, **k: pytest.fail("no debe exportar D1"))
+    assert respaldo.main(["--carpeta", str(tmp_path)]) == 0
+    assert usados == [URL_PG]
+
+
+def _archivo(carpeta):
+    ruta = carpeta / "respaldo-pg-x.sql.gz"
+    ruta.write_bytes(gzip.compress(b"x"))
+    return ruta

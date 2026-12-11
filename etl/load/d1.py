@@ -15,7 +15,8 @@ from etl.common.errores import ErrorD1
 from etl.common.logs import limpiar_texto, log_evento
 from etl.common.lote import Lote
 
-# D1 admite como máximo 100 parámetros por consulta.
+# D1 admite como máximo 100 parámetros por consulta. Otra base puede declarar los suyos con los atributos
+# `max_parametros` y `max_filas` (ver `etl.load.pg.PgBase`); `upsert` los usa si existen.
 MAX_PARAMETROS = 100
 _RE_IDENTIFICADOR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _RUTA_ESQUEMA = Path(__file__).with_name("esquema.sql")
@@ -141,6 +142,9 @@ class D1Rest:
 class D1Local:
     """D1 simulada con SQLite, para pruebas y ejecuciones locales."""
 
+    # `IS DISTINCT FROM` existe desde SQLite 3.39; con una versión anterior se usa su equivalente `IS NOT`.
+    distinto = "IS DISTINCT FROM" if sqlite3.sqlite_version_info >= (3, 39, 0) else "IS NOT"
+
     def __init__(self, ruta: str = ":memory:"):
         self._conn = sqlite3.connect(ruta)
         self._conn.row_factory = sqlite3.Row
@@ -184,6 +188,11 @@ def upsert(d1: BaseD1, lote: Lote) -> int:
     Una fila existente solo se actualiza si cambia alguna columna que no sea clave ni esté en
     `columnas_sin_comparar`; repetir el mismo lote escribe 0 filas. Al actualizar se asignan todas las
     columnas no clave del lote, también las sin comparar.
+
+    La comparación usa `IS DISTINCT FROM` (PostgreSQL y SQLite 3.39+; la base puede cambiarla con su atributo
+    `distinto`). Si el lote repite una clave queda solo la última fila con esa clave: PostgreSQL no admite que
+    un mismo `INSERT ... ON CONFLICT DO UPDATE` toque dos veces la misma fila, y en SQLite el resultado final
+    era el mismo (gana la última).
     """
     if not lote.filas:
         return 0
@@ -194,22 +203,27 @@ def upsert(d1: BaseD1, lote: Lote) -> int:
     faltantes = [c for c in lote.clave if c not in columnas]
     if faltantes:
         raise ValueError(f"Faltan columnas de la clave en las filas: {faltantes}")
+    filas = list({tuple(fila.get(c) for c in lote.clave): fila for fila in lote.filas}.values())
 
     comparables = [c for c in columnas if c not in lote.clave and c not in lote.columnas_sin_comparar]
     if comparables:
         # Al cambiar la fila se asignan también las columnas sin comparar (p. ej. `actualizado_utc`).
+        distinto = getattr(d1, "distinto", "IS DISTINCT FROM")
         asignadas = [c for c in columnas if c not in lote.clave]
         asignaciones = ", ".join(f"{c} = excluded.{c}" for c in asignadas)
-        cambios = " OR ".join(f"{tabla}.{c} IS NOT excluded.{c}" for c in comparables)
+        cambios = " OR ".join(f"{tabla}.{c} {distinto} excluded.{c}" for c in comparables)
         accion = f"DO UPDATE SET {asignaciones} WHERE {cambios}"
     else:
         accion = "DO NOTHING"
 
-    por_trozo = max(1, MAX_PARAMETROS // len(columnas))
+    por_trozo = max(1, getattr(d1, "max_parametros", MAX_PARAMETROS) // len(columnas))
+    max_filas = getattr(d1, "max_filas", None)
+    if max_filas:
+        por_trozo = min(por_trozo, max_filas)
     marcas = "(" + ", ".join("?" for _ in columnas) + ")"
     escritas = 0
-    for i in range(0, len(lote.filas), por_trozo):
-        trozo = lote.filas[i:i + por_trozo]
+    for i in range(0, len(filas), por_trozo):
+        trozo = filas[i:i + por_trozo]
         sql = (f"INSERT INTO {tabla} ({', '.join(columnas)}) VALUES {', '.join([marcas] * len(trozo))} "
                f"ON CONFLICT ({', '.join(lote.clave)}) {accion}")
         params = [fila.get(c) for fila in trozo for c in columnas]

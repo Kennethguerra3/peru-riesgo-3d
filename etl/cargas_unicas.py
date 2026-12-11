@@ -9,7 +9,8 @@
 - `verificar`: no escribe; corre `etl.verificar` (pares sísmicos duplicados, claves repetidas y últimas corridas).
 
 Cada carga se registra en `etl_runs` con grupo `carga_unica`. Las cargas grandes respetan el cupo
-diario de escrituras de D1: lo que no entre hoy queda para la siguiente corrida, sin duplicar.
+diario de escrituras de D1: lo que no entre hoy queda para la siguiente corrida, sin duplicar. Con PostgreSQL
+(`DATABASE_URL`) no hay cupo y cada carga va completa.
 """
 from __future__ import annotations
 
@@ -22,10 +23,11 @@ from etl.common.contexto import Contexto, Extractor
 from etl.common.logs import log_evento
 from etl.common.lote import Lote
 from etl.fase0_puente import crear_cliente
-from etl.load.d1 import BaseD1, D1Rest, aplicar_esquema
+from etl.load.d1 import BaseD1, aplicar_esquema
+from etl.load.fabrica import abrir_base, leer_variables, mensaje_faltantes
 from etl.load.semillas import lotes_semillas
 from etl.registro import texto_utc
-from etl.run import SECRETOS_CLOUDFLARE, ejecutar_grupo
+from etl.run import ejecutar_grupo
 from etl import verificar
 from etl.sources import s3_catalogo, s15_dengue
 from etl.sources.s11_limites import extraer_dim_ubigeo
@@ -38,8 +40,13 @@ CUPO_DIARIO = 90_000
 MAX_ESCRITURAS_CORRIDA = 80_000
 
 
-def cupo_del_dia(d1: BaseD1, ahora_utc: datetime) -> int:
-    """Escrituras de D1 que aún caben hoy: el cupo diario menos las del día UTC de `ahora_utc` (`etl_runs.escrituras_d1`)."""
+def cupo_del_dia(d1: BaseD1, ahora_utc: datetime) -> int | None:
+    """Escrituras de D1 que aún caben hoy: el cupo diario menos las del día UTC de `ahora_utc` (`etl_runs.escrituras_d1`).
+
+    Una base sin cupo diario (PostgreSQL, `con_cupo = False`) devuelve None: la carga va completa, sin aviso "parcial".
+    """
+    if not getattr(d1, "con_cupo", True):
+        return None
     dia = datetime.strptime(texto_utc(ahora_utc)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
     escritas = d1.consultar(
         "SELECT COALESCE(SUM(escrituras_d1), 0) AS total FROM etl_runs WHERE inicio_utc >= ? AND inicio_utc < ?",
@@ -57,8 +64,12 @@ def _extraer_catalogo(ctx: Contexto) -> list[Lote]:
 
 
 def _extraer_dengue_hist(ctx: Contexto) -> list[Lote]:
-    """El tope es el menor entre el máximo por corrida y lo que queda del cupo del día, en escrituras de D1."""
-    return s15_dengue.extraer_hist(ctx, min(MAX_ESCRITURAS_CORRIDA, cupo_del_dia(ctx.d1, ctx.ahora_utc)))
+    """El tope es el menor entre el máximo por corrida y lo que queda del cupo del día, en escrituras de D1.
+
+    Sin cupo (PostgreSQL) no hay tope.
+    """
+    cupo = cupo_del_dia(ctx.d1, ctx.ahora_utc)
+    return s15_dengue.extraer_hist(ctx, None if cupo is None else min(MAX_ESCRITURAS_CORRIDA, cupo))
 
 
 # Cada carga es un paso (fuente, extractor) del ejecutor común de `etl.run`.
@@ -89,14 +100,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m etl.cargas_unicas", description="Ejecuta una carga única del ETL.")
     parser.add_argument("--carga", required=True, choices=OPCIONES_CARGA)
     carga = parser.parse_args(argv).carga
-    valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
-    faltan = [nombre for nombre, valor in valores.items() if not valor]
+    valores, faltan = leer_variables(secreto)
     if faltan:
-        print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+        print(mensaje_faltantes(faltan), file=sys.stderr)
         return 2
-    with crear_cliente() as cliente:
-        d1 = D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
-                    valores["CLOUDFLARE_API_TOKEN"], cliente)
+    with crear_cliente() as cliente, abrir_base(valores, cliente) as d1:
         if carga == CARGA_VERIFICAR:
             return ejecutar_verificar(d1)
         try:
