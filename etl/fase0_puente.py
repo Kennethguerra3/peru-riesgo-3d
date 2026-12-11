@@ -14,11 +14,13 @@ _DIR_FASE0 = str(Path(__file__).resolve().parent.parent / "fase0")
 if _DIR_FASE0 not in sys.path:
     sys.path.insert(0, _DIR_FASE0)
 
+from conectores import dkan  # noqa: E402
 from conectores.base import leer_clave, quitar_secreto  # noqa: E402
 from http_util import Respuesta, crear_cliente, ocultar_secretos, pedir  # noqa: E402
 
 __all__ = [
     "Respuesta",
+    "dkan",
     "crear_cliente",
     "leer_clave",
     "ocultar_secretos",
