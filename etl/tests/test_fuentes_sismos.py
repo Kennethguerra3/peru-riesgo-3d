@@ -130,6 +130,7 @@ def test_extraer_dos_veces_escribe_cero():
     assert primera["SISMOS"]["filas_escritas"] == 4
 
     ctx.d1.consultar("DELETE FROM etl_runs")
+    ctx.ahora_utc = AHORA + timedelta(minutes=15)  # el reloj avanza: `actualizado_utc` no cuenta como cambio
     assert run.ejecutar_grupo("sismos", ctx) == 0
     segunda = _corridas(ctx.d1)
     assert segunda["S1"]["filas_escritas"] == 0
@@ -199,3 +200,33 @@ def test_filas_sin_cambio_conservan_actualizado_utc():
     run.ejecutar_grupo("sismos", ctx)
     fechas = {f["actualizado_utc"] for f in ctx.d1.consultar("SELECT actualizado_utc FROM fact_sismos").filas}
     assert fechas == {"2026-12-11T15:00:00Z"}
+
+
+def test_fila_unida_fuera_de_la_ventana_de_staging_no_se_duplica():
+    """La fila unida (fecha del IGP, 30 s antes que USGS) queda justo antes del corte de staging."""
+    ahora = datetime(2026, 12, 14, 13, 16, 1, tzinfo=timezone.utc)  # corte de staging: 2026-12-10T13:16:01Z
+    ctx = _ctx(_cliente(igp=(200, "[]")), ahora)
+    ctx.d1.consultar(
+        "INSERT INTO fact_sismos (sismo_id, fecha_utc, fecha_lima, lat, lon, prof_km, mag, fuente_oficial,"
+        " id_usgs, id_igp, actualizado_utc) VALUES ('igp:2026-7777', '2026-12-10T13:16:00Z',"
+        " '2026-12-10T08:16:00-05:00', -3.3682, -77.5909, 10, 4.9, 'igp', 'us6000uhgr', '2026-7777',"
+        " '2026-12-10T13:30:00Z')")
+    assert run.ejecutar_grupo("sismos", ctx) == 0
+    filas = ctx.d1.consultar("SELECT * FROM fact_sismos WHERE id_usgs = 'us6000uhgr' OR id_igp = '2026-7777'").filas
+    assert len(filas) == 1
+    assert filas[0]["sismo_id"] == "igp:2026-7777" and filas[0]["id_igp"] == "2026-7777"
+    assert filas[0]["fuente_oficial"] == "igp"
+
+
+def test_union_punta_a_punta_igp_en_hora_de_lima_y_usgs_en_ms_utc():
+    """Fixtures crudos: el IGP reporta 08:16:25 hora de Lima y USGS 13:16:31 UTC (ms de época)."""
+    usgs = {**USGS, "features": USGS["features"][:1]}  # us6000uhgr, 2026-12-10T13:16:31.602Z
+    igp = dict(IGP[0], codigo="2026-0900", fecha_local="2026-12-10T00:00:00.000Z",
+               hora_local="1970-01-01T08:16:25.000Z", fecha_utc="2026-12-10T00:00:00.000Z",
+               hora_utc="1970-01-01T13:16:25.000Z", latitud="-3.40", longitud="-77.60", magnitud="4.8")
+    ctx = _ctx(_cliente(usgs=(200, json.dumps(usgs)), igp=(200, json.dumps([igp]))))
+    assert run.ejecutar_grupo("sismos", ctx) == 0
+    filas = ctx.d1.consultar("SELECT * FROM fact_sismos").filas
+    assert len(filas) == 1
+    assert filas[0]["id_usgs"] == "us6000uhgr" and filas[0]["id_igp"] == "2026-0900"
+    assert filas[0]["fecha_utc"] == "2026-12-10T13:16:25Z"

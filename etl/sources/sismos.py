@@ -14,6 +14,9 @@ from etl.transform.sismos import UMBRALES_POR_DEFECTO, SismoFuente, consolidar
 from etl.transform.ubigeo import indice_por_defecto
 
 DIAS_VENTANA = 4
+# `fact_sismos` se lee con un día más que el staging: una fila unida toma la fecha de la fuente de mayor
+# prioridad (hasta 60 s antes que USGS) y no debe salir de la lectura mientras su registro siga en staging.
+DIAS_MARGEN_FACT = 1
 
 
 def _a_fecha(texto: str) -> datetime:
@@ -34,15 +37,17 @@ def _umbrales(ctx: Contexto) -> list[tuple[str, float]]:
 def extraer(ctx: Contexto) -> list[Lote]:
     corte = texto_utc(ctx.ahora_utc - timedelta(days=DIAS_VENTANA))
 
-    def leer(tabla: str) -> list[dict]:
+    corte_fact = texto_utc(ctx.ahora_utc - timedelta(days=DIAS_VENTANA + DIAS_MARGEN_FACT))
+
+    def leer(tabla: str, desde: str = corte) -> list[dict]:
         sql = f"SELECT * FROM {tabla} WHERE fecha_utc >= ? AND lat IS NOT NULL AND lon IS NOT NULL ORDER BY fecha_utc"
-        return ctx.d1.consultar(sql, [corte]).filas
+        return ctx.d1.consultar(sql, [desde]).filas
 
     nuevos = ([s1_usgs.a_sismo_fuente(f) for f in leer("stg_sismos_usgs")]
               + [s2_igp.a_sismo_fuente(f) for f in leer("stg_sismos_igp")]
               + [_catalogo_a_sismo_fuente(f) for f in leer("stg_sismos_catalogo")])
     existentes = []
-    for f in leer("fact_sismos"):
+    for f in leer("fact_sismos", corte_fact):
         f["lat"], f["lon"] = float(f["lat"]), float(f["lon"])
         existentes.append(f)
 
