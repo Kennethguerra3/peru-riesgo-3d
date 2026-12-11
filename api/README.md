@@ -24,8 +24,15 @@ Comportamiento común:
 
 - Errores en JSON `{"error": "<mensaje>"}`: 400 para parámetros inválidos o desconocidos, 404 para rutas o tablas que no existen, 405 para métodos distintos de `GET`, `HEAD` y `OPTIONS`, 429 al pasar el límite y 503 si D1 no responde.
 - `ETag` débil con los primeros 16 caracteres hexadecimales del SHA-256 del cuerpo; con `If-None-Match` igual se responde 304 sin cuerpo.
-- CORS solo para los orígenes de `ORIGENES_PERMITIDOS` (en `wrangler.jsonc`) y el propio dominio del Worker.
-- Caché de borde (`caches.default`) con una clave que solo tiene la ruta y los parámetros conocidos. Se consulta antes del límite de solicitudes, así que una respuesta en caché no gasta cupo.
+- CORS solo para los orígenes de `ORIGENES_PERMITIDOS` (en `wrangler.jsonc`) y el propio dominio del Worker. Toda respuesta cacheable lleva `Vary: Origin`.
+- Caché en dos niveles, con una clave que solo tiene la ruta y los parámetros conocidos, ordenados:
+  1. Memoria del isolate (`src/cache-memoria.ts`): guarda cuerpo, encabezados y `ETag` de las respuestas 200 durante el `max-age` de la ruta, con un tope de 64 entradas y unos 8 MB (expulsa la más vieja). Es la que funciona en `*.workers.dev`, donde la Cache API no guarda nada.
+  2. `caches.default`: solo tiene efecto con un dominio propio.
+
+  Las dos se consultan antes del límite de solicitudes, así que una respuesta en caché no gasta cupo. Los errores 4xx y 5xx no se guardan.
+- Los CSV anteponen una comilla simple a los textos que empiezan con `=`, `+`, `-`, `@`, tabulador o retorno de carro, para que Excel o Power BI no los tomen como fórmulas. Los números quedan intactos.
+- `etl_runs.csv` oculta en el campo `error` los valores de parámetros como `key`, `token` o `password`, los `Bearer ...` y los tokens `cfat_...`.
+- `desde` y `hasta` aceptan años de 1900 a 2100.
 - Límite de 120 solicitudes por minuto por IP (`CF-Connecting-IP`) en todas las rutas `/api/` salvo `health`.
 
 ## Pruebas
