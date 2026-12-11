@@ -135,7 +135,8 @@ def upsert(d1: BaseD1, lote: Lote) -> int:
     """Inserta o actualiza las filas del lote por trozos y devuelve cuántas filas se escribieron.
 
     Una fila existente solo se actualiza si cambia alguna columna que no sea clave ni esté en
-    `columnas_sin_comparar`; repetir el mismo lote escribe 0 filas.
+    `columnas_sin_comparar`; repetir el mismo lote escribe 0 filas. Al actualizar se asignan todas las
+    columnas no clave del lote, también las sin comparar.
     """
     if not lote.filas:
         return 0
@@ -149,7 +150,9 @@ def upsert(d1: BaseD1, lote: Lote) -> int:
 
     comparables = [c for c in columnas if c not in lote.clave and c not in lote.columnas_sin_comparar]
     if comparables:
-        asignaciones = ", ".join(f"{c} = excluded.{c}" for c in comparables)
+        # Al cambiar la fila se asignan también las columnas sin comparar (p. ej. `actualizado_utc`).
+        asignadas = [c for c in columnas if c not in lote.clave]
+        asignaciones = ", ".join(f"{c} = excluded.{c}" for c in asignadas)
         cambios = " OR ".join(f"{tabla}.{c} IS NOT excluded.{c}" for c in comparables)
         accion = f"DO UPDATE SET {asignaciones} WHERE {cambios}"
     else:

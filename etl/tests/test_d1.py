@@ -64,6 +64,23 @@ def test_upsert_ignora_columnas_sin_comparar(d1):
     assert upsert(d1, mk({**fila, "mag": 5.3})) == 1
 
 
+def _actualizado(d1):
+    return d1.consultar("SELECT mag, actualizado_utc FROM stg_sismos_usgs").filas[0]
+
+
+def test_upsert_renueva_columnas_sin_comparar_solo_cuando_la_fila_cambia(d1):
+    fila = {"event_id": "us1", "fecha_utc": "2026-12-10T10:00:00Z", "lat": -12.0, "lon": -77.0, "mag": 5.1,
+            "actualizado_utc": "2026-12-10T10:05:00Z"}
+    mk = lambda f: Lote("S1", "stg_sismos_usgs", ["event_id"], [f])
+    upsert(d1, mk(fila))
+    # (b) sin cambios y con otro `actualizado_utc`: 0 escritas y se conserva el viejo
+    assert upsert(d1, mk({**fila, "actualizado_utc": "2026-12-11T00:00:00Z"})) == 0
+    assert _actualizado(d1) == {"mag": 5.1, "actualizado_utc": "2026-12-10T10:05:00Z"}
+    # (a) cambia `mag`: recibe el `actualizado_utc` nuevo
+    assert upsert(d1, mk({**fila, "mag": 5.3, "actualizado_utc": "2026-12-12T00:00:00Z"})) == 1
+    assert _actualizado(d1) == {"mag": 5.3, "actualizado_utc": "2026-12-12T00:00:00Z"}
+
+
 def test_upsert_parte_en_trozos_de_100_parametros():
     espia = D1Espia()
     filas = [{"a": i, "b": i, "c": i, "d": i, "e": i, "f": i} for i in range(300)]

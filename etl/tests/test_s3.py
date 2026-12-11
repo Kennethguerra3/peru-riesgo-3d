@@ -153,7 +153,7 @@ def test_sismo_del_catalogo_une_el_de_usgs_y_conserva_el_sismo_id():
     fila = ctx.d1.consultar("SELECT * FROM fact_sismos WHERE id_catalogo = '0'").filas[0]
     assert fila["sismo_id"] == "usgs:us1" and fila["id_usgs"] == "us1"
     assert fila["fuente_oficial"] == "catalogo" and fila["mag"] == 7.5
-    assert fila["fecha_utc"] == "1960-01-13T15:40:34Z"
+    assert fila["fecha_utc"] == "1960-01-13T15:40:34Z" and fila["actualizado_utc"] == "2026-12-11T15:00:00Z"
     assert _n(ctx.d1, "fact_sismos") == 7 and _n(ctx.d1, "stg_sismos_catalogo") == 7
 
 
