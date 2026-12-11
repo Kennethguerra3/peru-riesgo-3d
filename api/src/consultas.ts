@@ -121,9 +121,10 @@ FROM fact_avisos_senamhi
 WHERE fin_utc >= ? OR (fin_utc IS NULL AND inicio_utc >= ?)
 ORDER BY inicio_utc DESC, anio DESC, nro_aviso DESC`;
 
+// Solo las filas por departamento (ubigeo de 2 dígitos): el mismo corte trae también las de distrito.
 const SQL_DENGUE = `SELECT fecha_corte, SUM(total_casos) AS total_casos, SUM(fallecidos) AS fallecidos
 FROM fact_dengue_diario
-WHERE fecha_corte = (SELECT MAX(fecha_corte) FROM fact_dengue_diario)
+WHERE fecha_corte = (SELECT MAX(fecha_corte) FROM fact_dengue_diario) AND length(ubigeo) = 2
 GROUP BY fecha_corte`;
 
 const SQL_NIVELES_ALERTA = `SELECT nivel, mag_min, mag_max, color, nota FROM dim_nivel_alerta ORDER BY mag_min`;

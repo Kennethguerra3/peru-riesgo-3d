@@ -84,7 +84,10 @@ INSERT INTO fact_dengue_diario (fecha_corte, ubigeo, confirmados, probables, tot
   con_signos_alarma, sin_signos_alarma, graves) VALUES
   ('2026-11-24', '150101', 50, 49, 99, 2, 5, 90, 4),
   ('2026-12-01', '150101', 6, 4, 10, 0, 1, 9, 0),
-  ('2026-12-01', '120101', 3, 2, 5, 1, 1, 3, 1);
+  ('2026-12-01', '120101', 3, 2, 5, 1, 1, 3, 1),
+  -- El ETL guarda en el mismo corte las filas por departamento (ubigeo de 2 dígitos) y por distrito.
+  ('2026-12-01', '15', 6, 4, 10, 0, 1, 9, 0),
+  ('2026-12-01', '12', 3, 2, 5, 1, 1, 3, 1);
 
 INSERT INTO fact_dengue_semanal_hist (anio, semana, ubigeo, casos) VALUES
   (2024, 10, '150101', 3),
