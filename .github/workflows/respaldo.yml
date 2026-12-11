@@ -1,0 +1,42 @@
+name: Respaldo diario de D1
+
+# Exporta la base D1 a un .sql.gz y lo guarda como artefacto del workflow por 30 días.
+# El archivo nunca se sube al repositorio. 06:23 UTC son las 01:23 en Lima.
+# Mientras corre la exportación, D1 no atiende otras consultas (lo dice la documentación de Cloudflare).
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Si el token no tiene el permiso de exportación, este paso falla y el registro dice qué permiso falta.
+      - name: Exportar D1
+        run: python -m etl.respaldo --carpeta respaldo
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Guardar el respaldo como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-d1-${{ github.run_id }}
+          path: respaldo/*.sql.gz
+          retention-days: 30
+          if-no-files-found: error

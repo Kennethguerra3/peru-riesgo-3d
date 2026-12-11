@@ -12,3 +12,7 @@ etl/_descargas/
 
 # Registros locales de la tarea programada de SENAMHI en la PC
 etl/_registros/
+
+# Respaldos de D1 (se guardan como artefactos de Actions, nunca en el repositorio) y alertas de una corrida
+respaldo/
+alertas.json
