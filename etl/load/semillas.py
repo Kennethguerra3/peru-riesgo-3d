@@ -42,11 +42,13 @@ FUENTES = [
        POR_CONFIRMAR, "Cada 12 h"),
     _f("S11", "INEI e IGN, límites y ubigeo", None, POR_CONFIRMAR, "Una vez"),
     _f("S12", "WeatherAPI, pronóstico de lluvia", "https://api.weatherapi.com/v1",
-       "Términos de WeatherAPI: atribución visible y caché limitada (pronóstico hasta 24 horas)", "Cada 6 h"),
+       ("Términos de WeatherAPI: exige crédito por nombre o logo, un aviso (disclaimer) visible a los usuarios "
+        "y caché de pronóstico de hasta 24 horas"), "Cada 6 h"),
     _f("S13", "SENAMHI, avisos meteorológicos", "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
        POR_CONFIRMAR, "Cada 6 h"),
     _f("S14", "OpenWeatherMap, pronóstico de lluvia", "https://api.openweathermap.org/data/2.5",
-       "ODbL, con atribución y enlace", "Cada 6 h"),
+       ('ODbL (datos) y CC BY-SA 4.0 (servicios); atribución obligatoria: "Weather data provided by OpenWeather", '
+        "enlace a https://openweathermap.org y logo"), "Cada 6 h"),
     _f("S15", "CDC MINSA, dengue (sala diaria e histórico 2000-2025)",
        "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html",
        "Histórico 2000-2025: ODC-BY; sala diaria: por confirmar",

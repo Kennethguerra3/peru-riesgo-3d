@@ -17,6 +17,11 @@ if _DIR_FASE0 not in sys.path:
 from conectores import dkan  # noqa: E402
 from conectores.base import leer_clave, quitar_secreto  # noqa: E402
 from conectores.s3_catalogo_igp import analizar_csv  # noqa: E402
+from conectores.s12_weatherapi import BASE as BASE_WEATHERAPI, PUNTOS as PUNTOS_PRONOSTICO, resumir_pronostico  # noqa: E402
+from conectores.s13_senamhi_avisos import (  # noqa: E402
+    PAGINA as PAGINA_AVISOS, WFS as WFS_AVISOS, extraer_avisos, params_wfs,
+)
+from conectores.s14_openweather import BASE as BASE_OPENWEATHER, resumir_forecast5  # noqa: E402
 from conectores.s1_usgs import BASE as BASE_USGS, CAJA as CAJA_USGS  # noqa: E402
 from conectores.s6_icen import URL_HTTP as URL_ICEN  # noqa: E402
 from conectores.s7_noaa import URLS as URLS_NOAA  # noqa: E402
@@ -33,13 +38,18 @@ from parsers import (  # noqa: E402
 )
 
 __all__ = [
+    "BASE_OPENWEATHER",
+    "BASE_WEATHERAPI",
     "ENFEN_API",
     "ENFEN_PARAMS",
     "ESTADOS_ENFEN",
+    "PAGINA_AVISOS",
     "PAGINA_SENAMHI_ENFEN",
+    "PUNTOS_PRONOSTICO",
     "URLS_NOAA",
     "URL_ICEN",
     "URL_KPIS_DHN",
+    "WFS_AVISOS",
     "analizar_csv",
     "BASE_USGS",
     "CAJA_USGS",
@@ -50,6 +60,7 @@ __all__ = [
     "dkan",
     "enlaces_comunicados",
     "es_desafio_cloudflare",
+    "extraer_avisos",
     "extraer_cabecera_comunicado",
     "fecha_hora_utc_igp",
     "crear_cliente",
@@ -57,9 +68,12 @@ __all__ = [
     "mes_de_temporada",
     "ocultar_secretos",
     "parse_indice_texto",
+    "params_wfs",
     "parse_usgs_geojson",
     "pedir",
     "quitar_secreto",
+    "resumir_forecast5",
+    "resumir_pronostico",
     "resumir_kpis",
     "ultima_fecha",
 ]
