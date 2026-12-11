@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "api/**"
+      - "etl/load/esquema.sql"
       - ".github/workflows/api-pruebas.yml"
   pull_request:
     paths:
       - "api/**"
+      - "etl/load/esquema.sql"
       - ".github/workflows/api-pruebas.yml"
 
 permissions:
