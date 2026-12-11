@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS dim_fuente (
 
 CREATE TABLE IF NOT EXISTS etl_runs (
   run_id TEXT PRIMARY KEY, grupo TEXT, fuente TEXT, inicio_utc TEXT, fin_utc TEXT, filas_leidas INTEGER,
-  filas_escritas INTEGER, estado TEXT, error TEXT
+  filas_escritas INTEGER, estado TEXT, error TEXT, escrituras_d1 INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS source_health (

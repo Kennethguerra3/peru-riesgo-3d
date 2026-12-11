@@ -5,6 +5,7 @@ import re
 import sqlite3
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
@@ -22,14 +23,48 @@ _RUTA_ESQUEMA = Path(__file__).with_name("esquema.sql")
 
 @dataclass
 class ResultadoD1:
-    """Filas devueltas por una consulta y cantidad de filas que cambió."""
+    """Filas devueltas por una consulta, filas que cambió y filas que D1 cobra como escritas.
+
+    `escrituras` incluye las filas de índices (la clave primaria de texto y cada `CREATE INDEX`),
+    por eso suele ser mayor que `cambios`: es lo que consume la cuota diaria del plan gratis.
+    """
 
     filas: list[dict]
     cambios: int
+    escrituras: int = 0
 
 
 class BaseD1(Protocol):
     def consultar(self, sql: str, params: list | None = None) -> ResultadoD1: ...
+
+
+_RE_ESCRITURA = re.compile(r"^\s*(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|UPDATE|DELETE\s+FROM)\s+([A-Za-z_]\w*)", re.I)
+
+
+@lru_cache(maxsize=1)
+def _indices_por_tabla() -> dict[str, int]:
+    """Cantidad de índices de cada tabla del esquema, incluido el autoíndice de su clave primaria.
+
+    Se deriva de `esquema.sql` sobre una SQLite en memoria: una `INTEGER PRIMARY KEY` es el propio
+    rowid y no genera índice, y una clave de texto o compuesta sí. Así D1Local y el respaldo de D1Rest
+    comparten una sola fuente de verdad.
+    """
+    conn = sqlite3.connect(":memory:")
+    for sentencia in _sentencias_esquema():
+        conn.execute(sentencia)
+    tablas = [f[0] for f in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    return {t: len(conn.execute(f"PRAGMA index_list({t})").fetchall()) for t in tablas}
+
+
+def costo_por_fila(tabla: str) -> int:
+    """Escrituras que D1 cobra por cada fila nueva de la tabla: la fila más una por cada índice."""
+    return 1 + _indices_por_tabla().get(tabla, 0)
+
+
+def estimar_escrituras(sql: str, cambios: int) -> int:
+    """Estimación de las escrituras de D1: cambios x (1 + índices de la tabla). Sin tabla conocida, los cambios."""
+    coincidencia = _RE_ESCRITURA.match(sql)
+    return cambios * costo_por_fila(coincidencia.group(1)) if coincidencia else cambios
 
 
 def _param(valor: Any) -> Any:
@@ -56,11 +91,14 @@ class D1Rest:
         self._token = token
         self._cliente = cliente
         self._espera = espera
+        self.escrituras_d1 = 0  # acumulado de escrituras que D1 cobra en las consultas de este cliente
 
     def consultar(self, sql: str, params: list | None = None) -> ResultadoD1:
         for intento in range(1, self.INTENTOS + 1):
             try:
-                return self._una_vez(sql, params)
+                resultado = self._una_vez(sql, params)
+                self.escrituras_d1 += resultado.escrituras
+                return resultado
             except _ErrorReintentable as exc:
                 if intento == self.INTENTOS:
                     raise ErrorD1(str(exc)) from None
@@ -89,9 +127,14 @@ class D1Rest:
         primero = resultados[0] if resultados else {}
         if not primero.get("success", True):
             raise ErrorD1(limpiar_texto("D1 devolvió un resultado sin éxito"))
+        meta = primero.get("meta") or {}
+        cambios = int(meta.get("changes") or 0)
+        # `rows_written` es lo que cobra D1; si la respuesta no lo trae se estima con los índices.
+        escrituras = meta.get("rows_written")
         return ResultadoD1(
             filas=list(primero.get("results") or []),
-            cambios=int((primero.get("meta") or {}).get("changes") or 0),
+            cambios=cambios,
+            escrituras=int(escrituras) if escrituras is not None else estimar_escrituras(sql, cambios),
         )
 
 
@@ -101,6 +144,7 @@ class D1Local:
     def __init__(self, ruta: str = ":memory:"):
         self._conn = sqlite3.connect(ruta)
         self._conn.row_factory = sqlite3.Row
+        self.escrituras_d1 = 0  # acumulado de escrituras estimadas (ver `estimar_escrituras`)
 
     def consultar(self, sql: str, params: list | None = None) -> ResultadoD1:
         antes = self._conn.total_changes
@@ -110,7 +154,10 @@ class D1Local:
             self._conn.commit()
         except sqlite3.Error as exc:
             raise ErrorD1(limpiar_texto(f"Error de SQLite local: {exc}")) from None
-        return ResultadoD1(filas=filas, cambios=self._conn.total_changes - antes)
+        cambios = self._conn.total_changes - antes
+        escrituras = estimar_escrituras(sql, cambios)
+        self.escrituras_d1 += escrituras
+        return ResultadoD1(filas=filas, cambios=cambios, escrituras=escrituras)
 
 
 def _sentencias_esquema() -> list[str]:

@@ -218,8 +218,16 @@ def test_fuente_caida_deja_la_carga_en_fallo_de_fuente_sin_escribir():
 
 # ---------------------------------------------------------------- cupo diario
 def _gastar(d1, filas: int, inicio_utc: str, run_id: str) -> None:
-    d1.consultar("INSERT INTO etl_runs (run_id, grupo, fuente, inicio_utc, filas_escritas) VALUES (?, 'diario', 'S6', ?, ?)",
+    d1.consultar("INSERT INTO etl_runs (run_id, grupo, fuente, inicio_utc, escrituras_d1) VALUES (?, 'diario', 'S6', ?, ?)",
                  [run_id, inicio_utc, filas])
+
+
+def test_cupo_del_dia_resta_las_escrituras_de_d1_y_no_las_filas():
+    d1 = D1Local(":memory:")
+    aplicar_esquema(d1)
+    d1.consultar("INSERT INTO etl_runs (run_id, grupo, fuente, inicio_utc, filas_escritas, escrituras_d1)"
+                 " VALUES ('a', 'diario', 'S6', '2026-12-11T10:00:00Z', 100, 300)")
+    assert cupo_del_dia(d1, AHORA) == 90_000 - 300
 
 
 def test_cupo_del_dia_resta_lo_escrito_hoy_en_utc():
@@ -244,16 +252,18 @@ def test_cupo_del_dia_nunca_es_negativo():
 
 def test_carga_parcial_por_cupo_continua_al_dia_siguiente_sin_duplicar():
     ctx = _ctx()
-    _gastar(ctx.d1, 89_997, "2026-12-11T10:00:00Z", "gasto")   # quedan 3 filas de cupo
+    _gastar(ctx.d1, 89_995, "2026-12-11T10:00:00Z", "gasto")   # quedan 5 escrituras: 2 filas de staging
     assert ejecutar_carga("catalogo", ctx) == 0
     corrida = _corrida(ctx.d1, "S3")
-    assert corrida["filas_escritas"] == 3 and corrida["error"] == "parcial" and corrida["estado"] == "ok"
-    assert _n(ctx.d1, "stg_sismos_catalogo") == 3 and _n(ctx.d1, "fact_sismos") == 0
+    assert corrida["filas_escritas"] == 2 and corrida["error"] == "parcial" and corrida["estado"] == "ok"
+    assert corrida["escrituras_d1"] == 4 <= 5   # no pasa el cupo en escrituras reales
+    assert _n(ctx.d1, "stg_sismos_catalogo") == 2 and _n(ctx.d1, "fact_sismos") == 0
 
     ctx.ahora_utc = AHORA + timedelta(days=1)
     assert ejecutar_carga("catalogo", ctx) == 0
     corrida = _corrida(ctx.d1, "S3")
-    assert corrida["filas_escritas"] == 11 and corrida["error"] is None   # 4 de staging y 7 de hechos
+    assert corrida["filas_escritas"] == 12 and corrida["error"] is None   # 5 de staging y 7 de hechos
+    assert corrida["escrituras_d1"] == 5 * 2 + 7 * 3
     assert _n(ctx.d1, "stg_sismos_catalogo") == 7 and _n(ctx.d1, "fact_sismos") == 7
     assert ctx.d1.consultar("SELECT COUNT(DISTINCT sismo_id) AS n FROM fact_sismos").filas[0]["n"] == 7
 
@@ -272,15 +282,14 @@ def test_sin_cupo_no_escribe_nada_y_avisa_parcial():
 
 
 def test_extraer_con_cupo_recorta_el_ultimo_lote_y_lo_marca_parcial():
-    lotes = _lotes(_ctx(), cupo=7)
-    assert sum(len(l.filas) for l in lotes) == 7
+    lotes = _lotes(_ctx(), cupo=19)   # 5 filas de staging (10 escrituras) y solo 3 de hechos (9 de 15)
     assert [l.aviso for l in lotes] == [None, "parcial"]
     assert [l.tabla for l in lotes] == ["stg_sismos_catalogo", "fact_sismos"]
-    assert len(lotes[1].filas) == 2
+    assert [len(l.filas) for l in lotes] == [5, 3]
 
 
 def test_extraer_con_cupo_exacto_no_marca_parcial():
-    lotes = _lotes(_ctx(), cupo=14)
+    lotes = _lotes(_ctx(), cupo=7 * 2 + 7 * 3)
     assert sum(len(l.filas) for l in lotes) == 14 and all(l.aviso is None for l in lotes)
 
 
@@ -322,3 +331,22 @@ def test_main_rechaza_carga_desconocida_y_exige_los_secretos(monkeypatch, capsys
     monkeypatch.setattr(cargas_unicas, "secreto", lambda nombre: None)
     assert cargas_unicas.main(["--carga", "catalogo"]) == 2
     assert "Falta la variable de entorno" in capsys.readouterr().err
+
+
+def test_carga_con_cupo_que_alcanza_para_menos_filas_en_escrituras_reales_no_lo_pasa():
+    ctx = _ctx()
+    _gastar(ctx.d1, 89_980, "2026-12-11T10:00:00Z", "gasto")   # quedan 20 escrituras
+    antes = ctx.d1.escrituras_d1
+    assert ejecutar_carga("catalogo", ctx) == 0
+    corrida = _corrida(ctx.d1, "S3")
+    assert corrida["error"] == "parcial"
+    assert corrida["escrituras_d1"] <= 20 and ctx.d1.escrituras_d1 - antes >= corrida["escrituras_d1"]
+    assert corrida["filas_escritas"] == 5 + 3 and corrida["escrituras_d1"] == 5 * 2 + 3 * 3   # 19 de 20
+
+
+def test_la_salud_de_s3_no_vence_con_un_dato_historico():
+    ctx = _ctx()
+    assert ejecutar_carga("catalogo", ctx) == 0
+    salud = ctx.d1.consultar("SELECT * FROM source_health WHERE fuente = 'S3'").filas[0]
+    assert salud["fecha_ultimo_dato_utc"] == "2025-12-31T20:34:41Z"
+    assert salud["ultimo_exito_utc"] is not None and salud["desactualizada"] == 0

@@ -169,7 +169,7 @@ def test_d1rest_envia_peticion_y_lee_resultado():
             {"success": True, "meta": {"changes": 3}, "results": [{"x": 1}]}]})
 
     r = _rest(handler).consultar("SELECT ?", [1])
-    assert r == ResultadoD1(filas=[{"x": 1}], cambios=3)
+    assert r == ResultadoD1(filas=[{"x": 1}], cambios=3, escrituras=3)
     p = vistas[0]
     assert p.method == "POST"
     assert str(p.url) == "https://api.cloudflare.com/client/v4/accounts/cuenta-falsa/d1/database/base-falsa/query"
@@ -295,3 +295,48 @@ def test_d1rest_400_no_se_reintenta():
     with pytest.raises(ErrorD1):
         _rest_con_espera(handler, esperas).consultar("SELEC 1")
     assert len(llamadas) == 1 and esperas == []
+
+
+def _filas_sismo(n: int, tabla: str) -> Lote:
+    if tabla == "fact_sismos":
+        return Lote("t", tabla, ["sismo_id"], [{"sismo_id": f"s{i}", "mag": 5.0} for i in range(n)])
+    return Lote("t", tabla, ["codigo"], [{"codigo": f"c{i}", "mag": 5.0} for i in range(n)])
+
+
+def test_d1local_informa_las_escrituras_reales_con_los_indices(d1):
+    resultado = d1.consultar("INSERT INTO fact_sismos (sismo_id, mag) VALUES (?, ?), (?, ?)", ["a", 1.0, "b", 2.0])
+    assert (resultado.cambios, resultado.escrituras) == (2, 6)   # fila + autoíndice de la clave + idx de fecha
+    assert d1.escrituras_d1 == 6
+    resultado = d1.consultar("INSERT INTO stg_sismos_catalogo (codigo, mag) VALUES (?, ?)", ["a", 1.0])
+    assert (resultado.cambios, resultado.escrituras) == (1, 2)   # fila + autoíndice de la clave
+    assert d1.escrituras_d1 == 8
+    assert d1.consultar("SELECT 1").escrituras == 0
+
+
+@pytest.mark.parametrize("tabla,por_fila", [("fact_sismos", 3), ("stg_sismos_catalogo", 2)])
+def test_upsert_de_n_filas_nuevas_cuesta_n_por_escrituras_por_fila(d1, tabla, por_fila):
+    n = 12
+    assert upsert(d1, _filas_sismo(n, tabla)) == n   # upsert sigue devolviendo los cambios
+    assert d1.escrituras_d1 == n * por_fila
+    assert upsert(d1, _filas_sismo(n, tabla)) == 0
+    assert d1.escrituras_d1 == n * por_fila          # repetir no escribe
+
+
+def test_costo_por_fila_cuenta_el_autoindice_de_la_clave_pero_no_el_rowid():
+    from etl.load.d1 import costo_por_fila
+    assert (costo_por_fila("fact_sismos"), costo_por_fila("stg_sismos_catalogo"), costo_por_fila("fact_clima_enso")) == (3, 2, 2)
+    assert costo_por_fila("no_existe") == 1
+
+
+def test_d1rest_usa_rows_written_de_la_respuesta_y_si_falta_estima_con_los_indices():
+    def con(meta):
+        def handler(request):
+            return httpx.Response(200, json={"success": True, "errors": [], "messages": [], "result": [
+                {"success": True, "meta": meta, "results": []}]})
+        return handler
+
+    sql = "INSERT INTO fact_sismos (sismo_id) VALUES (?), (?)"
+    d1rest = _rest(con({"changes": 2, "rows_written": 11}))
+    assert d1rest.consultar(sql, ["a", "b"]).escrituras == 11 and d1rest.escrituras_d1 == 11
+    sin_dato = _rest(con({"changes": 2}))
+    assert sin_dato.consultar(sql, ["a", "b"]).escrituras == 6   # estimación: 2 x 3, no solo los cambios

@@ -26,15 +26,16 @@ from etl.sources import s3_catalogo
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
 GRUPO = "carga_unica"
-# El plan gratis de D1 admite 100 000 filas escritas por día; se deja margen para el resto de los grupos.
+# El plan gratis de D1 admite 100 000 filas escritas por día (cada índice cuenta como una escritura más);
+# se deja margen para el resto de los grupos.
 CUPO_DIARIO = 90_000
 
 
 def cupo_del_dia(d1: BaseD1, ahora_utc: datetime) -> int:
-    """Filas que aún se pueden escribir hoy: el cupo diario menos lo escrito en el día UTC de `ahora_utc`."""
+    """Escrituras de D1 que aún caben hoy: el cupo diario menos las del día UTC de `ahora_utc` (`etl_runs.escrituras_d1`)."""
     dia = datetime.strptime(texto_utc(ahora_utc)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
     escritas = d1.consultar(
-        "SELECT COALESCE(SUM(filas_escritas), 0) AS total FROM etl_runs WHERE inicio_utc >= ? AND inicio_utc < ?",
+        "SELECT COALESCE(SUM(escrituras_d1), 0) AS total FROM etl_runs WHERE inicio_utc >= ? AND inicio_utc < ?",
         [texto_utc(dia), texto_utc(dia + timedelta(days=1))]).filas[0]["total"]
     return max(0, CUPO_DIARIO - int(escritas))
 

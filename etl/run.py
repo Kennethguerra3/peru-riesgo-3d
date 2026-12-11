@@ -39,7 +39,8 @@ def _texto_error(texto: str) -> str:
 
 def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
     """Corre un paso y devuelve el resultado: estado, filas, error, fecha del dato y código de salida."""
-    res = {"estado": "ok", "leidas": 0, "escritas": 0, "error": None, "fecha": None, "codigo": 0}
+    res = {"estado": "ok", "leidas": 0, "escritas": 0, "error": None, "fecha": None, "codigo": 0, "escrituras_d1": 0}
+    antes = getattr(ctx.d1, "escrituras_d1", 0)
     try:
         lotes = extractor(ctx)
         avisos = []
@@ -66,6 +67,7 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
         res.update(estado="descuadre", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
     except Exception as exc:  # ErrorD1 o fallo no previsto: esta fuente queda en rojo, las demás siguen
         res.update(estado="error", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
+    res["escrituras_d1"] = getattr(ctx.d1, "escrituras_d1", 0) - antes
     return res
 
 
@@ -90,6 +92,7 @@ def ejecutar_grupo(grupo: str, ctx: Contexto, pasos: list[tuple[str, Extractor]]
                 "inicio_utc": texto_utc(inicio), "fin_utc": texto_utc(fin),
                 "filas_leidas": res["leidas"], "filas_escritas": res["escritas"],
                 "estado": res["estado"], "error": res["error"],
+                "escrituras_d1": res["escrituras_d1"],
             })
         except Exception as exc:
             codigo = 1

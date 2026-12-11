@@ -9,6 +9,8 @@ from etl.common.lote import Lote
 # Días sin dato nuevo a partir de los cuales una fuente se marca como desactualizada.
 UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 10}
 UMBRAL_POR_DEFECTO = 2
+# Fuentes de carga única: su dato es histórico y no vence (la Tarea 10 suma `dengue_hist`).
+SIN_VENCIMIENTO = frozenset({"S3"})
 
 
 def _utc(fecha: datetime) -> datetime:
@@ -38,7 +40,7 @@ def actualizar_salud(d1: BaseD1, fuente: str, exito: bool, ahora_utc: datetime,
         fecha_texto = previa[0]["fecha_ultimo_dato_utc"] if previa else None
 
     desactualizada = 0
-    if fecha_texto:
+    if fecha_texto and fuente not in SIN_VENCIMIENTO:
         fecha = datetime.strptime(fecha_texto, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         umbral = UMBRAL_DIAS.get(fuente, UMBRAL_POR_DEFECTO)
         desactualizada = int((_utc(ahora_utc) - fecha).total_seconds() > umbral * 86400)

@@ -19,6 +19,7 @@ from etl.common.contexto import Contexto
 from etl.common.errores import FuenteNoDisponible
 from etl.common.lote import Lote
 from etl.fase0_puente import analizar_csv, dkan, pedir
+from etl.load.d1 import costo_por_fila
 from etl.registro import texto_utc
 from etl.transform.sismos import SismoFuente, consolidar, leer_umbrales
 from etl.transform.ubigeo import indice_por_defecto
@@ -151,8 +152,8 @@ def lotes_del_catalogo(ctx: Contexto, contenido: bytes, cupo: int | None = None)
     """Lotes por año: primero `stg_sismos_catalogo` y luego `fact_sismos` de ese año.
 
     Solo se incluye lo que falta escribir (nuevo o cambiado), así una corrida repetida o una que
-    continúa una parcial no gasta cuota. Con `cupo` (filas que aún se pueden escribir hoy) el
-    último lote se recorta y queda con `aviso="parcial"`; la siguiente corrida sigue desde ahí.
+    continúa una parcial no gasta cuota. `cupo` se mide en escrituras de D1 (cada fila cuesta 1 más
+    una por índice de su tabla, ver `costo_por_fila`); con él el último lote se recorta y queda con `aviso="parcial"`; la siguiente corrida sigue desde ahí.
     """
     filas, descartadas = leer_catalogo(contenido)
     avisos = []
@@ -179,12 +180,13 @@ def lotes_del_catalogo(ctx: Contexto, contenido: bytes, cupo: int | None = None)
         ):
             if not pendientes:
                 continue
-            if restante is not None and len(pendientes) > restante:
+            costo = costo_por_fila(tabla)
+            if restante is not None and len(pendientes) * costo > restante:
                 parcial = True
-                pendientes = pendientes[:restante]
+                pendientes = pendientes[:restante // costo]
             if pendientes:
                 lotes.append(_lote(tabla, clave, pendientes))
-                restante = None if restante is None else restante - len(pendientes)
+                restante = None if restante is None else restante - len(pendientes) * costo
             if parcial:
                 break
         if parcial:

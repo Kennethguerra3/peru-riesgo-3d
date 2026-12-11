@@ -373,3 +373,10 @@ def test_cli_aplica_esquema_sin_sembrar_y_ejecuta(monkeypatch, grupo):
     d1 = creada["d1"]
     assert d1.consultar("SELECT COUNT(*) AS n FROM dim_nivel_alerta").filas == [{"n": 0}]
     assert d1.consultar("SELECT estado FROM etl_runs").filas == [{"estado": "ok"}]
+
+
+def test_fuentes_de_carga_unica_no_vencen(d1):
+    hace = AHORA - timedelta(days=400)
+    actualizar_salud(d1, "S3", True, AHORA, hace)
+    actualizar_salud(d1, "S1", True, AHORA, hace)
+    assert [_salud(d1, f)["desactualizada"] for f in ("S3", "S1")] == [0, 1]
