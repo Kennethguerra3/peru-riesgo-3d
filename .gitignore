@@ -6,3 +6,6 @@ __pycache__/
 
 # Descargas temporales del validador (archivos grandes, no se versionan)
 fase0/_descargas/
+
+# Descargas temporales del ETL (archivos grandes, no se versionan)
+etl/_descargas/
