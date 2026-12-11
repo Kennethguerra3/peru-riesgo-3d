@@ -1,8 +1,8 @@
-// Capa mínima de acceso a la base: D1 (pruebas y respaldo) o PostgreSQL (producción).
+// Capa mínima de acceso a la base: PostgreSQL (producción) o D1 local (solo pruebas).
 //
 // Las consultas se escriben una sola vez con marcadores `?`; la implementación de PostgreSQL los pasa a $1, $2...
 // Se usa PostgreSQL si existe env.HYPERDRIVE (cadena de Hyperdrive) o el secreto env.DATABASE_URL (conexión TCP
-// directa con TLS obligatorio); si no, D1 (env.DB). La conexión se abre en la primera consulta, así que un acierto
+// directa con TLS obligatorio); si no, la D1 local de las pruebas (env.DB). La conexión se abre en la primera consulta, así que un acierto
 // de caché no conecta, y se cierra al final de cada petición (ver index.ts).
 
 import type { Env } from "./tipos";
@@ -186,5 +186,6 @@ export function abrirBaseDatos(env: Env): BaseDatos {
   const hyperdrive = env.HYPERDRIVE?.connectionString;
   if (hyperdrive) return new BasePostgres(hyperdrive, false);
   if (env.DATABASE_URL) return new BasePostgres(env.DATABASE_URL, true);
-  return new BaseD1(env.DB);
+  if (env.DB) return new BaseD1(env.DB);
+  throw new Error("No hay base configurada: falta HYPERDRIVE o DATABASE_URL");
 }

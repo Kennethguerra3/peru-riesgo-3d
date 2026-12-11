@@ -24,11 +24,11 @@ SENAMHI ───────────► ETL en la PC del proyecto ───
 | --- | --- | --- |
 | ETL | Descarga cada fuente en su horario y escribe en PostgreSQL. Cada corrida queda en `etl_runs` y la salud de cada fuente en `source_health`. | [`etl/`](etl/README.md) |
 | SENAMHI en la PC | El servidor de SENAMHI no responde a GitHub Actions, así que sus avisos los trae una tarea programada de Windows. | `scripts/senamhi-pc.ps1` |
-| Base | PostgreSQL 18 en Railway, con un rol de escritura para el ETL y uno de solo lectura para la API. La API llega a ella por Cloudflare Hyperdrive. | `etl/load/esquema.sql` |
+| Base | PostgreSQL 18 en un proyecto propio de Railway (no comparte servidor con otras aplicaciones), con un rol de escritura para el ETL y uno de solo lectura para la API. La API llega a ella por Cloudflare Hyperdrive. | `etl/load/esquema.sql` |
 | API | Solo lectura (`/api/v1/...`), con caché, CORS restringido y límite de solicitudes. | `api/` |
 | Operación | Alertas como issues de GitHub, respaldo diario de la base con `pg_dump` y retención de 30 días. | [Manual de operación](docs/RUNBOOK.md) |
 
-El proyecto empezó con Cloudflare D1. El código todavía puede usarla: el ETL escribe en D1 si no existe `DATABASE_URL`, y la API la lee si no tiene Hyperdrive ni `DATABASE_URL`. En producción ya no se usa.
+El proyecto empezó con Cloudflare D1. Esa base se borró el 11/12/2026 tras la migración. La API solo usa D1 en local para sus pruebas; el ETL conserva el código de D1, pero sin `DATABASE_URL` no tiene a dónde escribir.
 
 La escena 3D y el tablero de Power BI no forman parte de este repositorio.
 
@@ -54,7 +54,7 @@ Solo se guardan los nombres; los valores nunca van al repositorio.
 | --- | --- | --- |
 | `DATABASE_URL` | secreto del repositorio en GitHub | cadena de conexión de PostgreSQL con el rol de escritura (ETL, alertas y respaldo) |
 | `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la misma cadena, para la tarea de SENAMHI |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | solo para volver a D1: el ETL los usa si no existe `DATABASE_URL` |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | ya no se usan: la base D1 se borró |
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
 | `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |
 | `GITHUB_TOKEN` | lo crea GitHub en cada corrida | crear, comentar y cerrar los issues de alerta |

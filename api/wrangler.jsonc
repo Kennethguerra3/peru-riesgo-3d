@@ -6,14 +6,6 @@
   "compatibility_date": "2026-12-01",
   // El driver de PostgreSQL (pg) necesita las API de Node.js.
   "compatibility_flags": ["nodejs_compat"],
-  // D1 queda mientras dure la migración: la usan las pruebas y es el respaldo si no hay PostgreSQL.
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "peru-riesgo",
-      "database_id": "f920eb88-307c-45f6-9996-2d94fa81ca3b"
-    }
-  ],
   // PostgreSQL: la API usa env.HYPERDRIVE si existe y, si no, el secreto DATABASE_URL
   // (`npx wrangler secret put DATABASE_URL`, rol de solo lectura).
   "hyperdrive": [
@@ -38,14 +30,14 @@
     "enabled": true
   },
   "env": {
-    // Solo para `npm test`: igual que producción pero sin Hyperdrive, para que las pruebas usen la D1 local.
+    // Solo para `npm test`: sin Hyperdrive y con una D1 que existe solo en local (no hay D1 en Cloudflare).
     // Estos bindings no se heredan de arriba: si cambian en producción, hay que repetirlos aquí.
     "pruebas": {
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "peru-riesgo",
-          "database_id": "f920eb88-307c-45f6-9996-2d94fa81ca3b"
+          "database_name": "peru-riesgo-pruebas",
+          "database_id": "00000000-0000-0000-0000-000000000000"
         }
       ],
       "ratelimits": [

@@ -64,7 +64,7 @@ npx wrangler deploy
 
 ### PostgreSQL
 
-La API lee PostgreSQL si tiene una de estas dos fuentes y, si no, D1 (`src/bd.ts`):
+La API lee PostgreSQL desde una de estas dos fuentes; la D1 local solo existe en las pruebas (`src/bd.ts`):
 
 1. El enlace `HYPERDRIVE` de `wrangler.jsonc`. Es el camino de producción: la configuración de Hyperdrive guarda la URL del rol de solo lectura y se conecta a Railway por su proxy TCP público.
 2. El secreto `DATABASE_URL`, con el rol de solo lectura: `npx wrangler secret put DATABASE_URL`. La conexión es TCP directa desde el Worker con TLS obligatorio (se ignora `sslmode` en la cadena). Con Railway esa conexión directa se corta en el saludo TLS, por eso producción usa Hyperdrive.

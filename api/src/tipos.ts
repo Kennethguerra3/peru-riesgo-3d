@@ -1,8 +1,8 @@
 // Tipos compartidos de la API.
 
 export interface Env {
-  // D1: la usan las pruebas y queda como respaldo mientras dure la migración.
-  DB: D1Database;
+  // D1 local: solo la usan las pruebas (entorno `pruebas`). En producción no existe.
+  DB?: D1Database;
   // PostgreSQL por Hyperdrive (enlace `hyperdrive` en wrangler.jsonc). Si existe, tiene prioridad.
   HYPERDRIVE?: Hyperdrive;
   // PostgreSQL por conexión TCP directa con TLS obligatorio. Es un secreto del Worker

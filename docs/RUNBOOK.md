@@ -76,8 +76,7 @@ gh workflow run etl-carga-unica.yml -f carga=verificar
 | `dengue_hist` | carga el histórico de dengue; se repite hasta que su fila en `etl_runs` ya no diga `parcial` |
 | `verificar` | no escribe nada; imprime duplicados y las últimas corridas de cada fuente |
 
-El orden para una base nueva es `esquema`, `ubigeo`, `catalogo` y `dengue_hist`. En PostgreSQL no hay límite diario de escrituras, así que todas pueden ir el mismo día. Si se vuelve a D1, `dengue_hist` va desde el segundo día por el límite de 100 000 escrituras diarias del plan gratis.
-
+El orden para una base nueva es `esquema`, `ubigeo`, `catalogo` y `dengue_hist`. En PostgreSQL no hay límite diario de escrituras, así que todas pueden ir el mismo día.
 ## 6. Cómo restaurar un respaldo
 
 Cada respaldo es un artefacto del workflow "Respaldo diario de la base", con nombre `respaldo-bd-<id de la corrida>`, y se guarda 30 días. Contiene un archivo `respaldo-pg-<fecha UTC>.sql.gz` con el SQL de `pg_dump` (sin dueños ni permisos).
@@ -113,7 +112,7 @@ Nunca se escribe el valor de una credencial en el repositorio, en un issue ni en
 | `DATABASE_URL` | secreto del repositorio en GitHub | cadena de conexión de PostgreSQL con el rol de escritura `peru_riesgo_etl` (ETL, alertas y respaldo) |
 | `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la misma cadena, para la tarea de SENAMHI |
 | Configuración de Hyperdrive | Cloudflare, enlazada en `api/wrangler.jsonc` (`HYPERDRIVE`) | conexión de la API con el rol de solo lectura `peru_riesgo_lector` |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | solo para volver a D1: el ETL los usa si no existe `DATABASE_URL` |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | ya no se usan: la base D1 se borró |
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
 | `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |
 | `GITHUB_TOKEN` | lo crea GitHub en cada corrida; no se guarda | permite al workflow de alertas crear, comentar y cerrar issues |

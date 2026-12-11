@@ -1,6 +1,6 @@
 # ETL de Perú riesgo 3D
 
-Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Perú, los limpia y los guarda en una base PostgreSQL (`etl/load/pg.py`). Si no existe `DATABASE_URL`, escribe en Cloudflare D1, la base con la que empezó el proyecto. Corre en GitHub Actions, en Python 3.12. Cada fuente se registra en `etl_runs` y su estado de salud en `source_health`.
+Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Perú, los limpia y los guarda en una base PostgreSQL (`etl/load/pg.py`). El código de Cloudflare D1, la base con la que empezó el proyecto, sigue en `etl/load/d1.py`, pero esa base se borró el 11/12/2026: `DATABASE_URL` es obligatoria. Corre en GitHub Actions, en Python 3.12. Cada fuente se registra en `etl_runs` y su estado de salud en `source_health`.
 
 Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos. Hay una excepción: el pronóstico de WeatherAPI (S12) no puede conservarse más de 24 horas por sus condiciones de uso, así que al empezar cada corrida borra las filas extraídas hace más de 24 horas, aunque la descarga falle o venga vacía.
 
@@ -78,9 +78,7 @@ Se guardan como secretos del repositorio en GitHub (Settings, Secrets and variab
 | `DATABASE_URL` | cadena de conexión de PostgreSQL con el rol de escritura. Si existe, el ETL escribe en PostgreSQL (`etl/load/pg.py`) y no pide las tres variables de Cloudflare | todos los workflows |
 | `WEATHERAPI_KEY` | clave de WeatherAPI | `etl-cada6h.yml` |
 | `OPENWEATHER_KEY` | clave de OpenWeather | `etl-cada6h.yml` |
-| `CLOUDFLARE_API_TOKEN` | token con permiso `D1:Edit` para escribir en D1 por HTTP | solo si no existe `DATABASE_URL` |
-| `CLOUDFLARE_ACCOUNT_ID` | cuenta de Cloudflare | solo si no existe `DATABASE_URL` |
-| `D1_DATABASE_ID` | identificador de la base D1 | solo si no existe `DATABASE_URL` |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | eran para escribir en D1 | ya no se usan: la base D1 se borró |
 
 No hay más variables que lea el código. Las fuentes sin clave (USGS, IGP, NOAA, INEI, entre otras) no necesitan ninguna.
 
