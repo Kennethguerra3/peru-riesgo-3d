@@ -111,3 +111,32 @@ def test_verificar_es_una_carga_aceptada(monkeypatch):
     monkeypatch.setattr(cargas_unicas, "crear_cliente", lambda: contextlib.nullcontext(None))
     assert cargas_unicas.main(["--carga", "verificar"]) == 0
     assert len(llamadas) == 1
+
+
+def _sismo_de(d1, sismo_id, fecha, fuente, id_fuente, lat=-12.0, lon=-77.0):
+    d1.consultar(f"INSERT INTO fact_sismos (sismo_id, fecha_utc, lat, lon, id_{fuente}) VALUES (?, ?, ?, ?, ?)",
+                 [sismo_id, fecha.strftime(FORMATO), lat, lon, id_fuente])
+
+
+def test_dos_replicas_de_la_misma_fuente_no_son_duplicados(d1):
+    """La consolidación nunca une dos ids distintos de una misma fuente (réplicas del IGP): no son un par."""
+    base = AHORA - timedelta(days=2)
+    _sismo_de(d1, "igp:2026-0100", base, "igp", "2026-0100")
+    _sismo_de(d1, "igp:2026-0101", base + timedelta(seconds=45), "igp", "2026-0101", lat=-12.2)   # unos 22 km
+    informe = verificar.construir(d1, AHORA)["pares_sismos_duplicados"]
+    assert informe == {"cantidad": 0, "ejemplos": []}
+
+
+def test_una_fila_con_dos_fuentes_y_otra_de_una_de_ellas_no_son_un_par(d1):
+    base = AHORA - timedelta(days=2)
+    _sismo_de(d1, "usgs:a", base, "usgs", "a")
+    d1.consultar("UPDATE fact_sismos SET id_igp = 'x' WHERE sismo_id = 'usgs:a'")
+    _sismo_de(d1, "igp:y", base + timedelta(seconds=20), "igp", "y")
+    assert verificar.construir(d1, AHORA)["pares_sismos_duplicados"]["cantidad"] == 0
+
+
+def test_fuentes_distintas_cercanas_siguen_contando_como_par(d1):
+    base = AHORA - timedelta(days=2)
+    _sismo_de(d1, "usgs:a", base, "usgs", "a")
+    _sismo_de(d1, "igp:a", base + timedelta(seconds=45), "igp", "a", lat=-12.2)
+    assert verificar.construir(d1, AHORA)["pares_sismos_duplicados"]["cantidad"] == 1

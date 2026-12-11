@@ -2,7 +2,8 @@
 
 Solo lee D1 (no escribe) e imprime un JSON con tres comprobaciones:
 - `pares_sismos_duplicados`: pares de `fact_sismos` de los últimos 30 días que cumplen la regla de unión de
-  la consolidación (60 s y 50 km). Se espera 0.
+  la consolidación (60 s y 50 km) y no comparten fuente (dos ids de una misma fuente, como las réplicas del
+  IGP, no se unen nunca y no cuentan). Se espera 0.
 - `claves_duplicadas`: por tabla, cuántas claves aparecen más de una vez (la clave sale del esquema). Se espera 0.
 - `ultimas_corridas`: las últimas 3 corridas de cada fuente de cada grupo de `etl_runs`, con su estado.
 
@@ -44,10 +45,19 @@ def _claves_por_tabla() -> dict[str, list[str]]:
     return claves
 
 
+def _fuentes(fila: dict) -> set[str]:
+    """Fuentes que aportan a la fila: las de sus columnas `id_*` y la del prefijo de `sismo_id`."""
+    fuentes = {f for f in ("usgs", "igp", "catalogo") if fila.get(f"id_{f}") is not None}
+    prefijo = str(fila["sismo_id"]).split(":", 1)[0]
+    if prefijo in ("usgs", "igp", "catalogo"):
+        fuentes.add(prefijo)
+    return fuentes
+
+
 def pares_sismos_duplicados(d1: BaseD1, ahora_utc: datetime) -> dict:
     """Pares de `fact_sismos` de los últimos 30 días que la consolidación habría unido en una sola fila."""
     desde = texto_utc(ahora_utc - timedelta(days=DIAS_VENTANA))
-    filas = d1.consultar("SELECT sismo_id, fecha_utc, lat, lon FROM fact_sismos WHERE fecha_utc >= ? "
+    filas = d1.consultar("SELECT sismo_id, fecha_utc, lat, lon, id_usgs, id_igp, id_catalogo FROM fact_sismos WHERE fecha_utc >= ? "
                          "AND lat IS NOT NULL AND lon IS NOT NULL ORDER BY fecha_utc, sismo_id", [desde]).filas
     pares: list[list[str]] = []
     for i, a in enumerate(filas):
@@ -56,6 +66,8 @@ def pares_sismos_duplicados(d1: BaseD1, ahora_utc: datetime) -> dict:
             hora_b = _leer_fecha(b["fecha_utc"])
             if (hora_b - hora_a).total_seconds() > VENTANA_SEGUNDOS + 1:   # ordenadas por fecha: más allá ya no hay candidatos
                 break
+            if _fuentes(a) & _fuentes(b):   # la consolidación nunca une dos ids de una misma fuente (réplicas)
+                continue
             registro = SismoFuente("usgs", b["sismo_id"], hora_b, b["lat"], b["lon"], None, None, None)
             if _costo_union(a, registro) is not None:
                 pares.append([a["sismo_id"], b["sismo_id"]])
