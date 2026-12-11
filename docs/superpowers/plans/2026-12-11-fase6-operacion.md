@@ -10,7 +10,7 @@
 - Textos en español, con tildes. Horas en hora de Lima.
 - Python 3.12, pruebas con `pytest` como el resto de `etl/` (`.venv/Scripts/python -m pytest -q` en Windows). TDD.
 - Las lecturas de D1 no deben pasar de unas pocas miles de filas por corrida; las escrituras, de 100 por corrida.
-- Autor de commits exacto, sin Co-Authored-By ni menciones a herramientas de IA: `git -c user.name="Kenneth Guerra" -c user.email="17958776+Kennethguerra3@users.noreply.github.com" commit -m "Fase 6: <qué>"`.
+- Commits con el autor configurado del proyecto, sin Co-Authored-By ni menciones a herramientas de IA, con mensajes del tipo `Fase 6: <qué>`.
 - No modificar `api/`, `web/`, `powerbi/` ni `fase0/`.
 
 ## 1. Alertas (`etl/alertas.py` y `.github/workflows/alertas.yml`)
