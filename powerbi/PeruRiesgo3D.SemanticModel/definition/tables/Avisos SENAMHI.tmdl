@@ -1,0 +1,90 @@
+/// Avisos meteorológicos de SENAMHI con su vigencia.
+table 'Avisos SENAMHI'
+	lineageTag: 1930ce81-4a97-538a-8f47-1b41f27d88bd
+
+	column 'Año'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a2b6556e-25af-5a6b-9e1a-db50f903a9cd
+		summarizeBy: none
+		sourceColumn: Año
+
+	column 'Número de aviso'
+		dataType: int64
+		formatString: 0
+		lineageTag: 99f0ec55-e9b9-56d5-8ada-6e160b3447fd
+		summarizeBy: none
+		sourceColumn: Número de aviso
+
+	column 'Título'
+		dataType: string
+		lineageTag: 1edf84c3-d7a9-54a1-8a22-348d09402f84
+		summarizeBy: none
+		sourceColumn: Título
+
+	column Nivel
+		dataType: string
+		lineageTag: 6139f739-420d-5636-a751-c2533f377156
+		summarizeBy: none
+		sourceColumn: Nivel
+
+	column 'Inicio (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 08e3bf7b-8946-551a-85c3-8fc73ab7c02c
+		summarizeBy: none
+		sourceColumn: Inicio (UTC)
+
+	column 'Fin (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 1d1a99b7-c097-591a-a1db-26d86def44c8
+		summarizeBy: none
+		sourceColumn: Fin (UTC)
+
+	column Enlace
+		dataType: string
+		dataCategory: WebUrl
+		lineageTag: 2649dfe1-a054-5dc0-95a6-993fa725c66a
+		summarizeBy: none
+		sourceColumn: Enlace
+
+	column 'Inicio (hora de Lima)'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 9d9d3644-2030-51ae-9d4d-e31597637e7c
+		summarizeBy: none
+		sourceColumn: Inicio (hora de Lima)
+
+	column 'Fin (hora de Lima)'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: bfbb93ab-3bb0-549b-b55a-18cf30dd56a8
+		summarizeBy: none
+		sourceColumn: Fin (hora de Lima)
+
+	column 'Clave aviso'
+		dataType: string
+		isHidden
+		lineageTag: 48870324-b2de-511d-a9b8-962a4549b45c
+		summarizeBy: none
+		sourceColumn: Clave aviso
+
+	partition 'Avisos SENAMHI' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("avisos_senamhi"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"anio", Int64.Type}, {"nro_aviso", Int64.Type}, {"titulo", type text}, {"nivel", type text}, {"url", type text}}, "en-US"),
+				    FechasUtc = Table.TransformColumns(Tipos, {{"inicio_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}, {"fin_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}}),
+				    Paso1 = Table.AddColumn(FechasUtc, "Inicio (hora de Lima)", each if [inicio_utc] = null then null else [inicio_utc] - #duration(0, 5, 0, 0), type datetime),
+				    Paso2 = Table.AddColumn(Paso1, "Fin (hora de Lima)", each if [fin_utc] = null then null else [fin_utc] - #duration(0, 5, 0, 0), type datetime),
+				    Paso3 = Table.AddColumn(Paso2, "Clave aviso", each Text.From([anio]) & "-" & Text.From([nro_aviso]), type text),
+				    Nombres = Table.RenameColumns(Paso3, {{"anio", "Año"}, {"nro_aviso", "Número de aviso"}, {"titulo", "Título"}, {"nivel", "Nivel"}, {"inicio_utc", "Inicio (UTC)"}, {"fin_utc", "Fin (UTC)"}, {"url", "Enlace"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table

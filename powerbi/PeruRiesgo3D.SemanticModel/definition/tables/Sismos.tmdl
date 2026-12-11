@@ -1,0 +1,184 @@
+/// Sismos consolidados de USGS, IGP y el catálogo sísmico del IGP, uno por fila. El tablero usa solo los de la zona Perú (territorio y 200 millas aproximadas).
+table Sismos
+	lineageTag: 3addae67-a861-5685-9761-d78a4e94d308
+
+	/// Identificador del sismo en la base del proyecto (fuente:código).
+	column 'ID sismo'
+		dataType: string
+		isHidden
+		lineageTag: 590fb2ee-9b62-5e76-8d67-b028311d8f7d
+		summarizeBy: none
+		sourceColumn: ID sismo
+
+	/// Fecha y hora del sismo en UTC.
+	column 'Fecha y hora UTC'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: befe991a-b057-562b-bf53-2a95a984ed64
+		summarizeBy: none
+		sourceColumn: Fecha y hora UTC
+
+	/// Fecha y hora del sismo en hora de Lima (UTC-5).
+	column 'Fecha y hora de Lima'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 61b07e2a-4296-55af-9ed4-de5c95ddf4bb
+		summarizeBy: none
+		sourceColumn: Fecha y hora de Lima
+
+	/// Día del sismo en hora de Lima; une la tabla con Calendario.
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 89dc9f70-0eb1-5ec7-937c-f1cb9033b50e
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	column Latitud
+		dataType: double
+		formatString: 0.000
+		dataCategory: Latitude
+		lineageTag: 0e3747e2-ad22-5fb1-b0e6-2c482c5a40a8
+		summarizeBy: none
+		sourceColumn: Latitud
+
+	column Longitud
+		dataType: double
+		formatString: 0.000
+		dataCategory: Longitude
+		lineageTag: 4fc17d7e-c96e-5cba-b796-9167045dcf19
+		summarizeBy: none
+		sourceColumn: Longitud
+
+	column 'Profundidad (km)'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 9e2b9fb3-72dd-51b0-b28d-39f7950f9973
+		summarizeBy: none
+		sourceColumn: Profundidad (km)
+
+	column Magnitud
+		dataType: double
+		formatString: 0.0
+		lineageTag: be10706c-24a8-5073-bf35-934af406fe32
+		summarizeBy: none
+		sourceColumn: Magnitud
+
+	/// Catálogo del que sale el dato: usgs, igp o catalogo.
+	column 'Fuente oficial'
+		dataType: string
+		lineageTag: 93dcf3ed-beb8-5b66-a9b1-304df6613275
+		summarizeBy: none
+		sourceColumn: Fuente oficial
+
+	column 'ID USGS'
+		dataType: string
+		isHidden
+		lineageTag: dae551d4-88b6-554f-8a17-843d2d637e4c
+		summarizeBy: none
+		sourceColumn: ID USGS
+
+	column 'ID IGP'
+		dataType: string
+		isHidden
+		lineageTag: 615bd39b-62b9-5d59-944c-7d7554421620
+		summarizeBy: none
+		sourceColumn: ID IGP
+
+	column 'ID catálogo'
+		dataType: string
+		isHidden
+		lineageTag: c79985e5-3a57-5d32-af17-11a3d11a3c7f
+		summarizeBy: none
+		sourceColumn: ID catálogo
+
+	/// Distrito donde cae el sismo o, si está en el mar, el distrito más cercano.
+	column Ubigeo
+		dataType: string
+		isHidden
+		lineageTag: 5b5cfd9f-a60d-5449-93de-b859ac672a18
+		summarizeBy: none
+		sourceColumn: Ubigeo
+
+	/// 1 si el epicentro está en el mar dentro de la zona de 200 millas.
+	column 'En el mar'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6a2a4c2e-5f5d-517f-a631-14d0566a3869
+		summarizeBy: none
+		sourceColumn: En el mar
+
+	/// 1 si el epicentro está en el territorio o en la zona de 200 millas aproximada.
+	column 'Zona Perú'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e44a19a6-2380-5310-8a00-4f9ad7b0f217
+		summarizeBy: none
+		sourceColumn: Zona Perú
+
+	column 'Clave nivel de alerta'
+		dataType: string
+		isHidden
+		lineageTag: 2bfff73c-bac7-51cb-aff8-cd875bcb7b89
+		summarizeBy: none
+		sourceColumn: Clave nivel de alerta
+
+	column 'Enlace a la fuente'
+		dataType: string
+		dataCategory: WebUrl
+		lineageTag: ccd93d81-395c-58e9-bf7a-c306c73ce4bc
+		summarizeBy: none
+		sourceColumn: Enlace a la fuente
+
+	column 'Actualizado UTC'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: be6f49aa-f18b-5c06-b481-9d5791d2ef9b
+		summarizeBy: none
+		sourceColumn: Actualizado UTC
+
+	/// Verdadero en los 10 sismos más recientes de la zona Perú, calculado al actualizar el modelo.
+	column 'Entre los 10 más recientes'
+		dataType: boolean
+		isHidden
+		lineageTag: 24c2127f-00a2-5dea-9241-b246038887db
+		summarizeBy: none
+		sourceColumn: Entre los 10 más recientes
+
+	/// Distrito, provincia y departamento del sismo, o "En el mar frente a ..." si el epicentro está en el mar.
+	column Lugar =
+			VAR distrito = RELATED(Ubigeo[Distrito])
+			VAR provincia = RELATED(Ubigeo[Provincia])
+			VAR departamento = RELATED(Ubigeo[Departamento])
+			VAR texto = distrito & ", " & provincia & ", " & departamento
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(distrito), IF(Sismos[Zona Perú] = 1, "Sin distrito asignado", "Fuera de la zona de 200 millas"),
+			        Sismos[En el mar] = 1, "En el mar frente a " & texto,
+			        texto
+			    )
+		dataType: string
+		lineageTag: 6119f858-3e20-5f60-a3d4-f7c7ccde6cda
+		summarizeBy: none
+
+	partition Sismos = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("sismos"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"sismo_id", type text}, {"lat", type number}, {"lon", type number}, {"prof_km", type number}, {"mag", type number}, {"fuente_oficial", type text}, {"id_usgs", type text}, {"id_igp", type text}, {"id_catalogo", type text}, {"ubigeo", type text}, {"en_mar", Int64.Type}, {"zona_peru", Int64.Type}, {"nivel_alerta", type text}, {"url_fuente", type text}}, "en-US"),
+				    FechasUtc = Table.TransformColumns(Tipos, {{"fecha_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}, {"actualizado_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}}),
+				    Paso1 = Table.AddColumn(FechasUtc, "Fecha y hora de Lima", each if [fecha_lima] <> null then DateTimeZone.RemoveZone(DateTimeZone.FromText([fecha_lima])) else if [fecha_utc] <> null then [fecha_utc] - #duration(0, 5, 0, 0) else null, type datetime),
+				    Paso2 = Table.AddColumn(Paso1, "Fecha", each if [Fecha y hora de Lima] = null then null else DateTime.Date([Fecha y hora de Lima]), type date),
+				    Paso3 = let Recientes = List.Buffer(Table.FirstN(Table.Sort(Table.SelectRows(Paso2, each [zona_peru] = 1 and [fecha_utc] <> null), {{"fecha_utc", Order.Descending}, {"sismo_id", Order.Descending}}), 10)[sismo_id]) in Table.AddColumn(Paso2, "Entre los 10 más recientes", each List.Contains(Recientes, [sismo_id]), type logical),
+				    Paso4 = Table.RemoveColumns(Paso3, {"fecha_lima"}),
+				    Nombres = Table.RenameColumns(Paso4, {{"sismo_id", "ID sismo"}, {"fecha_utc", "Fecha y hora UTC"}, {"lat", "Latitud"}, {"lon", "Longitud"}, {"prof_km", "Profundidad (km)"}, {"mag", "Magnitud"}, {"fuente_oficial", "Fuente oficial"}, {"id_usgs", "ID USGS"}, {"id_igp", "ID IGP"}, {"id_catalogo", "ID catálogo"}, {"ubigeo", "Ubigeo"}, {"en_mar", "En el mar"}, {"zona_peru", "Zona Perú"}, {"nivel_alerta", "Clave nivel de alerta"}, {"url_fuente", "Enlace a la fuente"}, {"actualizado_utc", "Actualizado UTC"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table

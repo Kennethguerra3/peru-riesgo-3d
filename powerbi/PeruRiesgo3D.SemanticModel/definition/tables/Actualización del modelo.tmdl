@@ -1,0 +1,22 @@
+/// Hora UTC en que se actualizó el modelo por última vez.
+table 'Actualización del modelo'
+	isHidden
+	lineageTag: 6ccd82db-1533-53ae-a5e3-5948c9e9087b
+
+	column 'Fecha y hora UTC'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 324d1297-0033-5c60-971d-d216faacdbfc
+		summarizeBy: none
+		sourceColumn: Fecha y hora UTC
+
+	partition 'Actualización del modelo' = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [#"Fecha y hora UTC" = datetime], {{DateTimeZone.RemoveZone(DateTimeZone.UtcNow())}})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table

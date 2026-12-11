@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PeruRiesgo3D"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7b1a0051-3a9d-56d8-8ceb-78097b8a7e64"
+  }
+}

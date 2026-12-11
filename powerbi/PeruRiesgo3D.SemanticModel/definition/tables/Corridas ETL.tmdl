@@ -1,0 +1,102 @@
+/// Corridas del ETL de los últimos 30 días, una por fuente y corrida.
+table 'Corridas ETL'
+	lineageTag: 2896dd77-17bd-5864-9707-0413d04d9cc3
+
+	column 'ID de corrida'
+		dataType: string
+		isHidden
+		lineageTag: 18938f84-d203-5298-b123-b203eb8e73f3
+		summarizeBy: none
+		sourceColumn: ID de corrida
+
+	column Grupo
+		dataType: string
+		lineageTag: 449cad5c-0aa0-5338-a923-2e3c5fd7e0ff
+		summarizeBy: none
+		sourceColumn: Grupo
+
+	column 'Código fuente'
+		dataType: string
+		lineageTag: f93615ba-78d5-55c5-a85a-f410e51f327e
+		summarizeBy: none
+		sourceColumn: Código fuente
+
+	column 'Inicio (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 1158f62d-2aa8-5e45-a6db-ed5f6859d31d
+		summarizeBy: none
+		sourceColumn: Inicio (UTC)
+
+	column 'Fin (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: d8c136bb-50bf-5bad-b20b-1c3a4e156799
+		summarizeBy: none
+		sourceColumn: Fin (UTC)
+
+	column 'Filas leídas'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 36d265c5-a95e-58e3-b6e6-a88b5dba881d
+		summarizeBy: none
+		sourceColumn: Filas leídas
+
+	column 'Filas escritas'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c0c626ba-7dca-5b6d-86af-18da870f1d7d
+		summarizeBy: none
+		sourceColumn: Filas escritas
+
+	column Estado
+		dataType: string
+		lineageTag: fd9eceed-00c1-5d89-9850-c1ab5c210dce
+		summarizeBy: none
+		sourceColumn: Estado
+
+	/// Mensaje de error de la corrida. Oculto: no se muestra en la página pública.
+	column Error
+		dataType: string
+		isHidden
+		lineageTag: 82837664-c952-506a-8354-8a8aaed6a056
+		summarizeBy: none
+		sourceColumn: Error
+
+	column 'Escrituras en D1'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 85889d5c-0a1e-5b19-9b3c-3aafffbcaca1
+		summarizeBy: none
+		sourceColumn: Escrituras en D1
+
+	column 'Inicio (hora de Lima)'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 975b38bf-f0dd-5dd5-b6ec-e590c69029c1
+		summarizeBy: none
+		sourceColumn: Inicio (hora de Lima)
+
+	column 'Fin (hora de Lima)'
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 712f9c68-55db-5f07-ae2f-e70ecc0bf481
+		summarizeBy: none
+		sourceColumn: Fin (hora de Lima)
+
+	partition 'Corridas ETL' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("etl_runs"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"run_id", type text}, {"grupo", type text}, {"fuente", type text}, {"filas_leidas", Int64.Type}, {"filas_escritas", Int64.Type}, {"estado", type text}, {"error", type text}, {"escrituras_d1", Int64.Type}}, "en-US"),
+				    FechasUtc = Table.TransformColumns(Tipos, {{"inicio_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}, {"fin_utc", each if _ = null then null else DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.FromText(_))), type datetime}}),
+				    Paso1 = Table.AddColumn(FechasUtc, "Inicio (hora de Lima)", each if [inicio_utc] = null then null else [inicio_utc] - #duration(0, 5, 0, 0), type datetime),
+				    Paso2 = Table.AddColumn(Paso1, "Fin (hora de Lima)", each if [fin_utc] = null then null else [fin_utc] - #duration(0, 5, 0, 0), type datetime),
+				    Nombres = Table.RenameColumns(Paso2, {{"run_id", "ID de corrida"}, {"grupo", "Grupo"}, {"fuente", "Código fuente"}, {"inicio_utc", "Inicio (UTC)"}, {"fin_utc", "Fin (UTC)"}, {"filas_leidas", "Filas leídas"}, {"filas_escritas", "Filas escritas"}, {"estado", "Estado"}, {"error", "Error"}, {"escrituras_d1", "Escrituras en D1"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table

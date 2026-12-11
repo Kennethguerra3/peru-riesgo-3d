@@ -1,0 +1,66 @@
+/// Índices mensuales de El Niño: ICEN (IGP), RONI y Rnino34 (NOAA CPC).
+table 'Índices ENSO'
+	lineageTag: 334dfe84-ec53-5852-a07c-70ab1142d2df
+
+	column 'Índice'
+		dataType: string
+		lineageTag: d05309ae-4938-5c83-8e77-92c61e447d52
+		summarizeBy: none
+		sourceColumn: Índice
+
+	column 'Año'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f15514a-fe02-5707-8706-50d780e13541
+		summarizeBy: none
+		sourceColumn: Año
+
+	/// Mes con dos dígitos o temporada de tres letras (RONI).
+	column Periodo
+		dataType: string
+		lineageTag: 74c70023-e287-53f0-9a63-202158c9df62
+		summarizeBy: none
+		sourceColumn: Periodo
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: cbf9cbe2-da30-57ec-aaf8-72169430cc47
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column Valor
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3961d056-3466-56b8-9926-6298116ea77b
+		summarizeBy: none
+		sourceColumn: Valor
+
+	column 'Origen del dato'
+		dataType: string
+		isHidden
+		lineageTag: 9ec03a28-a640-52fd-b740-f2ca01615ff0
+		summarizeBy: none
+		sourceColumn: Origen del dato
+
+	/// Primer día del mes del índice; une la tabla con Calendario.
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: fa9200b7-ff1d-5890-8087-418d677367a3
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	partition 'Índices ENSO' = m
+		mode: import
+		source =
+				let
+				    Origen = LeerTabla("clima_enso"),
+				    Tipos = Table.TransformColumnTypes(Origen, {{"indice", type text}, {"anio", Int64.Type}, {"periodo", type text}, {"mes", Int64.Type}, {"valor", type number}, {"fuente", type text}}, "en-US"),
+				    Paso1 = Table.AddColumn(Tipos, "Fecha", each if [anio] = null or [mes] = null then null else #date([anio], [mes], 1), type date),
+				    Nombres = Table.RenameColumns(Paso1, {{"indice", "Índice"}, {"anio", "Año"}, {"periodo", "Periodo"}, {"mes", "Mes"}, {"valor", "Valor"}, {"fuente", "Origen del dato"}})
+				in
+				    Nombres
+
+	annotation PBI_ResultType = Table
