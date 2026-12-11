@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner.jpeg" alt="Fondo abstracto de curvas de relieve y ondas luminosas en azul y lavanda" width="100%">
+  <img src="docs/img/banner.jpeg" alt="Perú riesgo 3D: sismos y El Niño en el Perú, con datos abiertos de sismos, El Niño, lluvia y dengue" width="100%">
 </p>
 
 # Perú riesgo 3D
