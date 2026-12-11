@@ -6,7 +6,13 @@ const archivos = import.meta.glob("../src/**/*", { query: "?raw", import: "defau
   string
 >;
 
-const PALABRAS_DE_ESCRITURA = ["INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "CREATE", "REPLACE"];
+// Formas de SQL que escriben o tocan la base, sin distinguir mayúsculas. No confunde el .replace( de JavaScript.
+const SQL_DE_ESCRITURA =
+  /\b(insert\s+into|update\s+\w+\s+set|delete\s+from|drop\s+|alter\s+table|create\s+|replace\s+into|pragma\s+|attach\s+)/i;
+
+function buscarEscritura(texto: string): string | null {
+  return SQL_DE_ESCRITURA.exec(texto)?.[0] ?? null;
+}
 
 describe("módulo principal", () => {
   it("solo exporta default: workerd rechaza otras exportaciones que no sean manejadores", async () => {
@@ -25,11 +31,27 @@ describe("solo lectura", () => {
     expect(nombres.length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(PALABRAS_DE_ESCRITURA)("ningún archivo de src/ contiene %s", (palabra) => {
-    const patron = new RegExp(`\\b${palabra}\\b`);
-    const conPalabra = Object.entries(archivos)
-      .filter(([, texto]) => patron.test(texto))
-      .map(([nombre]) => nombre);
-    expect(conPalabra).toEqual([]);
+  it.each([
+    ["insert into t values (1)", true],
+    ["DELETE FROM fact_sismos", true],
+    ["Update dim_fuente Set nombre = 'x'", true],
+    ["drop table x", true],
+    ["Create Index i ON t (c)", true],
+    ["REPLACE INTO t VALUES (1)", true],
+    ["pragma table_info(t)", true],
+    ["attach database 'x' AS y", true],
+    ["alter table t add c", true],
+    ["texto.replace(/a/g, 'b')", false],
+    ['valor.replaceAll(\'"\', \'""\')', false],
+    ["SELECT * FROM fact_sismos WHERE mag >= ?", false],
+  ])("el detector clasifica %j como escritura: %s", (texto, esperado) => {
+    expect(buscarEscritura(texto) !== null).toBe(esperado);
+  });
+
+  it("ningún archivo de src/ contiene SQL de escritura", () => {
+    const hallazgos = Object.entries(archivos)
+      .map(([nombre, texto]) => [nombre, buscarEscritura(texto)] as const)
+      .filter(([, hallazgo]) => hallazgo !== null);
+    expect(hallazgos).toEqual([]);
   });
 });
