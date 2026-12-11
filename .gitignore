@@ -9,3 +9,6 @@ fase0/_descargas/
 
 # Descargas temporales del ETL (archivos grandes, no se versionan)
 etl/_descargas/
+
+# Registros locales de la tarea programada de SENAMHI en la PC
+etl/_registros/

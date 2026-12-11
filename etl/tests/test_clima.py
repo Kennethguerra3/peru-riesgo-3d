@@ -406,15 +406,35 @@ def test_error_de_la_fuente_llega_a_etl_runs_sin_la_clave(fuente, extractor, var
 
 
 # ---- grupo, salud, flujo de trabajo y semillas
-def test_grupo_cada6h_corre_s12_s14_y_s13_en_ese_orden():
-    assert [n for n, _ in run.GRUPOS["cada6h"]] == ["S12", "S14", "S13"]
+def test_grupo_cada6h_corre_s12_y_s14_en_ese_orden():
+    assert [n for n, _ in run.GRUPOS["cada6h"]] == ["S12", "S14"]
     ctx = _ctx(_cliente())
     assert run.ejecutar_grupo("cada6h", ctx) == 0
     estados = {f["fuente"]: f["estado"] for f in _filas(ctx.d1, "etl_runs")}
-    assert estados == {"S12": "ok", "S14": "ok", "S13": "ok"}
+    assert estados == {"S12": "ok", "S14": "ok"}
     salud = {f["fuente"]: f for f in _filas(ctx.d1, "source_health")}
     assert all(s["estado"] == "ok" and s["desactualizada"] == 0 for s in salud.values())
     assert salud["S12"]["fecha_ultimo_dato_utc"] == "2026-12-11T15:00:00Z"
+
+
+def test_s13_solo_corre_en_el_grupo_de_la_pc():
+    """GitHub no llega a SENAMHI: S13 va en `senamhi_pc` y en ningún grupo de GitHub Actions."""
+    assert [n for n, _ in run.GRUPOS["senamhi_pc"]] == ["S13"]
+    assert all("S13" not in [n for n, _ in pasos] for g, pasos in run.GRUPOS.items() if g != "senamhi_pc")
+    ctx = _ctx(_cliente())
+    assert run.ejecutar_grupo("senamhi_pc", ctx) == 0
+    corrida = _corrida(ctx.d1, "S13")
+    assert corrida["estado"] == "ok" and corrida["grupo"] == "senamhi_pc"
+    for yml in (RAIZ / ".github" / "workflows").glob("*.yml"):
+        assert "senamhi_pc" not in yml.read_text(encoding="utf-8")
+
+
+def test_script_de_la_pc_corre_el_grupo_sin_claves_en_el_texto():
+    texto = (RAIZ / "scripts" / "senamhi-pc.ps1").read_text(encoding="utf-8")
+    assert "-m etl.run --grupo senamhi_pc" in texto
+    for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN"):
+        assert secreto in texto  # solo el nombre: el valor vive en las variables de usuario de Windows
+    assert "cfat_" not in texto and "Bearer" not in texto
 
 
 def test_workflow_cada6h():

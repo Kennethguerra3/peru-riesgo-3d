@@ -22,8 +22,11 @@ from etl.sources.s11_limites import extraer_dim_ubigeo
 # Los pasos de un grupo corren en el orden de la lista.
 GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
     "sismos": [("S1", s1_usgs.extraer), ("S2", s2_igp.extraer), ("SISMOS", sismos.extraer)],
-    "cada6h": [("S12", pronostico.extraer_weatherapi), ("S14", pronostico.extraer_openweather),
-               ("S13", s13_senamhi.extraer)],
+    "cada6h": [("S12", pronostico.extraer_weatherapi), ("S14", pronostico.extraer_openweather)],
+    # SENAMHI no responde desde los servidores de GitHub (ConnectTimeout en todas las corridas del
+    # 2026-12-11) y sí desde una conexión en el Perú: este grupo lo corre una tarea programada de
+    # Windows (scripts/senamhi-pc.ps1), no GitHub Actions.
+    "senamhi_pc": [("S13", s13_senamhi.extraer)],
     "cada12h": [("S8", s8_enfen.extraer)],
     "diario": [("S6", s6_icen.extraer), ("S7", s7_noaa.extraer), ("S15", s15_dengue.extraer),
                ("S16", s16_dhn.extraer)],
