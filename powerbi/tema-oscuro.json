@@ -1,35 +1,35 @@
 {
   "name": "Perú riesgo 3D (oscuro)",
   "dataColors": [
-    "#5FA8D3",
-    "#E0B13A",
+    "#4CBFFF",
+    "#9E97FF",
+    "#B9B4EA",
     "#5FB37A",
-    "#E5534B",
-    "#B39DDB",
-    "#93A9B8",
+    "#E0B13A",
     "#E07B39",
+    "#E5534B",
     "#7FD1C7"
   ],
-  "foreground": "#E4EDF3",
-  "background": "#06131D",
-  "secondaryBackground": "#0F2433",
-  "tableAccent": "#2F6F94",
+  "foreground": "#EBF4FE",
+  "background": "#170F49",
+  "secondaryBackground": "#1E1560",
+  "tableAccent": "#4CBFFF",
   "textClasses": {
     "callout": {
       "fontFace": "Segoe UI",
-      "color": "#2F6F94"
+      "color": "#4CBFFF"
     },
     "title": {
       "fontFace": "Segoe UI",
-      "color": "#E4EDF3"
+      "color": "#EBF4FE"
     },
     "header": {
       "fontFace": "Segoe UI",
-      "color": "#E4EDF3"
+      "color": "#EBF4FE"
     },
     "label": {
       "fontFace": "Segoe UI",
-      "color": "#E4EDF3"
+      "color": "#EBF4FE"
     }
   },
   "visualStyles": {
@@ -39,7 +39,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "fontFamily": "Segoe UI",
@@ -54,12 +54,12 @@
           {
             "backColor": {
               "solid": {
-                "color": "#2F6F94"
+                "color": "#4CBFFF"
               }
             },
             "fontColor": {
               "solid": {
-                "color": "#FFFFFF"
+                "color": "#170F49"
               }
             },
             "bold": true,
@@ -70,22 +70,22 @@
           {
             "fontColorPrimary": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "backColorPrimary": {
               "solid": {
-                "color": "#06131D"
+                "color": "#170F49"
               }
             },
             "fontColorSecondary": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "backColorSecondary": {
               "solid": {
-                "color": "#0F2433"
+                "color": "#1E1560"
               }
             }
           }
@@ -98,12 +98,12 @@
           {
             "backColor": {
               "solid": {
-                "color": "#2F6F94"
+                "color": "#4CBFFF"
               }
             },
             "fontColor": {
               "solid": {
-                "color": "#FFFFFF"
+                "color": "#170F49"
               }
             },
             "bold": true,
@@ -114,7 +114,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "fontFamily": "Segoe UI"
@@ -128,7 +128,7 @@
           {
             "color": {
               "solid": {
-                "color": "#2F6F94"
+                "color": "#4CBFFF"
               }
             },
             "fontFamily": "Segoe UI"
@@ -138,7 +138,7 @@
           {
             "color": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "fontFamily": "Segoe UI"
@@ -152,7 +152,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#2F6F94"
+                "color": "#4CBFFF"
               }
             },
             "fontFamily": "Segoe UI"
@@ -162,7 +162,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "fontFamily": "Segoe UI"
@@ -176,7 +176,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#2F6F94"
+                "color": "#4CBFFF"
               }
             },
             "bold": true,
@@ -187,7 +187,7 @@
           {
             "fontColor": {
               "solid": {
-                "color": "#E4EDF3"
+                "color": "#EBF4FE"
               }
             },
             "fontFamily": "Segoe UI"
@@ -198,5 +198,7 @@
   },
   "good": "#5FB37A",
   "neutral": "#E0B13A",
-  "bad": "#E5534B"
+  "bad": "#E5534B",
+  "hyperlink": "#4CBFFF",
+  "visitedHyperlink": "#9E97FF"
 }

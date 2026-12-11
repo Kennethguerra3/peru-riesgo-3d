@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "conNivel",
   "position": {
-    "x": 940,
+    "x": 980,
     "y": 60,
     "z": 6000,
     "height": 64,
-    "width": 324,
+    "width": 284,
     "tabOrder": 6000
   },
   "visual": {
@@ -42,7 +42,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E4EDF3'"
+                      "Value": "'#EBF4FE'"
                     }
                   }
                 }
@@ -108,7 +108,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E4EDF3'"
+                      "Value": "'#EBF4FE'"
                     }
                   }
                 }
@@ -152,7 +152,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }

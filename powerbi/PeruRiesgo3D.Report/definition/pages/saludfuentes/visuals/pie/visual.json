@@ -22,7 +22,7 @@
                     "value": "Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -31,10 +31,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Una fuente está atrasada si pasó más tiempo que su umbral sin sincronizar o si el ETL la marcó desactualizada.",
+                    "value": "Una fuente está atrasada si, al actualizar el modelo, llevaba más tiempo sin éxito que el umbral de su frecuencia o si el ETL la marcó desactualizada. Las cargas únicas no se evalúan.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3"
+                      "color": "#EBF4FE"
                     }
                   }
                 ]
@@ -45,14 +45,14 @@
                     "value": "Fuentes: ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "API del proyecto",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://peru-riesgo-3d.warypos.workers.dev"
                   },
@@ -60,7 +60,7 @@
                     "value": ".",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -99,7 +99,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -130,7 +130,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

@@ -22,7 +22,7 @@
                     "value": "Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,14 +34,14 @@
                     "value": "Fuentes: ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "SENAMHI, avisos meteorológicos",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
                   },
@@ -49,14 +49,14 @@
                     "value": ", ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "CDC MINSA, sala de dengue",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html"
                   },
@@ -64,7 +64,7 @@
                     "value": ".",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -103,7 +103,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

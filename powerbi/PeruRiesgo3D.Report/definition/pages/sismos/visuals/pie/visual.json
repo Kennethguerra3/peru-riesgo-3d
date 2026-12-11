@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 664,
-    "z": 11000,
+    "z": 12000,
     "height": 50,
     "width": 1248,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,14 +34,14 @@
                     "value": "Fuentes: ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "IGP, sismos reportados",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://ultimosismo.igp.gob.pe/ultimo-sismo/sismos-reportados"
                   },
@@ -49,14 +49,14 @@
                     "value": ", ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "USGS",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://earthquake.usgs.gov/fdsnws/event/1"
                   },
@@ -64,21 +64,21 @@
                     "value": ", ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "Catálogo sísmico del IGP 1960-2025",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": ".",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -117,7 +117,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -148,7 +148,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

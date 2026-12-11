@@ -51,6 +51,20 @@
                       "Entity": "Salud de fuentes"
                     }
                   },
+                  "Property": "Frecuencia de lectura"
+                }
+              },
+              "queryRef": "Salud de fuentes.Frecuencia de lectura",
+              "nativeQueryRef": "Frecuencia de lectura"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Salud de fuentes"
+                    }
+                  },
                   "Property": "Último éxito (hora de Lima)"
                 }
               },
@@ -70,7 +84,7 @@
               },
               "queryRef": "Medidas.Minutos desde la última sincronización",
               "nativeQueryRef": "Minutos desde la última sincronización",
-              "displayName": "Minutos desde la última sincronización"
+              "displayName": "Minutos sin éxito al actualizar"
             },
             {
               "field": {
@@ -150,7 +164,83 @@
           }
         }
       ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EBF4FE'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#4A3AFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "values": [
+        {
+          "properties": {
+            "fontColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EBF4FE'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E1560'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EBF4FE'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#241A70'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "backColor": {
@@ -174,7 +264,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#06131D'"
+                      "Value": "'#170F49'"
                     }
                   }
                 }
@@ -190,6 +280,34 @@
               }
             ],
             "metadata": "Medidas.Estado de frescura"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "gridHorizontalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3A3180'"
+                    }
+                  }
+                }
+              }
+            },
+            "gridVerticalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#3A3180'"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       ]
@@ -217,7 +335,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E4EDF3'"
+                      "Value": "'#EBF4FE'"
                     }
                   }
                 }
@@ -239,7 +357,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tabla por fuente con último éxito, minutos desde la sincronización y estado de frescura al día o atrasada'"
+                  "Value": "'Tabla por fuente con frecuencia, último éxito, minutos sin éxito al actualizar el modelo y estado de frescura: al día, atrasada o carga única'"
                 }
               }
             }
@@ -261,7 +379,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }

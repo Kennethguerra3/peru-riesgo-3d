@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 132,
-    "z": 7000,
+    "z": 8000,
     "height": 260,
     "width": 616,
-    "tabOrder": 7000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Aquí va la escena 3D",
                     "textStyle": {
                       "fontSize": "16pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,7 +34,7 @@
                     "value": "Espacio reservado para el visual 3D de la Fase 5.",
                     "textStyle": {
                       "fontSize": "10pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -73,7 +73,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -104,7 +104,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

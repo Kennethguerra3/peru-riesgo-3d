@@ -6,7 +6,7 @@
     "y": 60,
     "z": 5000,
     "height": 64,
-    "width": 300,
+    "width": 340,
     "tabOrder": 5000
   },
   "visual": {
@@ -42,7 +42,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E4EDF3'"
+                      "Value": "'#EBF4FE'"
                     }
                   }
                 }
@@ -99,7 +99,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Distritos en riesgo Muy Alto'"
+                  "Value": "'Distritos con peligro o riesgo Muy Alto'"
                 }
               }
             },
@@ -108,7 +108,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E4EDF3'"
+                      "Value": "'#EBF4FE'"
                     }
                   }
                 }
@@ -130,7 +130,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cantidad de distritos con nivel Muy Alto'"
+                  "Value": "'Cantidad de distritos con nivel Muy Alto de peligro o de riesgo'"
                 }
               }
             }
@@ -152,7 +152,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }

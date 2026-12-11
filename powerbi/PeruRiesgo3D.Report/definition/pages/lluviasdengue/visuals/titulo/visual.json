@@ -22,7 +22,7 @@
                     "value": "Perú riesgo 3D: lluvias y dengue",
                     "textStyle": {
                       "fontSize": "15pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,7 +34,7 @@
                     "value": "Avisos meteorológicos vigentes y casos de dengue",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -73,7 +73,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -104,7 +104,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

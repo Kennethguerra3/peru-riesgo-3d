@@ -22,7 +22,7 @@
                     "value": "Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,14 +34,14 @@
                     "value": "Fuentes: ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "ICEN del IGP",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "http://met.igp.gob.pe/datos/ICEN.txt"
                   },
@@ -49,14 +49,14 @@
                     "value": ", ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "NOAA CPC, RONI",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"
                   },
@@ -64,14 +64,14 @@
                     "value": ", ",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   },
                   {
                     "value": "ENFEN",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#5FA8D3"
+                      "color": "#4CBFFF"
                     },
                     "url": "https://www.senamhi.gob.pe/?p=fenomeno-el-nino"
                   },
@@ -79,7 +79,7 @@
                     "value": ".",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -118,7 +118,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -149,7 +149,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

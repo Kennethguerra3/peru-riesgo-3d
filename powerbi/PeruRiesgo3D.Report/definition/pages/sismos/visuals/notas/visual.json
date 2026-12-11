@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "notas",
   "position": {
-    "x": 1010,
+    "x": 1008,
     "y": 60,
-    "z": 6000,
+    "z": 7000,
     "height": 64,
-    "width": 254,
-    "tabOrder": 6000
+    "width": 256,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "Colores de alerta por magnitud: referenciales, no oficiales del IGP.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3"
+                      "color": "#EBF4FE"
                     }
                   }
                 ]
@@ -33,7 +33,7 @@
                     "value": "Zona de 200 millas aproximada.",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#E4EDF3"
+                      "color": "#EBF4FE"
                     }
                   }
                 ]
@@ -72,7 +72,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -103,7 +103,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }

@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Perú riesgo 3D: resumen",
+                    "value": "Perú riesgo 3D: resumen COEN",
                     "textStyle": {
                       "fontSize": "15pt",
-                      "color": "#E4EDF3",
+                      "color": "#EBF4FE",
                       "fontWeight": "bold"
                     }
                   }
@@ -34,7 +34,7 @@
                     "value": "Sismos, El Niño, riesgo por distrito, lluvias y dengue en un vistazo",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#93A9B8"
+                      "color": "#B9B4EA"
                     }
                   }
                 ]
@@ -51,7 +51,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Título de la página: resumen'"
+                  "Value": "'Título de la página: resumen COEN'"
                 }
               }
             }
@@ -73,7 +73,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0F2433'"
+                      "Value": "'#1E1560'"
                     }
                   }
                 }
@@ -104,7 +104,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#93A9B8'"
+                      "Value": "'#3A3180'"
                     }
                   }
                 }
