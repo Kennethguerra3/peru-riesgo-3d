@@ -27,6 +27,8 @@ export interface Escena {
   departamentos(): { dep: string; nombre: string; nivel: NivelRiesgo | null }[];
   /** Si la zona Niño 1+2 se está dibujando. */
   ninoVisible(): boolean;
+  /** true mientras el navegador tiene retirado el contexto WebGL (la escena deja de dibujar). */
+  contextoPerdido(): boolean;
   /** Geometrías y texturas que mantiene el renderer (renderer.info.memory). */
   infoMemoria(): { geometrias: number; texturas: number; llamadas: number; triangulos: number };
   /** Registra una función por cuadro (por ejemplo, para reposicionar un tooltip). */
@@ -116,6 +118,7 @@ export function crearEscena(contenedor: HTMLElement, opciones: OpcionesEscena = 
     sismosVisibles: () => sismos.visibles(),
     departamentos: () => departamentos.lista(),
     ninoVisible: () => nino.visible(),
+    contextoPerdido: () => motor.contextoPerdido(),
 
     infoMemoria() {
       const i = motor.renderer.info;

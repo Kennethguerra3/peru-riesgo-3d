@@ -107,6 +107,19 @@ export class Motor {
   private idCuadro: number | null = null;
   private anterior = 0;
   private destruido = false;
+  private perdido = false;
+
+  // El navegador puede quitar el contexto WebGL (GPU reiniciada, muchas pestañas). Se evita la acción
+  // por omisión para poder recuperarlo; WebGLRenderer vuelve a subir geometrías y texturas al usarlas.
+  private readonly alPerderContexto = (e: Event): void => {
+    e.preventDefault();
+    this.perdido = true;
+  };
+  private readonly alRecuperarContexto = (): void => {
+    this.perdido = false;
+    for (const t of this.propios.texturas) t.needsUpdate = true;
+    this.ajustarTamano();
+  };
 
   constructor(
     private readonly contenedor: HTMLElement,
@@ -131,6 +144,10 @@ export class Motor {
     const canvas = this.renderer.domElement;
     if (canvas.style) canvas.style.display = 'block';
     contenedor.appendChild(canvas);
+    if (typeof canvas.addEventListener === 'function') {
+      canvas.addEventListener('webglcontextlost', this.alPerderContexto);
+      canvas.addEventListener('webglcontextrestored', this.alRecuperarContexto);
+    }
 
     this.controles = opciones.crearControles
       ? opciones.crearControles(this.camara, canvas)
@@ -259,10 +276,17 @@ export class Motor {
     const tiempo = t / 1000;
     const delta = this.anterior ? tiempo - this.anterior : 0;
     this.anterior = tiempo;
-    this.controles.update(delta);
-    for (const fn of this.funciones) fn(tiempo, delta);
-    this.renderer.render(this.escena, this.camara);
+    if (!this.perdido) {
+      this.controles.update(delta);
+      for (const fn of this.funciones) fn(tiempo, delta);
+      this.renderer.render(this.escena, this.camara);
+    }
     this.idCuadro = requestAnimationFrame((s) => this.cuadro(s));
+  }
+
+  /** true mientras el navegador tiene retirado el contexto WebGL. */
+  contextoPerdido(): boolean {
+    return this.perdido;
   }
 
   /** Registra una función por cuadro. Devuelve la función para quitarla. */
@@ -273,7 +297,7 @@ export class Motor {
 
   /** Dibuja un cuadro fuera del bucle (útil sin animación). */
   renderizar(): void {
-    if (!this.destruido) this.renderer.render(this.escena, this.camara);
+    if (!this.destruido && !this.perdido) this.renderer.render(this.escena, this.camara);
   }
 
   resetCamara(): void {
@@ -298,6 +322,11 @@ export class Motor {
     this.funciones.clear();
     this.observador?.disconnect();
     this.observador = null;
+    const lienzo = this.renderer.domElement;
+    if (typeof lienzo.removeEventListener === 'function') {
+      lienzo.removeEventListener('webglcontextlost', this.alPerderContexto);
+      lienzo.removeEventListener('webglcontextrestored', this.alRecuperarContexto);
+    }
     this.controles.dispose();
     for (const g of this.propios.geometrias) g.dispose();
     for (const m of this.propios.materiales) m.dispose();

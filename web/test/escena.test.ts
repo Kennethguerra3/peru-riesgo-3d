@@ -62,7 +62,8 @@ class Contador {
 }
 
 function rendererFalso(): RendererMotor & { renders: number } {
-  const canvas = { remove: vi.fn(), style: {} } as unknown as HTMLCanvasElement;
+  // Un EventTarget real: el motor escucha la pérdida y la recuperación del contexto WebGL.
+  const canvas = Object.assign(new EventTarget(), { remove: vi.fn(), style: {} }) as unknown as HTMLCanvasElement;
   return {
     renders: 0,
     domElement: canvas,
@@ -100,13 +101,13 @@ function contenedorFalso(): HTMLElement {
   } as unknown as HTMLElement;
 }
 
-function nuevaEscena() {
+function nuevaEscena(reducirMovimiento = true) {
   const renderer = rendererFalso();
   const controles = controlesFalsos();
   const escena = crearEscena(contenedorFalso(), {
     renderer,
     crearControles: () => controles,
-    reducirMovimiento: true,
+    reducirMovimiento,
     animar: false,
     ahora: () => AHORA,
   });
@@ -121,9 +122,9 @@ describe('escena', () => {
     vi.restoreAllMocks();
   });
 
-  it('memoria: 50 llamadas a updateData con datos distintos no hacen crecer geometrías ni materiales vivos', () => {
+  it.each([true, false])('memoria (reducirMovimiento: %s): 50 llamadas a updateData con datos distintos no hacen crecer geometrías ni materiales vivos', (reducir) => {
     const contador = new Contador();
-    const { escena } = nuevaEscena();
+    const { escena } = nuevaEscena(reducir);
     escena.updateData(snapshotSintetico({ cantidad: 300, semilla: 1, ahora: AHORA }), geoSintetico(1));
     const trasPrimera = contador.vivos();
     expect(trasPrimera.geometrias).toBeGreaterThan(0);
@@ -145,9 +146,9 @@ describe('escena', () => {
     escena.destroy();
   });
 
-  it('destroy() libera todo: cero geometrías, materiales y texturas vivos', () => {
+  it.each([true, false])('destroy() (reducirMovimiento: %s) libera todo: cero geometrías, materiales y texturas vivos', (reducir) => {
     const contador = new Contador();
-    const { escena, renderer, controles } = nuevaEscena();
+    const { escena, renderer, controles } = nuevaEscena(reducir);
     escena.updateData(snapshotSintetico({ cantidad: 500, ahora: AHORA }), geoSintetico());
     escena.setCapas({ extrusion: false, nino: false });
     escena.setFiltro({ magMin: 5 });
@@ -156,6 +157,50 @@ describe('escena', () => {
     expect(renderer.dispose).toHaveBeenCalled();
     expect(controles.dispose).toHaveBeenCalled();
     expect((renderer.domElement as unknown as { remove: () => void }).remove).toHaveBeenCalled();
+  });
+
+  it('con movimiento existen los anillos de onda (su ShaderMaterial y su geometría) además del shader de la zona Niño', () => {
+    const vivosCon = (reducir: boolean) => {
+      const contador = new Contador();
+      const { escena } = nuevaEscena(reducir);
+      escena.updateData(snapshotSintetico({ cantidad: 100, ahora: AHORA }), geoSintetico());
+      const vivos = contador.vivos();
+      escena.destroy();
+      vi.restoreAllMocks();
+      return vivos;
+    };
+    const quieto = vivosCon(true);
+    const animado = vivosCon(false);
+    expect(animado.materiales).toBe(quieto.materiales + 1);
+    expect(animado.geometrias).toBe(quieto.geometrias + 1);
+  });
+
+  it('pérdida del contexto WebGL: evita la acción por omisión, expone el estado y no rompe', () => {
+    const { escena, renderer } = nuevaEscena();
+    const lienzo = renderer.domElement as unknown as EventTarget;
+    expect(escena.contextoPerdido()).toBe(false);
+    const perdida = new Event('webglcontextlost', { cancelable: true });
+    lienzo.dispatchEvent(perdida);
+    expect(perdida.defaultPrevented).toBe(true);
+    expect(escena.contextoPerdido()).toBe(true);
+    // Mientras tanto se pueden seguir recibiendo datos.
+    expect(() => escena.updateData(snapshotSintetico({ cantidad: 20, ahora: AHORA }), geoSintetico())).not.toThrow();
+    lienzo.dispatchEvent(new Event('webglcontextrestored'));
+    expect(escena.contextoPerdido()).toBe(false);
+    escena.destroy();
+  });
+
+  it('destroy() quita los listeners del contexto WebGL', () => {
+    const { escena, renderer } = nuevaEscena();
+    const lienzo = renderer.domElement as unknown as EventTarget;
+    const quitar = vi.spyOn(lienzo, 'removeEventListener');
+    escena.destroy();
+    const tipos = quitar.mock.calls.map((c) => c[0]);
+    expect(tipos).toContain('webglcontextlost');
+    expect(tipos).toContain('webglcontextrestored');
+    const perdida = new Event('webglcontextlost', { cancelable: true });
+    lienzo.dispatchEvent(perdida);
+    expect(perdida.defaultPrevented).toBe(false);
   });
 
   it('updateData nunca crea otro renderer', () => {
