@@ -1,9 +1,12 @@
 // Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
 
-import { consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot } from "./consultas";
+import {
+  type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
+  consultarTabla,
+} from "./consultas";
 import departamentos from "./datos/departamentos.json";
 import {
-  ErrorApi, TIPO_GEOJSON, TIPO_JSON, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
+  ErrorApi, TIPO_CSV, TIPO_GEOJSON, TIPO_JSON, aCsv, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
 } from "./respuestas";
 import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
@@ -112,12 +115,29 @@ const rutaRiesgos: Ruta = (url, env) => {
   };
 };
 
+// ---------------------------------------------------------------- tablas CSV
+
+function rutaTabla(consulta: ConsultaTabla): Ruta {
+  // Se ignora la cadena de consulta: la clave de caché es solo la ruta.
+  return (url, env, ahora) => ({
+    clave: claveCache(url, {}),
+    producir: async () => {
+      const filas = await consultarTabla(env.DB, consulta, ahora);
+      return respuestaConEtag(aCsv(filas), TIPO_CSV, consulta.maxAge);
+    },
+  });
+}
+
 // ---------------------------------------------------------------- enrutador
+
+const RUTA_TABLA = /^\/api\/v1\/tablas\/([a-z0-9_]+)\.csv$/;
 
 function buscarRuta(ruta: string): Ruta | null {
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
   if (ruta === "/api/v1/sismos") return rutaSismos;
   if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
+  const tabla = RUTA_TABLA.exec(ruta)?.[1];
+  if (tabla !== undefined && Object.hasOwn(TABLAS, tabla)) return rutaTabla(TABLAS[tabla]!);
   return null;
 }
 
