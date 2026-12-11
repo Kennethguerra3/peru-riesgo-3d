@@ -69,10 +69,14 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
     return res
 
 
-def ejecutar_grupo(grupo: str, ctx: Contexto) -> int:
-    """Corre los pasos del grupo, registra cada uno y devuelve el código de salida (0 o 1)."""
+def ejecutar_grupo(grupo: str, ctx: Contexto, pasos: list[tuple[str, Extractor]] | None = None) -> int:
+    """Corre los pasos del grupo, registra cada uno y devuelve el código de salida (0 o 1).
+
+    `pasos` permite correr pasos propios con el nombre de grupo dado (así `cargas_unicas`
+    registra sus cargas con grupo `carga_unica`); sin él se usan los de `GRUPOS[grupo]`.
+    """
     codigo = 0
-    for fuente, extractor in GRUPOS[grupo]:
+    for fuente, extractor in (GRUPOS[grupo] if pasos is None else pasos):
         run_id = str(uuid.uuid4())
         inicio = datetime.now(timezone.utc)
         res = _ejecutar_paso(fuente, extractor, ctx)

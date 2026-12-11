@@ -20,6 +20,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from etl.load.d1 import BaseD1
 from etl.registro import texto_utc
 from etl.transform.ubigeo import IndiceUbigeo
 
@@ -51,6 +52,13 @@ class SismoFuente:
     prof_km: float | None
     mag: float | None
     url: str | None
+
+
+def leer_umbrales(d1: BaseD1) -> list[tuple[str, float]]:
+    """Umbrales del semáforo desde `dim_nivel_alerta`; si la tabla no los tiene, los de por defecto."""
+    filas = d1.consultar("SELECT nivel, mag_min FROM dim_nivel_alerta ORDER BY mag_min").filas
+    umbrales = [(f["nivel"], float(f["mag_min"])) for f in filas if f["mag_min"] is not None]
+    return umbrales or UMBRALES_POR_DEFECTO
 
 
 def distancia_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

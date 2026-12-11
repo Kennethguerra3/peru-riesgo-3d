@@ -10,7 +10,8 @@ from etl.common.contexto import Contexto
 from etl.common.lote import Lote
 from etl.registro import texto_utc
 from etl.sources import s1_usgs, s2_igp
-from etl.transform.sismos import UMBRALES_POR_DEFECTO, SismoFuente, consolidar
+from etl.sources.s3_catalogo import a_sismo_fuente_catalogo
+from etl.transform.sismos import consolidar, leer_umbrales
 from etl.transform.ubigeo import indice_por_defecto
 
 DIAS_VENTANA = 4
@@ -21,17 +22,6 @@ DIAS_MARGEN_FACT = 1
 
 def _a_fecha(texto: str) -> datetime:
     return datetime.strptime(texto, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-
-
-def _catalogo_a_sismo_fuente(fila: dict) -> SismoFuente:
-    return SismoFuente("catalogo", fila["codigo"], _a_fecha(fila["fecha_utc"]), float(fila["lat"]),
-                       float(fila["lon"]), fila["prof_km"], fila["mag"], None)
-
-
-def _umbrales(ctx: Contexto) -> list[tuple[str, float]]:
-    filas = ctx.d1.consultar("SELECT nivel, mag_min FROM dim_nivel_alerta ORDER BY mag_min").filas
-    umbrales = [(f["nivel"], float(f["mag_min"])) for f in filas if f["mag_min"] is not None]
-    return umbrales or UMBRALES_POR_DEFECTO
 
 
 def extraer(ctx: Contexto) -> list[Lote]:
@@ -45,13 +35,13 @@ def extraer(ctx: Contexto) -> list[Lote]:
 
     nuevos = ([s1_usgs.a_sismo_fuente(f) for f in leer("stg_sismos_usgs")]
               + [s2_igp.a_sismo_fuente(f) for f in leer("stg_sismos_igp")]
-              + [_catalogo_a_sismo_fuente(f) for f in leer("stg_sismos_catalogo")])
+              + [a_sismo_fuente_catalogo(f) for f in leer("stg_sismos_catalogo")])
     existentes = []
     for f in leer("fact_sismos", corte_fact):
         f["lat"], f["lon"] = float(f["lat"]), float(f["lon"])
         existentes.append(f)
 
-    cambiadas = consolidar(nuevos, existentes, indice_por_defecto(), _umbrales(ctx))
+    cambiadas = consolidar(nuevos, existentes, indice_por_defecto(), leer_umbrales(ctx.d1))
     actualizado = texto_utc(ctx.ahora_utc)
     for fila in cambiadas:
         fila["actualizado_utc"] = actualizado

@@ -16,12 +16,14 @@ if _DIR_FASE0 not in sys.path:
 
 from conectores import dkan  # noqa: E402
 from conectores.base import leer_clave, quitar_secreto  # noqa: E402
+from conectores.s3_catalogo_igp import analizar_csv  # noqa: E402
 from conectores.s1_usgs import BASE as BASE_USGS, CAJA as CAJA_USGS  # noqa: E402
 from http_util import Respuesta, crear_cliente, ocultar_secretos, pedir  # noqa: E402
 from models import IgpSismoReportado  # noqa: E402
 from parsers import fecha_hora_utc_igp, parse_usgs_geojson  # noqa: E402
 
 __all__ = [
+    "analizar_csv",
     "BASE_USGS",
     "CAJA_USGS",
     "IgpSismoReportado",

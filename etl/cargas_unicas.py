@@ -1,0 +1,85 @@
+"""Cargas únicas: `python -m etl.cargas_unicas --carga {esquema,ubigeo,catalogo}`.
+
+- `esquema`: aplica el esquema y siembra las tablas de referencia (niveles de alerta, fuentes y calendario).
+- `ubigeo`: carga `dim_ubigeo` desde los límites del INEI versionados en `etl/data/`.
+- `catalogo`: carga el catálogo sísmico del IGP (S3) y lo consolida contra `fact_sismos` por años.
+
+Cada carga se registra en `etl_runs` con grupo `carga_unica`. Las cargas grandes respetan el cupo
+diario de escrituras de D1: lo que no entre hoy queda para la siguiente corrida, sin duplicar.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import datetime, timedelta, timezone
+
+from etl.common.config import secreto
+from etl.common.contexto import Contexto, Extractor
+from etl.common.logs import log_evento
+from etl.common.lote import Lote
+from etl.fase0_puente import crear_cliente
+from etl.load.d1 import BaseD1, D1Rest, aplicar_esquema
+from etl.load.semillas import lotes_semillas
+from etl.registro import texto_utc
+from etl.run import SECRETOS_CLOUDFLARE, ejecutar_grupo
+from etl.sources import s3_catalogo
+from etl.sources.s11_limites import extraer_dim_ubigeo
+
+GRUPO = "carga_unica"
+# El plan gratis de D1 admite 100 000 filas escritas por día; se deja margen para el resto de los grupos.
+CUPO_DIARIO = 90_000
+
+
+def cupo_del_dia(d1: BaseD1, ahora_utc: datetime) -> int:
+    """Filas que aún se pueden escribir hoy: el cupo diario menos lo escrito en el día UTC de `ahora_utc`."""
+    dia = datetime.strptime(texto_utc(ahora_utc)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    escritas = d1.consultar(
+        "SELECT COALESCE(SUM(filas_escritas), 0) AS total FROM etl_runs WHERE inicio_utc >= ? AND inicio_utc < ?",
+        [texto_utc(dia), texto_utc(dia + timedelta(days=1))]).filas[0]["total"]
+    return max(0, CUPO_DIARIO - int(escritas))
+
+
+def _extraer_esquema(ctx: Contexto) -> list[Lote]:
+    aplicar_esquema(ctx.d1)
+    return lotes_semillas()
+
+
+def _extraer_catalogo(ctx: Contexto) -> list[Lote]:
+    return s3_catalogo.extraer(ctx, cupo_del_dia(ctx.d1, ctx.ahora_utc))
+
+
+# Cada carga es un paso (fuente, extractor) del ejecutor común de `etl.run`.
+CARGAS: dict[str, tuple[str, Extractor]] = {
+    "esquema": ("ESQUEMA", _extraer_esquema),
+    "ubigeo": ("S11", extraer_dim_ubigeo),
+    "catalogo": ("S3", _extraer_catalogo),
+}
+
+
+def ejecutar_carga(carga: str, ctx: Contexto) -> int:
+    """Corre una carga única, la registra en `etl_runs` y devuelve el código de salida (0 o 1)."""
+    return ejecutar_grupo(GRUPO, ctx, [CARGAS[carga]])
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m etl.cargas_unicas", description="Ejecuta una carga única del ETL.")
+    parser.add_argument("--carga", required=True, choices=list(CARGAS))
+    carga = parser.parse_args(argv).carga
+    valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
+    faltan = [nombre for nombre, valor in valores.items() if not valor]
+    if faltan:
+        print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+        return 2
+    with crear_cliente() as cliente:
+        d1 = D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
+                    valores["CLOUDFLARE_API_TOKEN"], cliente)
+        try:
+            aplicar_esquema(d1)
+        except Exception as exc:
+            log_evento("esquema_fallido", error=str(exc))
+            return 1
+        return ejecutar_carga(carga, Contexto(cliente=cliente, d1=d1, ahora_utc=datetime.now(timezone.utc)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

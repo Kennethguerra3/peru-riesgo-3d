@@ -70,11 +70,17 @@ def _filas_tiempo() -> list[dict]:
     return filas
 
 
-def sembrar(d1: BaseD1) -> None:
-    """Siembra las tablas de referencia con `upsert`; repetirlo escribe 0 filas.
+def lotes_semillas() -> list[Lote]:
+    """Lotes de las tablas de referencia.
 
     `dim_nivel_riesgo` queda vacía: sus niveles se definen con los datos de FONDES en la Fase 3.
     """
-    upsert(d1, Lote("semillas", "dim_nivel_alerta", ["nivel"], NIVELES_ALERTA, columnas_sin_comparar=()))
-    upsert(d1, Lote("semillas", "dim_fuente", ["fuente"], FUENTES, columnas_sin_comparar=()))
-    upsert(d1, Lote("semillas", "dim_tiempo", ["fecha"], _filas_tiempo(), columnas_sin_comparar=()))
+    return [Lote("semillas", "dim_nivel_alerta", ["nivel"], NIVELES_ALERTA, columnas_sin_comparar=()),
+            Lote("semillas", "dim_fuente", ["fuente"], FUENTES, columnas_sin_comparar=()),
+            Lote("semillas", "dim_tiempo", ["fecha"], _filas_tiempo(), columnas_sin_comparar=())]
+
+
+def sembrar(d1: BaseD1) -> None:
+    """Siembra las tablas de referencia con `upsert`; repetirlo escribe 0 filas."""
+    for lote in lotes_semillas():
+        upsert(d1, lote)
