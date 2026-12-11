@@ -1,0 +1,16 @@
+{
+  "nombre": "Perú riesgo 3D (oscuro)",
+  "principal": "#2F6F94",
+  "secundario": "#93A9B8",
+  "texto": "#E4EDF3",
+  "fondo": "#06131D",
+  "fondoSecundario": "#0F2433",
+  "fuente": "Segoe UI",
+  "semaforo": {
+    "bien": "#5FB37A",
+    "alerta": "#E0B13A",
+    "critico": "#E07B39",
+    "alarma": "#E5534B"
+  },
+  "dataColors": ["#5FA8D3", "#E0B13A", "#5FB37A", "#E5534B", "#B39DDB", "#93A9B8", "#E07B39", "#7FD1C7"]
+}

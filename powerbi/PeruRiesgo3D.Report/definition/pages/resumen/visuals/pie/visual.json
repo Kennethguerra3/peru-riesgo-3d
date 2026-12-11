@@ -1,0 +1,271 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "pie",
+  "position": {
+    "x": 16,
+    "y": 664,
+    "z": 21000,
+    "height": 50,
+    "width": 1248,
+    "tabOrder": 21000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Información referencial. No reemplaza las alertas oficiales del IGP ni de INDECI.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E4EDF3",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Fuentes: ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "IGP, sismos reportados",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://ultimosismo.igp.gob.pe/ultimo-sismo/sismos-reportados"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "USGS",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://earthquake.usgs.gov/fdsnws/event/1"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "ICEN del IGP",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "http://met.igp.gob.pe/datos/ICEN.txt"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "ENFEN",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://www.senamhi.gob.pe/?p=fenomeno-el-nino"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "FONDES (CENEPRED/SIGRID)",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://sigrid.cenepred.gob.pe/sigridv3/documento/biblioteca"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "SENAMHI, avisos meteorológicos",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
+                  },
+                  {
+                    "value": ", ",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  },
+                  {
+                    "value": "CDC MINSA, sala de dengue",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#5FA8D3"
+                    },
+                    "url": "https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html"
+                  },
+                  {
+                    "value": ".",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#93A9B8"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Aviso de información referencial y fuentes de la página con enlaces'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F2433'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#93A9B8'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

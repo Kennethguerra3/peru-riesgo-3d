@@ -1,0 +1,202 @@
+{
+  "name": "Perú riesgo 3D (oscuro)",
+  "dataColors": [
+    "#5FA8D3",
+    "#E0B13A",
+    "#5FB37A",
+    "#E5534B",
+    "#B39DDB",
+    "#93A9B8",
+    "#E07B39",
+    "#7FD1C7"
+  ],
+  "foreground": "#E4EDF3",
+  "background": "#06131D",
+  "secondaryBackground": "#0F2433",
+  "tableAccent": "#2F6F94",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "color": "#2F6F94"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "color": "#E4EDF3"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "color": "#E4EDF3"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#E4EDF3"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "bold": true
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#2F6F94"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "bold": true,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#06131D"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#0F2433"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [
+          {
+            "backColor": {
+              "solid": {
+                "color": "#2F6F94"
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "bold": true,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#2F6F94"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#2F6F94"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "label": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#2F6F94"
+              }
+            },
+            "bold": true,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E4EDF3"
+              }
+            },
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    }
+  },
+  "good": "#5FB37A",
+  "neutral": "#E0B13A",
+  "bad": "#E5534B"
+}
