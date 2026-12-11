@@ -1,6 +1,6 @@
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { BASE, pedir } from "./ayuda";
 
@@ -144,6 +144,58 @@ describe("límite de solicitudes", () => {
   it("sin enlace LIMITE se omite el límite", async () => {
     const r = await llamarDirecto("/api/v1/sismos?limite=4324", { LIMITE: undefined });
     expect(r.status).toBe(200);
+  });
+});
+
+describe("caché en memoria del isolate (primer nivel)", () => {
+  const dbQueNoSeUsa = () => {
+    const usos: string[] = [];
+    const db = {
+      prepare() {
+        usos.push("prepare");
+        throw new Error("no debió consultarse D1");
+      },
+      batch() {
+        usos.push("batch");
+        throw new Error("no debió consultarse D1");
+      },
+    } as unknown as D1Database;
+    return { db, usos };
+  };
+
+  it("un acierto no toca D1, ni caches.default, ni gasta cupo", async () => {
+    const ruta = "/api/v1/sismos?limite=4325";
+    const primera = await llamarDirecto(ruta, { LIMITE: limiteFalso(true) });
+    expect(primera.status).toBe(200);
+    const cuerpo = await primera.text();
+
+    expect(caches.default).toBe(caches.default);
+    const espia = vi.spyOn(caches.default, "match");
+    const { db, usos } = dbQueNoSeUsa();
+    const llamadas: string[] = [];
+    try {
+      const r = await llamarDirecto(ruta, { DB: db, LIMITE: limiteFalso(false, llamadas) });
+      expect(r.status).toBe(200);
+      expect(await r.text()).toBe(cuerpo);
+      expect(r.headers.get("ETag")).toBe(primera.headers.get("ETag"));
+      expect(espia).not.toHaveBeenCalled();
+    } finally {
+      espia.mockRestore();
+    }
+    expect(usos).toEqual([]);
+    expect(llamadas).toEqual([]);
+  });
+
+  it("un 503 de D1 no se guarda: la siguiente llamada con D1 sana da 200", async () => {
+    const ruta = "/api/v1/sismos?limite=4326";
+    const { db } = dbQueNoSeUsa();
+    expect((await llamarDirecto(ruta, { DB: db, LIMITE: undefined })).status).toBe(503);
+    expect((await llamarDirecto(ruta, { LIMITE: undefined })).status).toBe(200);
+  });
+
+  it("un 400 no se guarda", async () => {
+    expect((await pedir("/api/v1/sismos?limite=0")).status).toBe(400);
+    expect((await pedir("/api/v1/sismos?limite=0")).status).toBe(400);
   });
 });
 

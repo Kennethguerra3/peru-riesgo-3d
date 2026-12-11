@@ -1,5 +1,6 @@
 // Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
 
+import { cacheMemoria } from "./cache-memoria";
 import {
   type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
   consultarTabla,
@@ -167,6 +168,12 @@ async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url
   }
 
   const plan = ruta(url, env, new Date());
+
+  // Primer nivel: memoria del isolate (funciona también en *.workers.dev). Un acierto no gasta cupo.
+  const enMemoria = cacheMemoria.obtener(plan.clave.url);
+  if (enMemoria) return enMemoria;
+
+  // Segundo nivel: caches.default (solo guarda con un dominio propio). Tampoco gasta cupo.
   const cache = caches.default;
   const guardada = await cache.match(plan.clave);
   if (guardada) return guardada;
@@ -181,6 +188,7 @@ async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url
     console.error("Error al consultar D1", e);
     return respuestaError(503, "La base de datos no respondió");
   }
+  await cacheMemoria.guardar(plan.clave.url, nueva.clone());
   ctx.waitUntil(cache.put(plan.clave, nueva.clone()));
   return nueva;
 }
