@@ -3,10 +3,19 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from etl.common.config import NOMBRES_SECRETOS, secreto
 from etl.common.errores import DescuadreTotales, ErrorD1, FormatoCambiado, FuenteNoDisponible
-from etl.common.logs import limpiar_texto, log_evento
+from etl.common.logs import limpiar_texto, log_evento, reiniciar_cache
 from etl.common.lote import Lote
+
+
+@pytest.fixture(autouse=True)
+def _sin_cache():
+    reiniciar_cache()
+    yield
+    reiniciar_cache()
 
 
 def test_limpiar_texto_oculta_clave_en_url(monkeypatch):
@@ -84,3 +93,20 @@ def test_lote_valores_por_defecto():
     assert lote.fecha_dato_utc is None
     assert lote.columnas_sin_comparar == ("actualizado_utc",)
     assert lote.aviso is None and lote.al_escribir is None
+
+
+def test_limpiar_texto_oculta_secreto_leido_fuera_del_entorno(monkeypatch):
+    for n in NOMBRES_SECRETOS:
+        monkeypatch.delenv(n, raising=False)
+    from etl.common import config
+    monkeypatch.setattr(config, "leer_clave", lambda n: "reg-falso-77" if n == "D1_DATABASE_ID" else None)
+    t = limpiar_texto("POST https://api.cloudflare.com/client/v4/accounts/x/d1/database/reg-falso-77/query")
+    assert "reg-falso-77" not in t and "***" in t
+
+
+def test_log_evento_limpia_excepciones_y_claves(monkeypatch, capsys):
+    monkeypatch.setenv("WEATHERAPI_KEY", "ABC123")
+    exc = RuntimeError("fallo GET https://api.weatherapi.com/v1/f.json?key=ABC123&q=Lima y token ABC123")
+    log_evento("error", error=exc, datos={"clave ABC123": 1})
+    salida = capsys.readouterr().out
+    assert "ABC123" not in salida and "key=***" in salida
