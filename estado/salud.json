@@ -1,0 +1,107 @@
+[
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "ESQUEMA",
+    "ultima_corrida_utc": "2026-12-11T18:52:58Z",
+    "ultimo_exito_utc": "2026-12-11T18:52:58Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S1",
+    "ultima_corrida_utc": "2026-12-11T19:03:41Z",
+    "ultimo_exito_utc": "2026-12-11T19:03:41Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S11",
+    "ultima_corrida_utc": "2026-12-11T21:47:13Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:13Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "fallo_fuente",
+    "fuente": "S12",
+    "ultima_corrida_utc": "2026-12-11T19:06:38Z",
+    "ultimo_exito_utc": null
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S13",
+    "ultima_corrida_utc": "2026-12-11T19:18:38Z",
+    "ultimo_exito_utc": "2026-12-11T19:18:38Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "fallo_fuente",
+    "fuente": "S14",
+    "ultima_corrida_utc": "2026-12-11T19:06:38Z",
+    "ultimo_exito_utc": null
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S15",
+    "ultima_corrida_utc": "2026-12-11T21:47:09Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:09Z"
+  },
+  {
+    "desactualizada": true,
+    "estado": "ok",
+    "fuente": "S16",
+    "ultima_corrida_utc": "2026-12-11T21:47:09Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:09Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S2",
+    "ultima_corrida_utc": "2026-12-11T19:03:41Z",
+    "ultimo_exito_utc": "2026-12-11T19:03:41Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S3",
+    "ultima_corrida_utc": "2026-12-11T18:56:42Z",
+    "ultimo_exito_utc": "2026-12-11T18:56:42Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S4b",
+    "ultima_corrida_utc": "2026-12-11T21:47:13Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:13Z"
+  },
+  {
+    "desactualizada": true,
+    "estado": "ok",
+    "fuente": "S6",
+    "ultima_corrida_utc": "2026-12-11T21:47:09Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:09Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "S7",
+    "ultima_corrida_utc": "2026-12-11T21:47:09Z",
+    "ultimo_exito_utc": "2026-12-11T21:47:09Z"
+  },
+  {
+    "desactualizada": true,
+    "estado": "ok",
+    "fuente": "S8",
+    "ultima_corrida_utc": "2026-12-11T19:03:42Z",
+    "ultimo_exito_utc": "2026-12-11T19:03:42Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "ok",
+    "fuente": "SISMOS",
+    "ultima_corrida_utc": "2026-12-11T19:03:41Z",
+    "ultimo_exito_utc": "2026-12-11T19:03:41Z"
+  }
+]
