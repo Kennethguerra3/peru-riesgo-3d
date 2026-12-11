@@ -60,9 +60,14 @@ export function resolverDepartamento(valor: string, parametro = "departamento"):
   return codigo;
 }
 
+const ANIO_MIN = 1900;
+const ANIO_MAX = 2100;
+
 function fechaValida(valor: string, parametro: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
   if (!m) throw invalido(parametro, "use el formato AAAA-MM-DD");
+  const anio = Number(m[1]);
+  if (anio < ANIO_MIN || anio > ANIO_MAX) throw invalido(parametro, `el año debe estar entre ${ANIO_MIN} y ${ANIO_MAX}`);
   const d = new Date(`${valor}T00:00:00Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== valor) {
     throw invalido(parametro, `la fecha ${valor} no existe`);

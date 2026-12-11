@@ -38,6 +38,10 @@ describe("GET /api/v1/sismos", () => {
     expect(await ids("?desde=2025-03-10&hasta=2025-03-12")).toEqual(["PRUEBA-2025B", "PRUEBA-2025A"]);
   });
 
+  it("acepta los años límite 1900 y 2100", async () => {
+    expect((await pedir("/api/v1/sismos?desde=1900-01-01&hasta=2100-12-31")).status).toBe(200);
+  });
+
   it("zona=todas incluye los de fuera de Perú", async () => {
     expect(await ids("?zona=todas")).toEqual(["PRUEBA-FUERA", "PRUEBA-RECIENTE", "PRUEBA-JUNIN", "PRUEBA-MAR"]);
   });
@@ -55,6 +59,9 @@ describe("GET /api/v1/sismos", () => {
     ["mag_min=abc", "mag_min"],
     ["desde=2026-13-01", "desde"],
     ["departamento=Atlantida", "departamento"],
+    ["hasta=9999-12-31", "hasta"],
+    ["desde=1899-12-31", "desde"],
+    ["desde=2101-01-01", "desde"],
     ["color=rojo", "color"],
   ])("%s da 400 con el nombre del parámetro", async (consulta, parametro) => {
     const r = await pedir(`/api/v1/sismos?${consulta}`);
