@@ -1,14 +1,14 @@
 import type { ClaveRiesgo } from './riesgo';
 import type { NivelAlerta } from './tipos';
 
-/** Azul noche del Pacífico: fondo de la escena. */
-export const FONDO_ESCENA = '#06131D';
+/** Fondo de la escena: índigo de la paleta del portafolio. */
+export const FONDO_ESCENA = '#170F49';
 /** Plano del mar, apenas más claro que el fondo. */
-export const COLOR_MAR = '#0A1F2C';
-export const COLOR_GRILLA = '#1C3A4E';
-export const COLOR_TIERRA = '#163246';
-export const COLOR_BORDE_TIERRA = '#5B8CA8';
-export const COLOR_LINEA_PROFUNDIDAD = '#93A9B8';
+export const COLOR_MAR = '#1E1560';
+export const COLOR_GRILLA = '#3A3180';
+export const COLOR_TIERRA = '#2C2380';
+export const COLOR_BORDE_TIERRA = '#9E97FF';
+export const COLOR_LINEA_PROFUNDIDAD = '#B9B4EA';
 
 /**
  * Colores de la escala de riesgo. Todos con contraste ≥ 3:1 sobre FONDO_ESCENA
@@ -20,7 +20,7 @@ export const COLOR_RIESGO: Readonly<Record<ClaveRiesgo, string>> = {
   Medio: '#E3BE4F',
   Bajo: '#7FB77E',
   'Muy Bajo': '#5FA3C4',
-  'Sin dato': '#5B7284',
+  'Sin dato': '#6E66B8',
 };
 
 /** Niveles de alerta por magnitud si el snapshot no los trae (los mismos que siembra el ETL). */
@@ -30,7 +30,7 @@ export const ALERTA_POR_DEFECTO: NivelAlerta[] = [
   { nivel: 'rojo', mag_min: 6, mag_max: null, color: '#c62828', nota: 'referencial, no oficial del IGP' },
 ];
 
-const COLOR_ALERTA_DESCONOCIDA = '#93A9B8';
+const COLOR_ALERTA_DESCONOCIDA = '#B9B4EA';
 
 function aRgb(hex: string): [number, number, number] {
   let h = hex.trim().replace('#', '');

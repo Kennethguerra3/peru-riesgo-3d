@@ -45,7 +45,7 @@ export class CapaNino {
   private readonly geo: PlaneGeometry;
   private readonly mat: ShaderMaterial;
   private readonly geoBorde: EdgesGeometry;
-  private readonly matBorde = new LineBasicMaterial({ color: 0x93a9b8, transparent: true, opacity: 0.45 });
+  private readonly matBorde = new LineBasicMaterial({ color: 0x4cbfff, transparent: true, opacity: 0.7 });
   private icen: number | null = null;
   private activa = true;
 

@@ -192,7 +192,7 @@ export class Motor {
   }
 
   private crearLuces(): void {
-    this.escena.add(new HemisphereLight(0xcfe3ef, 0x0b2231, 1.6));
+    this.escena.add(new HemisphereLight(0xebf4fe, 0x170f49, 1.6));
     this.escena.add(new AmbientLight(0xffffff, 0.35));
     const sol = new DirectionalLight(0xffffff, 1.5);
     sol.position.set(-120, 260, 160);
@@ -255,7 +255,7 @@ export class Motor {
     canvas.width = 128;
     canvas.height = 48;
     ctx.font = '600 26px "Segoe UI Variable", "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = '#93A9B8';
+    ctx.fillStyle = '#B9B4EA';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(texto, 64, 24);

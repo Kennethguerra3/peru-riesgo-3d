@@ -51,3 +51,15 @@ export const ENLACES_FUENTES: Readonly<Record<string, string>> = {
   S15: 'https://app7.dge.gob.pe/maps2/sala_diaria_dengue.html',
   S16: 'https://www.naylamp.dhn.mil.pe/monitoreo/',
 };
+
+/** Nombres legibles de las entradas internas de `source_health` que no tienen ficha en dim_fuente. */
+const NOMBRES_INTERNOS: Readonly<Record<string, string>> = {
+  SISMOS: 'Sismos unificados (USGS + IGP)',
+  ESQUEMA: 'Esquema de la base',
+  dengue_hist: 'Dengue histórico',
+};
+
+/** Nombre que se muestra de una fuente: el de dim_fuente, el interno o, si no hay, su código. */
+export function nombreFuente(f: { fuente: string; nombre?: string | null }): string {
+  return f.nombre ?? NOMBRES_INTERNOS[f.fuente] ?? f.fuente;
+}

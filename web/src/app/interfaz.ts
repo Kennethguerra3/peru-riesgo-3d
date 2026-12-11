@@ -2,7 +2,7 @@ import { depDe } from '../nucleo/capas/sismos';
 import { COLOR_RIESGO, colorAlerta, colorIcen, cssDeRgb } from '../nucleo/colores';
 import { ESCALA_RIESGO } from '../nucleo/riesgo';
 import type { NivelAlerta, SaludFuente, Sismo, Snapshot } from '../nucleo/tipos';
-import { DEPARTAMENTOS, ENLACES_FUENTES, nombreDepartamento } from './catalogos';
+import { DEPARTAMENTOS, ENLACES_FUENTES, nombreDepartamento, nombreFuente } from './catalogos';
 import {
   formatearDia,
   formatearEntero,
@@ -169,7 +169,7 @@ export class Interfaz {
     lista.replaceChildren();
     for (const f of fuentes) {
       const li = el('li');
-      li.append(enlace(f.nombre ?? f.fuente, ENLACES_FUENTES[f.fuente]));
+      li.append(enlace(nombreFuente(f), ENLACES_FUENTES[f.fuente]));
       const derecha = el('span', formatearFechaLima(f.ultimo_exito_utc));
       if (estaAtrasada(f, ahora)) derecha.append(el('span', ' · atrasada', 'atrasada'));
       li.append(derecha);
@@ -218,7 +218,7 @@ export class Interfaz {
     const fuentes = s.sourceHealth ?? [];
     fuentes.forEach((f, i) => {
       if (i > 0) cont.append(document.createTextNode('; '));
-      cont.append(enlace(f.nombre ?? f.fuente, ENLACES_FUENTES[f.fuente]));
+      cont.append(enlace(nombreFuente(f), ENLACES_FUENTES[f.fuente]));
     });
     if (!fuentes.length) cont.textContent = 'sin información de fuentes';
     ($('enlace-openapi') as HTMLAnchorElement).href = `${base.replace(/\/+$/, '')}/api/v1/openapi.json`;
