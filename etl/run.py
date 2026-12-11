@@ -1,0 +1,120 @@
+"""Ejecutor de grupos de fuentes: `python -m etl.run --grupo <nombre>`."""
+from __future__ import annotations
+
+import argparse
+import sys
+import uuid
+from datetime import datetime, timezone
+
+from etl.common.config import secreto
+from etl.common.contexto import Contexto, Extractor
+from etl.common.errores import DescuadreTotales, FuenteNoDisponible
+from etl.common.logs import limpiar_texto, log_evento
+from etl.fase0_puente import crear_cliente
+from etl.load.d1 import D1Rest, aplicar_esquema, upsert
+from etl.registro import actualizar_salud, registrar_corrida, texto_utc
+
+# Cada tarea siguiente registra aquí sus fuentes como (nombre de la fuente, extractor).
+# Los pasos de un grupo corren en el orden de la lista.
+GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
+    "sismos": [],
+    "cada6h": [],
+    "cada12h": [],
+    "diario": [],
+    "semanal": [],
+}
+
+MAX_ERROR = 500
+SECRETOS_CLOUDFLARE = ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN")
+
+
+def _texto_error(texto: str) -> str:
+    """Oculta secretos y corta a 500 caracteres (primero se limpia, para no partir un secreto)."""
+    return limpiar_texto(texto)[:MAX_ERROR]
+
+
+def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
+    """Corre un paso y devuelve el resultado: estado, filas, error, fecha del dato y código de salida."""
+    res = {"estado": "ok", "leidas": 0, "escritas": 0, "error": None, "fecha": None, "codigo": 0}
+    try:
+        lotes = extractor(ctx)
+        avisos = []
+        fechas = []
+        for lote in lotes:
+            res["leidas"] += len(lote.filas)
+            res["escritas"] += upsert(ctx.d1, lote)
+            if lote.filas and lote.al_escribir:
+                lote.al_escribir(ctx.d1)
+            if lote.aviso:
+                avisos.append(lote.aviso)
+            if lote.fecha_dato_utc:
+                fechas.append(lote.fecha_dato_utc)
+        if res["leidas"] == 0:
+            res["estado"] = "sin_datos"
+        else:
+            res["fecha"] = max(fechas, key=lambda f: f if f.tzinfo else f.replace(tzinfo=timezone.utc)) if fechas else None
+        if avisos:
+            res["error"] = _texto_error("; ".join(avisos))
+    except FuenteNoDisponible as exc:  # incluye FormatoCambiado y los errores de red de la fuente
+        res.update(estado="fallo_fuente", error=_texto_error(f"{type(exc).__name__}: {exc}"))
+    except DescuadreTotales as exc:
+        res.update(estado="descuadre", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
+    except Exception as exc:  # ErrorD1 o fallo no previsto: esta fuente queda en rojo, las demás siguen
+        res.update(estado="error", codigo=1, error=_texto_error(f"{type(exc).__name__}: {exc}"))
+    return res
+
+
+def ejecutar_grupo(grupo: str, ctx: Contexto) -> int:
+    """Corre los pasos del grupo, registra cada uno y devuelve el código de salida (0 o 1)."""
+    codigo = 0
+    for fuente, extractor in GRUPOS[grupo]:
+        run_id = str(uuid.uuid4())
+        inicio = datetime.now(timezone.utc)
+        res = _ejecutar_paso(fuente, extractor, ctx)
+        fin = datetime.now(timezone.utc)
+        codigo = max(codigo, res["codigo"])
+        log_evento("paso", grupo=grupo, fuente=fuente, run_id=run_id, estado=res["estado"],
+                   filas_leidas=res["leidas"], filas_escritas=res["escritas"], error=res["error"])
+        try:
+            registrar_corrida(ctx.d1, {
+                "run_id": run_id, "grupo": grupo, "fuente": fuente,
+                "inicio_utc": texto_utc(inicio), "fin_utc": texto_utc(fin),
+                "filas_leidas": res["leidas"], "filas_escritas": res["escritas"],
+                "estado": res["estado"], "error": res["error"],
+            })
+        except Exception as exc:
+            codigo = 1
+            log_evento("registro_corrida_fallido", tabla="etl_runs", fuente=fuente, error=str(exc))
+        try:
+            actualizar_salud(ctx.d1, fuente, res["estado"] == "ok", ctx.ahora_utc, res["fecha"], res["estado"])
+        except Exception as exc:
+            codigo = 1
+            log_evento("registro_corrida_fallido", tabla="source_health", fuente=fuente, error=str(exc))
+    return codigo
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m etl.run", description="Ejecuta un grupo de fuentes del ETL.")
+    parser.add_argument("--grupo", required=True)
+    grupo = parser.parse_args(argv).grupo
+    if grupo not in GRUPOS:
+        print(f"Grupo desconocido: {grupo}. Grupos válidos: {', '.join(GRUPOS)}", file=sys.stderr)
+        return 2
+    valores = {nombre: secreto(nombre) for nombre in SECRETOS_CLOUDFLARE}
+    faltan = [nombre for nombre, valor in valores.items() if not valor]
+    if faltan:
+        print(f"Falta la variable de entorno: {', '.join(faltan)}", file=sys.stderr)
+        return 2
+    with crear_cliente() as cliente:
+        d1 = D1Rest(valores["CLOUDFLARE_ACCOUNT_ID"], valores["D1_DATABASE_ID"],
+                    valores["CLOUDFLARE_API_TOKEN"], cliente)
+        try:
+            aplicar_esquema(d1)  # solo crea lo que falte; las semillas van por `cargas_unicas`
+        except Exception as exc:
+            log_evento("esquema_fallido", error=str(exc))
+            return 1
+        return ejecutar_grupo(grupo, Contexto(cliente=cliente, d1=d1, ahora_utc=datetime.now(timezone.utc)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
