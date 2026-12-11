@@ -2,7 +2,9 @@
 
 Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Perú, los limpia y los guarda en una base Cloudflare D1. Corre en GitHub Actions, en Python 3.12. Cada fuente se registra en `etl_runs` y su estado de salud en `source_health`.
 
-Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos.
+Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos. Hay una excepción: el pronóstico de WeatherAPI (S12) no puede conservarse más de 24 horas por sus condiciones de uso, así que al empezar cada corrida borra las filas extraídas hace más de 24 horas, aunque la descarga falle o venga vacía.
+
+Toda descarga pasa por `etl/common/descarga.py`: reintenta ante 429, 5xx y errores de red con esperas de 1, 2 y 4 segundos y corta cuerpos que superan el tope de tamaño de cada fuente. Si no se recupera, la fuente queda en `fallo_fuente`.
 
 ## Cómo correrlo en local
 
@@ -48,6 +50,8 @@ Se lanzan desde GitHub con "Run workflow" y se elige la carga:
 - `catalogo`: carga el catálogo sísmico revisado del IGP.
 - `dengue_hist`: carga el histórico de dengue por año, semana y ubigeo.
 - `verificar`: no escribe nada; imprime el informe de `etl.verificar`.
+
+Todas las cargas aplican primero el esquema, que solo crea lo que falte, salvo `verificar`: esa solo lee D1 y no aplica el esquema (`etl.salud` tampoco).
 
 El plan gratis de D1 admite 100 000 filas escritas por día, y cada índice cuenta como una escritura más. Por eso las cargas grandes respetan un cupo diario de 90 000 escrituras: lo que no entra hoy queda para la siguiente corrida, sin duplicar. El orden recomendado es `esquema`, `ubigeo` y `catalogo` el primer día, y `dengue_hist` desde el segundo día, repetido hasta que su fila en `etl_runs` ya no tenga el aviso `parcial`.
 
