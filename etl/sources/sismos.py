@@ -46,8 +46,14 @@ def extraer(ctx: Contexto) -> list[Lote]:
         f["lat"], f["lon"] = float(f["lat"]), float(f["lon"])
         existentes.append(f)
 
-    filas = consolidar(nuevos, existentes, indice_por_defecto(), _umbrales(ctx))
+    cambiadas = consolidar(nuevos, existentes, indice_por_defecto(), _umbrales(ctx))
     actualizado = texto_utc(ctx.ahora_utc)
-    for fila in filas:
+    for fila in cambiadas:
         fila["actualizado_utc"] = actualizado
-    return [Lote("SISMOS", "fact_sismos", ["sismo_id"], filas)]
+    # Se informa la ventana completa: las existentes sin cambio conservan su `actualizado_utc` y
+    # `upsert` solo escribe lo nuevo o cambiado. Así un paso sin cambios no queda en `sin_datos`.
+    por_id = {f["sismo_id"]: f for f in existentes}
+    por_id.update({f["sismo_id"]: f for f in cambiadas})
+    filas = list(por_id.values())
+    fecha = max((_a_fecha(f["fecha_utc"]) for f in filas), default=None)
+    return [Lote("SISMOS", "fact_sismos", ["sismo_id"], filas, fecha_dato_utc=fecha)]

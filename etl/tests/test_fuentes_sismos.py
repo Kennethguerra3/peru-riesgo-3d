@@ -177,3 +177,25 @@ def test_paso_sismos_ignora_filas_fuera_de_ventana():
     ctx = _ctx(_cliente(), AHORA + timedelta(days=30))
     (lote,) = sismos.extraer(ctx)
     assert lote.filas == []
+
+
+def test_segunda_corrida_sismos_ok_y_con_exito_en_salud():
+    ctx = _ctx(_cliente())
+    assert run.ejecutar_grupo("sismos", ctx) == 0
+    ctx.d1.consultar("DELETE FROM etl_runs")
+    ctx.d1.consultar("DELETE FROM source_health")
+    assert run.ejecutar_grupo("sismos", ctx) == 0
+    paso = _corridas(ctx.d1)["SISMOS"]
+    assert paso["estado"] == "ok" and paso["filas_leidas"] == 4 and paso["filas_escritas"] == 0
+    salud = ctx.d1.consultar("SELECT * FROM source_health WHERE fuente = 'SISMOS'").filas[0]
+    assert salud["ultimo_exito_utc"] is not None
+    assert salud["fecha_ultimo_dato_utc"].startswith("2026-12-10T23:49:55")
+
+
+def test_filas_sin_cambio_conservan_actualizado_utc():
+    ctx = _ctx(_cliente())
+    run.ejecutar_grupo("sismos", ctx)
+    ctx.ahora_utc = AHORA + timedelta(minutes=15)
+    run.ejecutar_grupo("sismos", ctx)
+    fechas = {f["actualizado_utc"] for f in ctx.d1.consultar("SELECT actualizado_utc FROM fact_sismos").filas}
+    assert fechas == {"2026-12-11T15:00:00Z"}
