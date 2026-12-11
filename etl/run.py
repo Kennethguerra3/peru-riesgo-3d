@@ -15,12 +15,13 @@ from etl.common.logs import limpiar_texto, log_evento
 from etl.fase0_puente import crear_cliente
 from etl.load.d1 import D1Rest, aplicar_esquema, upsert
 from etl.registro import actualizar_salud, registrar_corrida, texto_utc
+from etl.sources import s1_usgs, s2_igp, sismos
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
 # Cada tarea siguiente registra aquí sus fuentes como (nombre de la fuente, extractor).
 # Los pasos de un grupo corren en el orden de la lista.
 GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
-    "sismos": [],
+    "sismos": [("S1", s1_usgs.extraer), ("S2", s2_igp.extraer), ("SISMOS", sismos.extraer)],
     "cada6h": [],
     "cada12h": [],
     "diario": [],
