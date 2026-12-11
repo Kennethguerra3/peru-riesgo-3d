@@ -32,7 +32,7 @@ INSERT INTO fact_sismos (sismo_id, fecha_utc, fecha_lima, lat, lon, prof_km, mag
    -11.90, -77.10, 35.0, 5.5, 'IGP', NULL, 'igp-0005', NULL, '150102', 0, 1, 'Amarillo', 'https://example.org/sismo/5',
    strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   ('PRUEBA-2025A', '2025-03-10T00:00:00Z', '2025-03-09T19:00:00-05:00',
-   -12.20, -76.90, 30.0, 4.0, 'IGP', NULL, 'igp-0006', NULL, '150101', 0, 1, 'Amarillo', 'https://example.org/sismo/6',
+   -12.50, -76.90, 30.0, 4.0, 'IGP', NULL, 'igp-0006', NULL, '150101', 0, 1, 'Amarillo', 'https://example.org/sismo/6',
    '2025-03-10T01:00:00Z'),
   ('PRUEBA-2025B', '2025-03-12T23:59:59Z', '2025-03-12T18:59:59-05:00',
    -12.20, -76.90, 30.0, 4.2, 'IGP', NULL, 'igp-0007', NULL, '150101', 0, 1, 'Amarillo', 'https://example.org/sismo/7',
@@ -70,7 +70,11 @@ INSERT INTO fact_avisos_senamhi (anio, nro_aviso, titulo, nivel, inicio_utc, fin
   (2026, 302, 'Aviso sin fin, reciente', 'Amarillo',
    strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day'), NULL, '[]', 'https://example.org/aviso/302'),
   (2026, 299, 'Aviso sin fin, antiguo', 'Amarillo',
-   strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days'), NULL, NULL, 'https://example.org/aviso/299');
+   strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-10 days'), NULL, NULL, 'https://example.org/aviso/299'),
+  -- Título con fórmula de hoja de cálculo: el CSV debe neutralizarlo.
+  (2026, 298, '=HYPERLINK("https://example.org/malicioso","clic")', '-Rojo',
+   strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-20 days'), strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-15 days'),
+   NULL, '@https://example.org/aviso/298');
 
 INSERT INTO fact_pronostico_lluvia (fuente, punto, fecha_hora_utc, precip_mm, prob_lluvia, extraido_utc) VALUES
   ('S11', 'Lima', '2026-12-11T12:00:00Z', 0.0, 5.0, '2026-12-11T06:00:00Z'),

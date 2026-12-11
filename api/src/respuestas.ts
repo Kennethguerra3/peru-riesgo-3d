@@ -37,9 +37,18 @@ export function respuestaError(estado: number, mensaje: string, extra: Record<st
 
 // ---------------------------------------------------------------- CSV (RFC 4180)
 
+// Un texto que empieza así se interpretaría como fórmula en Excel o Power BI.
+const INICIO_DE_FORMULA = /^[=+\-@\t\r]/;
+
 function campoCsv(valor: unknown): string {
   if (valor === null || valor === undefined) return "";
-  const texto = typeof valor === "string" ? valor : String(valor);
+  let texto: string;
+  if (typeof valor === "string") {
+    // Los textos con inicio de fórmula llevan una comilla simple delante; los números quedan intactos.
+    texto = INICIO_DE_FORMULA.test(valor) ? `'${valor}` : valor;
+  } else {
+    texto = String(valor);
+  }
   return /[",\n\r]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
 }
 

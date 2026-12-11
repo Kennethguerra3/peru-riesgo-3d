@@ -31,6 +31,23 @@ describe("GET /api/v1/tablas/{nombre}.csv", () => {
     expect(junin).toContain(',USGS,"us,0002","igp ""0002""",,120101,0,1,Rojo,,');
   });
 
+  it("neutraliza fórmulas en textos con una comilla simple y deja intactos los números negativos", async () => {
+    const avisos = await csv("avisos_senamhi");
+    const fila = avisos.lineas.find((l) => l.startsWith("2026,298,"))!;
+    expect(fila).toContain(`,"'=HYPERLINK(""https://example.org/malicioso"",""clic"")",'-Rojo,`);
+    expect(fila.endsWith(",'@https://example.org/aviso/298")).toBe(true);
+
+    const sismos = await csv("sismos");
+    expect(sismos.lineas[1]!.startsWith("PRUEBA-2025A,2025-03-10T00:00:00Z,2025-03-09T19:00:00-05:00,-12.5,-76.9,")).toBe(
+      true,
+    );
+  });
+
+  it("antepone la comilla también a tabulador y retorno de carro iniciales", async () => {
+    const { aCsv } = await import("../src/respuestas");
+    expect(aCsv([["a", "b", "c", "d"], ["\tx", "\rinicio", "+1", -3]])).toBe('a,b,c,d\n\'\tx,"\'\rinicio",\'+1,-3\n');
+  });
+
   it("ignora la cadena de consulta", async () => {
     const a = await csv("nivel_riesgo");
     const b = await csv("nivel_riesgo", "?x=1&cualquier=cosa");
