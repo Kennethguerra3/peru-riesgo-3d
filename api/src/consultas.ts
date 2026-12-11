@@ -1,6 +1,7 @@
 // Todas las consultas de la API. Solo lectura (SELECT) y siempre con parámetros enlazados (?):
 // ningún texto que llega en la solicitud se concatena en el SQL.
 
+import { ocultarSecretos } from "./respuestas";
 import type {
   Aviso, ConteoRiesgo, Dengue, Enfen, FiltroSismos, Indice, NivelAlerta, SaludFuente, Sismo,
 } from "./tipos";
@@ -200,6 +201,8 @@ export interface ConsultaTabla {
   maxAge: number;
   /** Algunas tablas filtran por fecha relativa a ahora. */
   valores?: (ahora: Date) => unknown[];
+  /** Columnas de texto en las que se ocultan claves y tokens antes de emitir. */
+  columnasSensibles?: string[];
 }
 
 export const TABLAS: Record<string, ConsultaTabla> = {
@@ -285,11 +288,18 @@ export const TABLAS: Record<string, ConsultaTabla> = {
       FROM etl_runs WHERE inicio_utc >= ? ORDER BY inicio_utc, run_id`,
     maxAge: 300,
     valores: (ahora) => [isoUtc(haceDias(ahora, 30))],
+    columnasSensibles: ["error"],
   },
 };
 
 /** Devuelve [columnas, ...filas] aunque la tabla esté vacía. */
 export async function consultarTabla(db: D1Database, consulta: ConsultaTabla, ahora: Date): Promise<unknown[][]> {
   const valores = consulta.valores ? consulta.valores(ahora) : [];
-  return db.prepare(consulta.sql).bind(...valores).raw({ columnNames: true });
+  const filas = await db.prepare(consulta.sql).bind(...valores).raw({ columnNames: true });
+  const sensibles = consulta.columnasSensibles ?? [];
+  if (sensibles.length === 0 || filas.length === 0) return filas;
+  const indices = (filas[0] as string[]).flatMap((nombre, i) => (sensibles.includes(nombre) ? [i] : []));
+  return filas.map((fila, n) =>
+    n === 0 ? fila : fila.map((v, i) => (indices.includes(i) && typeof v === "string" ? ocultarSecretos(v) : v)),
+  );
 }

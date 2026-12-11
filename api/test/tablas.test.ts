@@ -85,8 +85,30 @@ describe("GET /api/v1/tablas/{nombre}.csv", () => {
     );
     expect(salud.lineas[1]).toContain("S1,Fuente de prueba uno,");
     const runs = await csv("etl_runs");
-    expect(runs.lineas.filter((l) => l !== "")).toHaveLength(2);
-    expect(runs.lineas[1]).toContain("run-prueba-reciente");
+    expect(runs.lineas.filter((l) => l !== "")).toHaveLength(3);
+    expect(runs.texto).toContain("run-prueba-reciente");
+    expect(runs.texto).not.toContain("run-prueba-antigua");
+  });
+
+  it("etl_runs.csv oculta claves, tokens y credenciales del campo error", async () => {
+    const { texto } = await csv("etl_runs");
+    const fila = texto.split("\n").find((l) => l.startsWith("run-prueba-con-error,"))!;
+    expect(fila).toContain("?lat=-12&APPID=***&Token=***");
+    expect(fila).toContain("Bearer ***");
+    expect(fila).not.toMatch(/falso123|falso456|falso\.789|cfat_PRUEBA/);
+  });
+
+  it("ocultarSecretos cubre todos los parámetros sin distinguir mayúsculas", async () => {
+    const { ocultarSecretos } = await import("../src/respuestas");
+    const entrada =
+      "https://x.example/a?key=1&appid=2&ApiKey=3&api_key=4&token=5&access_token=6&PASSWORD=7&clave=8&usuario=9&lat=10";
+    expect(ocultarSecretos(entrada)).toBe(
+      "https://x.example/a?key=***&appid=***&ApiKey=***&api_key=***&token=***&access_token=***&PASSWORD=***" +
+        "&clave=***&usuario=***&lat=10",
+    );
+    expect(ocultarSecretos("authorization: bearer abc.def-ghi")).toBe("authorization: bearer ***");
+    expect(ocultarSecretos("token cfat_abc123XYZ fin")).toBe("token *** fin");
+    expect(ocultarSecretos("monkey=1&tokens=2")).toBe("monkey=1&tokens=2");
   });
 
   it.each([

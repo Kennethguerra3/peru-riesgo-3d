@@ -35,6 +35,20 @@ export function respuestaError(estado: number, mensaje: string, extra: Record<st
   return r;
 }
 
+// ---------------------------------------------------------------- secretos en textos de error
+
+const PARAMETROS_SECRETOS = /\b(key|appid|apikey|api_key|token|access_token|password|clave|usuario)=[^&\s"'#<>]+/gi;
+const PORTADOR = /\b(bearer)\s+[^\s"',;]+/gi;
+const TOKEN_CLOUDFLARE = /cfat_[^\s&"'#<>,;]*/gi;
+
+/** Segunda barrera: oculta credenciales que el ETL pudo dejar en un mensaje de error. */
+export function ocultarSecretos(texto: string): string {
+  return texto
+    .replace(PARAMETROS_SECRETOS, "$1=***")
+    .replace(PORTADOR, "$1 ***")
+    .replace(TOKEN_CLOUDFLARE, "***");
+}
+
 // ---------------------------------------------------------------- CSV (RFC 4180)
 
 // Un texto que empieza así se interpretaría como fórmula en Excel o Power BI.

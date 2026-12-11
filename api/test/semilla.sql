@@ -124,5 +124,10 @@ INSERT INTO source_health (fuente, ultimo_intento_utc, ultimo_exito_utc, estado,
 INSERT INTO etl_runs (run_id, grupo, fuente, inicio_utc, fin_utc, filas_leidas, filas_escritas, estado, error, escrituras_d1) VALUES
   ('run-prueba-reciente', 'sismos', 'S1', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day'),
    strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day', '+1 minute'), 10, 3, 'ok', NULL, 3),
+  -- Error con credenciales falsas en la URL y en cabeceras: la API debe ocultarlas.
+  ('run-prueba-con-error', 'diario', 'S2', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 days'),
+   strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 days', '+1 minute'), 0, 0, 'error',
+   'HTTP 401 en https://api.example.org/datos?lat=-12&APPID=falso123&Token=falso456 con Authorization: Bearer falso.789 y cfat_PRUEBAfalso000',
+   0),
   ('run-prueba-antigua', 'sismos', 'S1', strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-40 days'),
    strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-40 days', '+1 minute'), 10, 3, 'ok', NULL, 3);
