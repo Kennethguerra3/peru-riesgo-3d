@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API de riesgo del Perú: sismos y El Niño</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2933; }
+    code { background: #f0f4f8; padding: 0.1rem 0.3rem; border-radius: 3px; }
+    @media (prefers-color-scheme: dark) { body { background: #111827; color: #e5e7eb; } code { background: #1f2937; } a { color: #93c5fd; } }
+  </style>
+</head>
+<body>
+  <h1>API de riesgo del Perú</h1>
+  <p>
+    API pública y de solo lectura del tablero de sismos y El Niño en el Perú. Entrega los datos en JSON
+    para la escena 3D y en CSV para Power BI. Los datos vienen de fuentes oficiales y se actualizan con un proceso automático.
+  </p>
+  <ul>
+    <li><a href="/api/v1/openapi.json">Documentación de las rutas (OpenAPI 3.1)</a></li>
+    <li><a href="/api/v1/health">Estado de la API</a></li>
+  </ul>
+  <p>Límite: 120 solicitudes por minuto por IP. Las respuestas llevan caché HTTP y <code>ETag</code>.</p>
+</body>
+</html>

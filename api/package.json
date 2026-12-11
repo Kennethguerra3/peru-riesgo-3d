@@ -1,0 +1,21 @@
+{
+  "name": "peru-riesgo-3d-api",
+  "version": "2.0.0",
+  "private": true,
+  "description": "API de solo lectura del tablero de riesgo del Perú (Cloudflare Worker con D1)",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.11.3",
+    "@cloudflare/workers-types": "5.20261209.1",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}

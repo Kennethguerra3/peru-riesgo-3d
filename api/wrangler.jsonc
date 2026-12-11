@@ -1,0 +1,32 @@
+{
+  // API de solo lectura del tablero de riesgo del Perú.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "peru-riesgo-3d",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "peru-riesgo",
+      "database_id": "f920eb88-307c-45f6-9996-2d94fa81ca3b"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMITE",
+      "namespace_id": "4101",
+      "simple": { "limit": 120, "period": 60 }
+    }
+  ],
+  "vars": {
+    "ORIGENES_PERMITIDOS": "https://kennethguerra3.github.io,http://localhost:5173"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

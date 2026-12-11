@@ -1,0 +1,222 @@
+// Entrada del Worker y enrutador. Solo lectura: GET, HEAD y OPTIONS.
+
+import { cacheMemoria } from "./cache-memoria";
+import {
+  type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
+  consultarTabla,
+} from "./consultas";
+import departamentos from "./datos/departamentos.json";
+import { DOCUMENTO_OPENAPI, VERSION } from "./openapi";
+import {
+  ErrorApi, TIPO_CSV, TIPO_GEOJSON, TIPO_JSON, aCsv, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
+  respuestaOpciones, sinCuerpoSiHead,
+} from "./respuestas";
+import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
+import { CLAVES_NIVEL, nombreDepartamento, validarRiesgos, validarSismos } from "./validar";
+
+
+/** Lo que una ruta de datos necesita: la clave de caché y cómo producir la respuesta 200. */
+interface Plan {
+  clave: Request;
+  producir: () => Promise<Response>;
+}
+
+type Ruta = (url: URL, env: Env, ahora: Date) => Plan;
+
+// ---------------------------------------------------------------- health
+
+async function salud(env: Env): Promise<Response> {
+  const ahora_utc = new Date().toISOString();
+  try {
+    await consultarSalud(env.DB);
+    return respuestaJson({ estado: "ok", version: VERSION, ahora_utc, bd: "ok" }, 200, "no-store");
+  } catch {
+    return respuestaJson({ estado: "error", version: VERSION, ahora_utc, bd: "error" }, 503, "no-store");
+  }
+}
+
+// ---------------------------------------------------------------- snapshot
+
+const rutaSnapshot: Ruta = (url, env, ahora) => ({
+  clave: claveCache(url, {}),
+  producir: async () => {
+    const d = await consultarSnapshot(env.DB, ahora);
+    const indice = (nombre: string, posicion: number): Indice | null => {
+      const fila = d.enso.filter((e) => e.indice === nombre)[posicion];
+      return fila ? { anio: fila.anio, periodo: fila.periodo, mes: fila.mes, valor: fila.valor } : null;
+    };
+    const exitos = d.sourceHealth.map((h) => h.ultimo_exito_utc).filter((v): v is string => !!v).sort();
+    const cuerpo: Snapshot = {
+      sismos: d.sismos,
+      ultimoSismo: d.ultimoSismo,
+      enso: { icen: indice("ICEN", 0), icenAnterior: indice("ICEN", 1), roni: indice("RONI", 0), rnino34: indice("RNINO34", 0) },
+      enfen: d.enfen,
+      avisos: d.avisos,
+      riesgos: d.riesgos.map((r) => ({
+        dep: r.dep, departamento: nombreDepartamento(r.dep), muy_alto: r.muy_alto, alto: r.alto,
+        medio: r.medio, bajo: r.bajo, muy_bajo: r.muy_bajo, total: r.total,
+      })),
+      dengue: d.dengue,
+      nivelesAlerta: d.nivelesAlerta,
+      lastUpdated: exitos.at(-1) ?? null,
+      sourceHealth: d.sourceHealth,
+      mock: false,
+    };
+    return respuestaConEtag(JSON.stringify(cuerpo), TIPO_JSON, 60);
+  },
+});
+
+// ---------------------------------------------------------------- sismos
+
+const rutaSismos: Ruta = (url, env, ahora) => {
+  const f = validarSismos(url, ahora);
+  return {
+    clave: claveCache(url, {
+      desde: f.desde, hasta: f.hasta, mag_min: f.mag_min, departamento: f.dep, zona: f.zona, limite: f.limite,
+    }),
+    producir: async () => {
+      const { total, sismos } = await consultarSismos(env.DB, f);
+      return respuestaConEtag(JSON.stringify({ total, limite: f.limite, sismos }), TIPO_JSON, 60);
+    },
+  };
+};
+
+// ---------------------------------------------------------------- riesgos.geojson
+
+const ETIQUETA_NIVEL: Record<ClaveNivel, NivelRiesgo> = {
+  muy_alto: "Muy Alto", alto: "Alto", medio: "Medio", bajo: "Bajo", muy_bajo: "Muy Bajo",
+};
+
+const rutaRiesgos: Ruta = (url, env) => {
+  const f = validarRiesgos(url);
+  return {
+    clave: claveCache(url, { departamento: f.dep, nivel: f.nivel }),
+    producir: async () => {
+      const conteos = new Map((await consultarConteoRiesgos(env.DB)).map((c) => [c.dep, c]));
+      const features = departamentos.features
+        .map((feature) => {
+          const { dep, departamento } = feature.properties as { dep: string; departamento: string };
+          const c = conteos.get(dep);
+          const n = (clave: ClaveNivel): number => Number(c?.[clave] ?? 0);
+          const nivelMax = CLAVES_NIVEL.find((clave) => n(clave) > 0);
+          return {
+            type: "Feature" as const,
+            properties: {
+              dep, departamento, muy_alto: n("muy_alto"), alto: n("alto"), medio: n("medio"), bajo: n("bajo"),
+              muy_bajo: n("muy_bajo"), total: Number(c?.total ?? 0),
+              nivel_max: nivelMax ? ETIQUETA_NIVEL[nivelMax] : null,
+            },
+            geometry: feature.geometry,
+          };
+        })
+        .filter((x) => f.dep === null || x.properties.dep === f.dep)
+        .filter((x) => f.nivel === null || x.properties[f.nivel] > 0);
+      return respuestaConEtag(JSON.stringify({ type: "FeatureCollection", features }), TIPO_GEOJSON, 3600);
+    },
+  };
+};
+
+// ---------------------------------------------------------------- tablas CSV
+
+function rutaTabla(consulta: ConsultaTabla): Ruta {
+  // Se ignora la cadena de consulta: la clave de caché es solo la ruta.
+  return (url, env, ahora) => ({
+    clave: claveCache(url, {}),
+    producir: async () => {
+      const filas = await consultarTabla(env.DB, consulta, ahora);
+      return respuestaConEtag(aCsv(filas), TIPO_CSV, consulta.maxAge);
+    },
+  });
+}
+
+// ---------------------------------------------------------------- enrutador
+
+const RUTA_TABLA = /^\/api\/v1\/tablas\/([a-z0-9_]+)\.csv$/;
+
+const rutaOpenapi: Ruta = (url) => ({
+  clave: claveCache(url, {}),
+  producir: () => respuestaConEtag(JSON.stringify(DOCUMENTO_OPENAPI), TIPO_JSON, 3600),
+});
+
+function buscarRuta(ruta: string): Ruta | null {
+  if (ruta === "/api/v1/openapi.json") return rutaOpenapi;
+  if (ruta === "/api/v1/snapshot") return rutaSnapshot;
+  if (ruta === "/api/v1/sismos") return rutaSismos;
+  if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
+  const tabla = RUTA_TABLA.exec(ruta)?.[1];
+  if (tabla !== undefined && Object.hasOwn(TABLAS, tabla)) return rutaTabla(TABLAS[tabla]!);
+  return null;
+}
+
+async function limiteSuperado(request: Request, env: Env): Promise<boolean> {
+  if (!env.LIMITE) return false;
+  const key = request.headers.get("CF-Connecting-IP") ?? "anonimo";
+  const { success } = await env.LIMITE.limit({ key });
+  return !success;
+}
+
+const DEMASIADAS = () =>
+  respuestaError(429, "Demasiadas solicitudes; espera un minuto", { "Retry-After": "60" });
+
+async function atenderApi(request: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
+  if (url.pathname === "/api/v1/health") return salud(env);
+
+  const ruta = buscarRuta(url.pathname);
+  if (!ruta) {
+    if (await limiteSuperado(request, env)) return DEMASIADAS();
+    return respuestaError(404, "Ruta no encontrada");
+  }
+
+  const plan = ruta(url, env, new Date());
+
+  // Primer nivel: memoria del isolate (funciona también en *.workers.dev). Un acierto no gasta cupo.
+  const enMemoria = cacheMemoria.obtener(plan.clave.url);
+  if (enMemoria) return enMemoria;
+
+  // Segundo nivel: caches.default (solo guarda con un dominio propio). Tampoco gasta cupo.
+  const cache = caches.default;
+  const guardada = await cache.match(plan.clave);
+  if (guardada) return guardada;
+
+  if (await limiteSuperado(request, env)) return DEMASIADAS();
+
+  let nueva: Response;
+  try {
+    nueva = await plan.producir();
+  } catch (e) {
+    if (e instanceof ErrorApi) throw e;
+    console.error("Error al consultar D1", e);
+    return respuestaError(503, "La base de datos no respondió");
+  }
+  await cacheMemoria.guardar(plan.clave.url, nueva.clone());
+  ctx.waitUntil(cache.put(plan.clave, nueva.clone()));
+  return nueva;
+}
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return respuestaError(404, "Ruta no encontrada");
+    }
+
+    if (request.method === "OPTIONS") return respuestaOpciones(request, env);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return conCors(request, env, respuestaError(405, "Método no permitido; use GET", { Allow: "GET, HEAD, OPTIONS" }));
+    }
+
+    let respuesta: Response;
+    try {
+      respuesta = await atenderApi(request, env, ctx, url);
+    } catch (e) {
+      if (e instanceof ErrorApi) {
+        respuesta = respuestaError(e.estado, e.message, e.cabeceras);
+      } else {
+        console.error("Error inesperado", e);
+        respuesta = respuestaError(500, "Error interno");
+      }
+    }
+    return sinCuerpoSiHead(request, conCors(request, env, condicional(request, respuesta)));
+  },
+} satisfies ExportedHandler<Env>;
