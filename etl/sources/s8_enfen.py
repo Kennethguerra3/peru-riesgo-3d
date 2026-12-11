@@ -1,9 +1,9 @@
 """S8 · Estado del sistema de alerta ENFEN -> `fact_estado_enfen`.
 
 Camino 1: API WordPress de ENFEN (`fuente="enfen_api"`). Si responde 403, con el desafío de
-Cloudflare o con cualquier otro error, se toma el camino 2: los comunicados en PDF enlazados en la
+Cloudflare, con cualquier otro error o sin ningún comunicado con estado válido, se toma el camino 2: los comunicados en PDF enlazados en la
 página de El Niño de SENAMHI (`fuente="senamhi_pdf"`). Nunca se intenta pasar el desafío.
-Si fallan los dos caminos, la fuente queda en `fallo_fuente`. Un estado que no figura en
+Si no respondió ninguno, la fuente queda en `fallo_fuente`; si la API respondió y ninguno dio estado, `sin_datos`. Un estado que no figura en
 `ESTADOS_ENFEN` no se inventa: la fila se descarta y se cuenta en el aviso.
 """
 from __future__ import annotations
@@ -53,15 +53,15 @@ def _lote(filas: list[dict], descartadas: int, aviso_vacio: str, avisos: list[st
 
 
 def _por_api(ctx: Contexto) -> tuple[Lote | None, str]:
-    """Camino 1. Devuelve (lote, "") o (None, motivo por el que no se pudo usar la API)."""
+    """Camino 1. Devuelve (lote, motivo) si la API respondió (el lote puede quedar sin filas) o (None, motivo) si no."""
     try:
         resp = ctx.cliente.get(ENFEN_API, params=ENFEN_PARAMS)
     except httpx.HTTPError as exc:
-        return None, f"error de red ({type(exc).__name__})"
+        return None, f"La API de ENFEN no estuvo disponible (error de red: {type(exc).__name__})"
     if not resp.is_success:
         if es_desafio_cloudflare(resp.status_code, dict(resp.headers), resp.text):
-            return None, f"HTTP {resp.status_code} con desafío de Cloudflare"
-        return None, f"HTTP {resp.status_code}"
+            return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status_code} con desafío de Cloudflare)"
+        return None, f"La API de ENFEN no estuvo disponible (HTTP {resp.status_code})"
     try:
         comunicados = comunicados_enfen(json.loads(resp.text))
     except (ValueError, AttributeError, TypeError):
@@ -74,12 +74,11 @@ def _por_api(ctx: Contexto) -> tuple[Lote | None, str]:
         elif (c["anio"], c["numero"]) not in vistos:
             vistos.add((c["anio"], c["numero"]))
             filas.append(_fila(c["anio"], c["numero"], c["fecha"], estado, c["url"], "enfen_api"))
-    return _lote(filas, descartadas, AVISO_FORMATO, []), ""
+    return _lote(filas, descartadas, AVISO_FORMATO, []), "La API de ENFEN no traía un estado válido"
 
 
-def _por_senamhi(ctx: Contexto, motivo_api: str) -> Lote:
+def _por_senamhi(ctx: Contexto, antecedente: str) -> Lote:
     """Camino 2: el comunicado más reciente enlazado en SENAMHI. Si falla, `FuenteNoDisponible`."""
-    antecedente = f"La API de ENFEN no estuvo disponible ({motivo_api})"
     try:
         pagina = ctx.cliente.get(PAGINA_SENAMHI_ENFEN)
         pagina.raise_for_status()
@@ -110,6 +109,18 @@ def _por_senamhi(ctx: Contexto, motivo_api: str) -> Lote:
 
 
 def extraer(ctx: Contexto) -> list[Lote]:
-    """Intenta la API de ENFEN y, si no responde, el PDF de SENAMHI."""
-    lote, motivo = _por_api(ctx)
-    return [lote if lote is not None else _por_senamhi(ctx, motivo)]
+    """API de ENFEN; si no responde o ningún comunicado trae un estado válido, el PDF de SENAMHI.
+
+    Si la API respondió pero SENAMHI falla, queda el lote vacío de la API (`sin_datos`); si no
+    respondió ninguno de los dos, sube `FuenteNoDisponible` (`fallo_fuente`).
+    """
+    lote_api, motivo = _por_api(ctx)
+    if lote_api is not None and lote_api.filas:
+        return [lote_api]
+    try:
+        return [_por_senamhi(ctx, motivo)]
+    except FuenteNoDisponible as exc:
+        if lote_api is None:
+            raise
+        lote_api.aviso = f"{lote_api.aviso}; {exc}"
+        return [lote_api]

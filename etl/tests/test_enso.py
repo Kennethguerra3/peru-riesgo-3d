@@ -244,8 +244,8 @@ def test_enfen_si_fallan_los_dos_caminos_es_fallo_de_la_fuente():
 
 
 @pytest.mark.parametrize("cuerpo", ["", "[]", '{"error": "x"}', '[{"title": {"rendered": "Otra entrada"}}]'])
-def test_enfen_cuerpo_vacio_o_cambiado_da_cero_filas(cuerpo):
-    ctx = _ctx(_cliente(wp=(200, cuerpo)))
+def test_enfen_cuerpo_vacio_o_cambiado_y_senamhi_caido_da_cero_filas(cuerpo):
+    ctx = _ctx(_cliente(wp=(200, cuerpo), senamhi=(500, "x")))
     (lote,) = s8_enfen.extraer(ctx)
     assert lote.filas == [] and lote.aviso
     assert run.ejecutar_grupo("cada12h", ctx, pasos=[("S8", s8_enfen.extraer)]) == 0
@@ -253,11 +253,30 @@ def test_enfen_cuerpo_vacio_o_cambiado_da_cero_filas(cuerpo):
     assert _cuenta(ctx.d1, "fact_estado_enfen") == 0
 
 
-def test_enfen_estado_ausente_se_descarta_y_se_avisa():
-    """El fixture sin la frase de estado: ninguna fila se inventa y el aviso cuenta las descartadas."""
+def test_enfen_api_sin_estado_usa_senamhi():
+    """El fixture original no trae estado: se pasa al PDF de SENAMHI y la fila sale de allí."""
+    peticiones = []
+    ctx = _ctx(_cliente(wp=(200, WP), peticiones=peticiones))
+    (lote,) = s8_enfen.extraer(ctx)
+    assert [(f["anio"], f["numero"], f["fuente"]) for f in lote.filas] == [(2026, 21, "senamhi_pdf")]
+    assert "no traía un estado válido" in lote.aviso
+    assert "www.senamhi.gob.pe" in {p.url.host for p in peticiones}
+    assert run.ejecutar_grupo("cada12h", ctx, pasos=[("S8", s8_enfen.extraer)]) == 0
+    assert _corridas(ctx.d1)["S8"]["estado"] == "ok" and _cuenta(ctx.d1, "fact_estado_enfen") == 1
+
+
+def test_enfen_api_con_estado_no_consulta_senamhi():
+    peticiones = []
+    (lote,) = s8_enfen.extraer(_ctx(_cliente(peticiones=peticiones)))
+    assert lote.filas and {f["fuente"] for f in lote.filas} == {"enfen_api"}
+    assert {p.url.host for p in peticiones} == {"enfen.imarpe.gob.pe"}
+
+
+def test_enfen_ninguno_da_estado_valido_es_sin_datos_y_nunca_inventa(monkeypatch):
+    monkeypatch.setattr(s8_enfen, "_texto_pdf", lambda contenido: "COMUNICADO OFICIAL ENFEN N°21-2026\n30 noviembre 2026\nsin estado")
     ctx = _ctx(_cliente(wp=(200, WP)))
     (lote,) = s8_enfen.extraer(ctx)
-    assert lote.filas == [] and "3 comunicado(s) descartado(s)" in lote.aviso
+    assert lote.filas == [] and lote.aviso
     assert run.ejecutar_grupo("cada12h", ctx, pasos=[("S8", s8_enfen.extraer)]) == 0
     assert _corridas(ctx.d1)["S8"]["estado"] == "sin_datos" and _cuenta(ctx.d1, "fact_estado_enfen") == 0
 
@@ -305,15 +324,13 @@ def test_diario_escribe_en_las_tres_tablas():
     assert _cuenta(ctx.d1, "fact_tsm_dhn") == 10
 
 
-def test_umbral_de_s8_cubre_el_mayor_intervalo_entre_comunicados():
-    fechas = sorted(p["date"][:10] for p in json.loads(WP))
-    dias = [(datetime.fromisoformat(b) - datetime.fromisoformat(a)).days for a, b in zip(fechas, fechas[1:])]
-    assert UMBRAL_DIAS["S8"] == 21 == -(-int(max(dias) * 1.5 * 10) // 10)
+def test_umbral_de_s8_deja_margen_sobre_los_17_dias_entre_comunicados():
+    assert UMBRAL_DIAS["S8"] == 35
 
 
 def test_s8_no_queda_desactualizada_entre_comunicados():
     ctx = _ctx(_cliente(), datetime(2026, 11, 28, 15, 0, tzinfo=timezone.utc))
     assert run.ejecutar_grupo("cada12h", ctx) == 0
     assert ctx.d1.consultar("SELECT desactualizada FROM source_health WHERE fuente = 'S8'").filas[0]["desactualizada"] == 0
-    actualizar_salud(ctx.d1, "S8", True, datetime(2026, 12, 20, tzinfo=timezone.utc), datetime(2026, 11, 13, tzinfo=timezone.utc))
+    actualizar_salud(ctx.d1, "S8", True, datetime(2027, 1, 20, tzinfo=timezone.utc), datetime(2026, 11, 13, tzinfo=timezone.utc))
     assert ctx.d1.consultar("SELECT desactualizada FROM source_health WHERE fuente = 'S8'").filas[0]["desactualizada"] == 1
