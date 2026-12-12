@@ -136,6 +136,40 @@ def test_zona_wfs_da_ubigeos():
         assert all(len(u) == 6 and u.isdigit() for u in ubigeos)
 
 
+def test_la_zona_de_nivel_1_no_asigna_el_aviso_a_todo_el_pais():
+    # El WFS real trae en cada mapa una zona "Nivel 1" (sin aviso) que cubre el resto del Perú.
+    peru = {"type": "Polygon", "coordinates": [[[-82, -19], [-68, -19], [-68, 0.5], [-82, 0.5], [-82, -19]]]}
+    nivel_1 = {"type": "Feature", "geometry": peru, "properties": {"nivel": "Nivel 1", "nro_mapa": 1}}
+    con_nivel_1 = {**ZONA_CON_RESPONS, "features": [nivel_1, *ZONA_CON_RESPONS["features"]]}
+
+    def wfs(req):
+        mapa = req.url.params["viewparams"].split("_")[1]
+        return httpx.Response(200, content=json.dumps(con_nivel_1 if mapa == "1" else ZONA_VACIA))
+
+    (solo_aviso,) = s13_senamhi.extraer(_ctx(_cliente()))
+    (con_resto,) = s13_senamhi.extraer(_ctx(_cliente(wfs=wfs)))
+    esperado = {f["nro_aviso"]: f["ubigeos_json"] for f in solo_aviso.filas}
+    assert {f["nro_aviso"]: f["ubigeos_json"] for f in con_resto.filas} == esperado
+    assert all(len(json.loads(u)) < 1891 for u in esperado.values())
+
+
+def test_un_mapa_con_solo_nivel_1_no_corta_los_mapas_siguientes():
+    peru = {"type": "Polygon", "coordinates": [[[-82, -19], [-68, -19], [-68, 0.5], [-82, 0.5], [-82, -19]]]}
+    solo_resto = {"type": "FeatureCollection",
+                  "features": [{"type": "Feature", "geometry": peru, "properties": {"nivel": "Nivel 1"}}]}
+    peticiones = []
+
+    def wfs(req):
+        peticiones.append(req)
+        mapa = req.url.params["viewparams"].split("_")[1]
+        cuerpo = {"1": solo_resto, "2": ZONA_CON_RESPONS}.get(mapa, ZONA_VACIA)
+        return httpx.Response(200, content=json.dumps(cuerpo))
+
+    (lote,) = s13_senamhi.extraer(_ctx(_cliente(wfs=wfs)))
+    (referencia,) = s13_senamhi.extraer(_ctx(_cliente()))
+    assert [f["ubigeos_json"] for f in lote.filas] == [f["ubigeos_json"] for f in referencia.filas]
+
+
 def test_solo_avisos_vigentes_con_fechas_en_utc_y_nivel():
     (lote,) = s13_senamhi.extraer(_ctx(_cliente()))
     assert sorted(f["nro_aviso"] for f in lote.filas) == [506, 507, 508, 509]
@@ -440,8 +474,11 @@ def test_script_de_la_pc_corre_el_grupo_sin_claves_en_el_texto():
 def test_workflow_cada6h():
     texto = (RAIZ / ".github" / "workflows" / "etl-cada6h.yml").read_text(encoding="utf-8")
     assert 'cron: "17 */6 * * *"' in texto and "python -m etl.run --grupo cada6h" in texto
-    for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN", "WEATHERAPI_KEY", "OPENWEATHER_KEY"):
+    for secreto in ("DATABASE_URL", "WEATHERAPI_KEY", "OPENWEATHER_KEY"):
         assert f"{secreto}: ${{{{ secrets.{secreto} }}}}" in texto
+    # La base es PostgreSQL: los secretos de Cloudflare D1 ya no van en el workflow.
+    for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN"):
+        assert secreto not in texto
 
 
 def test_licencias_de_s12_y_s14_dicen_lo_que_exigen_los_terminos():

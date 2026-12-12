@@ -238,8 +238,10 @@ def test_workflow_semanal():
     assert "python -m etl.salud --salida estado/salud.json" in texto
     assert "41898283+github-actions[bot]@users.noreply.github.com" in texto
     assert "git diff --cached --quiet" in texto and "set -x" not in texto
+    assert "DATABASE_URL: ${{ secrets.DATABASE_URL }}" in texto
+    # La base es PostgreSQL: los secretos de Cloudflare D1 ya no van en el workflow.
     for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN"):
-        assert f"{secreto}: ${{{{ secrets.{secreto} }}}}" in texto
+        assert secreto not in texto
 
 
 def test_workflow_semanal_guarda_la_salud_solo_si_se_escribio_y_hace_pull_antes_del_push():
