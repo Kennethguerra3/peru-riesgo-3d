@@ -2,6 +2,7 @@
 
 import { type BaseDatos, abrirBaseDatos } from "./bd";
 import { cacheMemoria } from "./cache-memoria";
+import { atenderClima } from "./clima";
 import {
   type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
   consultarTabla,
@@ -174,6 +175,10 @@ async function atenderConBase(
   request: Request, env: Env, ctx: ExecutionContext, url: URL, bd: BaseDatos,
 ): Promise<Response> {
   if (url.pathname === "/api/v1/health") return salud(bd);
+  // El clima no usa la base: viene de Open-Meteo y se guarda 15 min (memoria y KV).
+  if (url.pathname === "/api/v1/clima") {
+    return atenderClima(url, env, ctx, { fetch: (u, i) => fetch(u, i), limiteSuperado: () => limiteSuperado(request, env) });
+  }
 
   const ruta = buscarRuta(url.pathname);
   if (!ruta) {

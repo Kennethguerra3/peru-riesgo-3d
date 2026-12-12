@@ -159,6 +159,26 @@ export const DOCUMENTO_OPENAPI = {
         },
       },
     },
+    "/api/v1/clima": {
+      get: {
+        summary: "Tiempo actual de Open-Meteo, guardado 15 minutos en el servidor",
+        description:
+          "Misma respuesta JSON de Open-Meteo (https://open-meteo.com, CC BY 4.0): un objeto para un punto o un " +
+          "arreglo en el orden pedido, con current, hourly y daily, hora de Lima. Hasta 100 puntos dentro del Perú, " +
+          "redondeados a 0,01°. Es un modelo meteorológico, no una estación de medición.",
+        parameters: [
+          { name: "lat", in: "query", required: true, schema: texto, description: "Latitudes separadas por coma." },
+          { name: "lon", in: "query", required: true, schema: texto, description: "Longitudes separadas por coma, en el mismo orden." },
+        ],
+        responses: {
+          "200": { description: "Tiempo de cada punto", content: { "application/json": {} } },
+          "400": errores["400"],
+          "429": errores["429"],
+          "502": { description: "Open-Meteo no respondió bien", content: { "application/json": { schema: ref("Error") } } },
+          "503": { description: "Open-Meteo alcanzó su límite (cabecera Retry-After)", content: { "application/json": { schema: ref("Error") } } },
+        },
+      },
+    },
     "/api/v1/openapi.json": {
       get: {
         summary: "Este documento",

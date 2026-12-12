@@ -8,6 +8,7 @@ const RUTAS = [
   "/api/v1/riesgos.geojson",
   "/api/v1/tablas/{nombre}.csv",
   "/api/v1/openapi.json",
+  "/api/v1/clima",
 ];
 
 describe("GET /api/v1/openapi.json", () => {

@@ -16,7 +16,10 @@ Solo hace consultas `SELECT` con parámetros enlazados; una prueba revisa que ni
 | `GET /api/v1/sismos` | Sismos filtrados por `desde`, `hasta`, `mag_min`, `departamento`, `zona` y `limite`. | 60 s |
 | `GET /api/v1/riesgos.geojson` | Los 25 departamentos con el conteo de escenarios de riesgo por nivel y `nivel_max`. Filtros `departamento` y `nivel`. | 1 h |
 | `GET /api/v1/tablas/{nombre}.csv` | Tablas para Power BI: `sismos`, `ubigeo`, `nivel_alerta`, `nivel_riesgo`, `fuente`, `clima_enso`, `estado_enfen`, `avisos_senamhi`, `avisos_ubigeo`, `pronostico_lluvia`, `dengue_diario`, `dengue_hist_departamento`, `escenarios_riesgo`, `tsm_dhn`, `salud`, `etl_runs`. | 5 min a 24 h |
+| `GET /api/v1/clima` | Tiempo actual de [Open-Meteo](https://open-meteo.com) (CC BY 4.0) para `lat` y `lon` separados por coma: hasta 100 puntos dentro del Perú, redondeados a 0,01°. Devuelve la respuesta de Open-Meteo tal cual. No usa la base. | 15 min |
 | `GET /api/v1/openapi.json` | Documento OpenAPI 3.1 con todas las rutas, parámetros y esquemas. | 1 h |
+
+`/api/v1/clima` existe para que los visitantes compartan el mismo pedido a Open-Meteo en vez de gastar cada uno su cupo. Guarda cada respuesta 15 minutos en la memoria del isolate y, si existe el enlace `CLIMA` (Workers KV), también en KV, que comparten todos los servidores de Cloudflare. Para activarlo: `npx wrangler kv namespace create CLIMA` y agregar en `wrangler.jsonc` `"kv_namespaces": [{ "binding": "CLIMA", "id": "<id>" }]`. Un error de Open-Meteo sale como 502, o 503 con `Retry-After` si llegó a su límite, y no se guarda; la página entonces pide el dato a Open-Meteo directamente.
 
 Cada sismo trae `nivel_riesgo`: el nivel del distrito según los escenarios de riesgo (`Muy Alto`, `Alto`, `Medio`, `Bajo`, `Muy Bajo`); si el distrito tiene varios documentos se toma el más alto, y `null` si no tiene ninguno.
 

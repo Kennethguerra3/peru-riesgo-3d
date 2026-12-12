@@ -12,6 +12,8 @@ export interface Env {
   LIMITE?: RateLimit;
   ORIGENES_PERMITIDOS?: string;
   ASSETS?: Fetcher;
+  // Workers KV donde /api/v1/clima guarda 15 min el tiempo de Open-Meteo. Opcional: sin él, solo memoria.
+  CLIMA?: KVNamespace;
 }
 
 export type NivelRiesgo = "Muy Alto" | "Alto" | "Medio" | "Bajo" | "Muy Bajo";
