@@ -14,7 +14,7 @@ DIAS_RETENCION_RUNS = 30
 UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 45, "S8": 35}
 UMBRAL_POR_DEFECTO = 2
 # Fuentes de carga única: su dato es histórico y no vence.
-SIN_VENCIMIENTO = frozenset({"S3", "dengue_hist"})
+SIN_VENCIMIENTO = frozenset({"S3", "dengue_hist", "S2_anio"})
 
 
 def _utc(fecha: datetime) -> datetime:

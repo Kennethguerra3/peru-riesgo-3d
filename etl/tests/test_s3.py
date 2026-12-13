@@ -313,7 +313,7 @@ def test_carga_esquema_siembra_las_tablas_de_referencia():
 
 
 def test_cargas_disponibles():
-    assert sorted(cargas_unicas.CARGAS) == ["catalogo", "dengue_hist", "esquema", "ubigeo"]
+    assert sorted(cargas_unicas.CARGAS) == ["catalogo", "dengue_hist", "esquema", "igp_anio", "ubigeo"]
 
 
 def test_ejecutar_grupo_acepta_pasos_propios_sin_tocar_los_grupos():

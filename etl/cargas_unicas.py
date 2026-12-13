@@ -1,10 +1,12 @@
-"""Cargas únicas: `python -m etl.cargas_unicas --carga {esquema,ubigeo,catalogo,dengue_hist}`.
+"""Cargas únicas: `python -m etl.cargas_unicas --carga {esquema,ubigeo,catalogo,dengue_hist,igp_anio} [--anio AAAA]`.
 
 - `esquema`: aplica el esquema y siembra las tablas de referencia (niveles de alerta, fuentes y calendario).
 - `ubigeo`: carga `dim_ubigeo` desde los límites del INEI versionados en `etl/data/`.
 - `catalogo`: carga el catálogo sísmico del IGP (S3) y lo consolida contra `fact_sismos` por años.
 - `dengue_hist`: carga el histórico de dengue 2000-2025 agregado por año, semana y ubigeo (S15), en orden de año
   y hasta `MAX_ESCRITURAS_CORRIDA` escrituras por corrida; repetirla continúa donde quedó.
+- `igp_anio --anio AAAA`: pide al IGP (S2) los sismos reportados del año dado y los consolida en `fact_sismos`
+  (sin staging). Los registros sin hora UTC la toman de la hora local de Perú + 5 h. Repetirla no duplica.
 
 - `verificar`: no escribe; corre `etl.verificar` (pares sísmicos duplicados, claves repetidas y últimas corridas).
 
@@ -29,7 +31,7 @@ from etl.load.semillas import lotes_semillas
 from etl.registro import texto_utc
 from etl.run import ejecutar_grupo
 from etl import verificar
-from etl.sources import s3_catalogo, s15_dengue
+from etl.sources import s2_igp, s3_catalogo, s15_dengue
 from etl.sources.s11_limites import extraer_dim_ubigeo
 
 GRUPO = "carga_unica"
@@ -72,13 +74,23 @@ def _extraer_dengue_hist(ctx: Contexto) -> list[Lote]:
     return s15_dengue.extraer_hist(ctx, None if cupo is None else min(MAX_ESCRITURAS_CORRIDA, cupo))
 
 
+def _extraer_igp_anio(ctx: Contexto, anio: int | None = None) -> list[Lote]:
+    if anio is None:
+        raise ValueError("La carga igp_anio necesita --anio")
+    return s2_igp.extraer_anio(ctx, anio)
+
+
 # Cada carga es un paso (fuente, extractor) del ejecutor común de `etl.run`.
 CARGAS: dict[str, tuple[str, Extractor]] = {
     "esquema": ("ESQUEMA", _extraer_esquema),
     "ubigeo": ("S11", extraer_dim_ubigeo),
     "catalogo": ("S3", _extraer_catalogo),
     "dengue_hist": ("dengue_hist", _extraer_dengue_hist),
+    "igp_anio": (s2_igp.FUENTE_ANIO, _extraer_igp_anio),
 }
+# Cargas que reciben `--anio` (y que no corren sin él).
+CARGAS_CON_ANIO = frozenset({"igp_anio"})
+ANIO_MINIMO = 1960
 
 
 # `verificar` solo lee D1: no es una carga con lotes ni se registra en `etl_runs`.
@@ -91,15 +103,27 @@ def ejecutar_verificar(d1: BaseD1) -> int:
     return verificar.ejecutar(d1)
 
 
-def ejecutar_carga(carga: str, ctx: Contexto) -> int:
+def ejecutar_carga(carga: str, ctx: Contexto, anio: int | None = None) -> int:
     """Corre una carga única, la registra en `etl_runs` y devuelve el código de salida (0 o 1)."""
-    return ejecutar_grupo(GRUPO, ctx, [CARGAS[carga]])
+    fuente, extractor = CARGAS[carga]
+    if carga in CARGAS_CON_ANIO:
+        return ejecutar_grupo(GRUPO, ctx, [(fuente, lambda c: extractor(c, anio))])
+    return ejecutar_grupo(GRUPO, ctx, [(fuente, extractor)])
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m etl.cargas_unicas", description="Ejecuta una carga única del ETL.")
     parser.add_argument("--carga", required=True, choices=OPCIONES_CARGA)
-    carga = parser.parse_args(argv).carga
+    parser.add_argument("--anio", type=int, help="Año a cargar (solo con --carga igp_anio).")
+    args = parser.parse_args(argv)
+    carga, anio = args.carga, args.anio
+    if carga in CARGAS_CON_ANIO:
+        if anio is None:
+            parser.error(f"--carga {carga} necesita --anio")
+        if not ANIO_MINIMO <= anio <= datetime.now(timezone.utc).year:
+            parser.error(f"--anio debe estar entre {ANIO_MINIMO} y el año en curso")
+    elif anio is not None:
+        parser.error("--anio solo se usa con --carga " + ", ".join(sorted(CARGAS_CON_ANIO)))
     valores, faltan = leer_variables(secreto)
     if faltan:
         print(mensaje_faltantes(faltan), file=sys.stderr)
@@ -112,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             log_evento("esquema_fallido", error=str(exc))
             return 1
-        return ejecutar_carga(carga, Contexto(cliente=cliente, d1=d1, ahora_utc=datetime.now(timezone.utc)))
+        return ejecutar_carga(carga, Contexto(cliente=cliente, d1=d1, ahora_utc=datetime.now(timezone.utc)), anio)
 
 
 if __name__ == "__main__":

@@ -53,6 +53,7 @@ Se lanzan desde GitHub con "Run workflow" y se elige la carga:
 - `ubigeo`: carga `dim_ubigeo` desde los límites del INEI.
 - `catalogo`: carga el catálogo sísmico revisado del IGP.
 - `dengue_hist`: carga el histórico de dengue por año, semana y ubigeo.
+- `igp_anio --anio AAAA`: pide al IGP los sismos reportados de ese año y los consolida en `fact_sismos` (sirve para un año que falte en el catálogo, como 2024). Los registros sin hora UTC la toman de la hora local de Perú + 5 h. Por ahora se corre a mano (`python -m etl.cargas_unicas --carga igp_anio --anio 2024`); el flujo de GitHub no la ofrece.
 - `verificar`: no escribe nada; imprime el informe de `etl.verificar`.
 
 Todas las cargas aplican primero el esquema, que solo crea lo que falte, salvo `verificar`: esa solo lee la base y no aplica el esquema (`etl.salud` tampoco).
