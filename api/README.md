@@ -2,7 +2,7 @@
 
 Worker de Cloudflare en TypeScript que lee la base PostgreSQL `peru-riesgo-3d` por Hyperdrive (la que llena el ETL de la Fase 1) y entrega:
 
-- JSON para la escena 3D (`/api/v1/snapshot`, `/api/v1/sismos`, `/api/v1/riesgos.geojson`).
+- JSON para la escena 3D (`/api/v1/snapshot`, `/api/v1/sismos`, `/api/v1/sismos/historia`, `/api/v1/riesgos.geojson`).
 - CSV para Power BI (`/api/v1/tablas/{nombre}.csv`).
 
 Solo hace consultas `SELECT` con parámetros enlazados; una prueba revisa que ningún archivo de `src/` tenga palabras SQL de escritura. El mismo Worker sirve los archivos estáticos de `public/` (en la Fase 4 ahí va la escena 3D); las rutas `/api/*` pasan primero por el Worker.
@@ -14,6 +14,7 @@ Solo hace consultas `SELECT` con parámetros enlazados; una prueba revisa que ni
 | `GET /api/v1/health` | Estado de la API y de la base (`SELECT 1`). 503 si la base no responde. No pasa por el límite de solicitudes. | `no-store` |
 | `GET /api/v1/snapshot` | Todo lo que necesita la escena 3D en una sola llamada: sismos de los últimos 30 días, último sismo, índices de El Niño, comunicado ENFEN, avisos de SENAMHI, resumen de riesgo por departamento, dengue, niveles de alerta y salud de las fuentes. | 60 s |
 | `GET /api/v1/sismos` | Sismos filtrados por `desde`, `hasta`, `mag_min`, `departamento`, `zona` y `limite`. | 60 s |
+| `GET /api/v1/sismos/historia` | Todos los sismos de `fact_sismos` (1960 a hoy, sin filtro de zona) en forma compacta por columnas para el modo "por año" de la línea de tiempo: `campos`, `filas`, `total` y `anios` (total y magnitud máxima de cada año con datos). Solo acepta `mag_min`. Unos 1,4 MB sin comprimir. | 1 h |
 | `GET /api/v1/riesgos.geojson` | Los 25 departamentos con el conteo de escenarios de riesgo por nivel y `nivel_max`. Filtros `departamento` y `nivel`. | 1 h |
 | `GET /api/v1/tablas/{nombre}.csv` | Tablas para Power BI: `sismos`, `ubigeo`, `nivel_alerta`, `nivel_riesgo`, `fuente`, `clima_enso`, `estado_enfen`, `avisos_senamhi`, `avisos_ubigeo`, `pronostico_lluvia`, `dengue_diario`, `dengue_hist_departamento`, `escenarios_riesgo`, `tsm_dhn`, `salud`, `etl_runs`. | 5 min a 24 h |
 | `GET /api/v1/clima` | Tiempo actual de [Open-Meteo](https://open-meteo.com) (CC BY 4.0) para `lat` y `lon` separados por coma: hasta 100 puntos dentro del Perú, redondeados a 0,01°. Devuelve la respuesta de Open-Meteo tal cual. No usa la base. | 15 min |
@@ -56,8 +57,10 @@ El flujo `.github/workflows/api-pruebas.yml` corre las pruebas y la revisión de
 ## Desarrollo local y despliegue
 
 ```bash
-npm run dev         # wrangler dev, con una D1 local vacía
+npm run dev         # wrangler dev contra PostgreSQL por Hyperdrive (ver abajo)
 ```
+
+`wrangler dev` no usa la D1 de las pruebas: lee PostgreSQL por el enlace `HYPERDRIVE`, que en local toma la cadena de la variable de entorno `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`. Esa cadena debe ser la del rol de solo lectura y vive solo en el entorno de quien desarrolla, nunca en el repositorio.
 
 Para desplegar se necesitan `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno (nunca en el repositorio):
 

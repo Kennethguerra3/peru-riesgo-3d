@@ -12,7 +12,8 @@ import { ErrorApi, TIPO_JSON } from "./respuestas";
 import type { Env } from "./tipos";
 
 export const URL_OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
-const CURRENT = "temperature_2m,apparent_temperature,precipitation,rain,cloud_cover,weather_code,wind_speed_10m";
+// El mismo orden que web/src/app/climaVivo.ts (etapa 11 agrega wind_direction_10m al final).
+const CURRENT = "temperature_2m,apparent_temperature,precipitation,rain,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m";
 const HOURLY = "precipitation_probability,precipitation,cloud_cover";
 const DAILY = "temperature_2m_max,temperature_2m_min,precipitation_sum";
 
@@ -65,9 +66,12 @@ export function urlOpenMeteo(puntos: readonly Punto[]): string {
   );
 }
 
-/** Clave del dato guardado: los puntos redondeados, en orden. */
+/**
+ * Clave del dato guardado: los puntos redondeados, en orden. La versión sube cuando cambian los
+ * parámetros pedidos (v2, etapa 11: wind_direction_10m), para no servir respuestas sin el campo nuevo.
+ */
 export function claveClima(puntos: readonly Punto[]): string {
-  return `clima:v1:${puntos.map((p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`).join(";")}`;
+  return `clima:v2:${puntos.map((p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`).join(";")}`;
 }
 
 /** true si la respuesta de Open-Meteo tiene el tiempo actual de cada punto pedido. */

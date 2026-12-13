@@ -4,8 +4,8 @@ import { type BaseDatos, abrirBaseDatos } from "./bd";
 import { cacheMemoria } from "./cache-memoria";
 import { atenderClima } from "./clima";
 import {
-  type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarSalud, consultarSismos, consultarSnapshot,
-  consultarTabla,
+  type ConsultaTabla, TABLAS, consultarConteoRiesgos, consultarHistoriaSismos, consultarSalud, consultarSismos,
+  consultarSnapshot, consultarTabla,
 } from "./consultas";
 import departamentos from "./datos/departamentos.json";
 import { DOCUMENTO_OPENAPI, VERSION } from "./openapi";
@@ -14,7 +14,7 @@ import {
   respuestaOpciones, sinCuerpoSiHead,
 } from "./respuestas";
 import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
-import { CLAVES_NIVEL, nombreDepartamento, validarRiesgos, validarSismos } from "./validar";
+import { CLAVES_NIVEL, nombreDepartamento, validarHistoria, validarRiesgos, validarSismos } from "./validar";
 
 
 /** Lo que una ruta de datos necesita: la clave de caché y cómo producir la respuesta 200. */
@@ -83,6 +83,20 @@ const rutaSismos: Ruta = (url, bd, ahora) => {
   };
 };
 
+// ---------------------------------------------------------------- sismos/historia
+
+/** Todo el catálogo por columnas para el modo "por año"; cambia poco, se guarda una hora. */
+const rutaHistoria: Ruta = (url, bd) => {
+  const f = validarHistoria(url);
+  return {
+    clave: claveCache(url, { mag_min: f.mag_min }),
+    producir: async () => {
+      const historia = await consultarHistoriaSismos(bd, f.mag_min);
+      return respuestaConEtag(JSON.stringify(historia), TIPO_JSON, 3600);
+    },
+  };
+};
+
 // ---------------------------------------------------------------- riesgos.geojson
 
 const ETIQUETA_NIVEL: Record<ClaveNivel, NivelRiesgo> = {
@@ -144,6 +158,7 @@ function buscarRuta(ruta: string): Ruta | null {
   if (ruta === "/api/v1/openapi.json") return rutaOpenapi;
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
   if (ruta === "/api/v1/sismos") return rutaSismos;
+  if (ruta === "/api/v1/sismos/historia") return rutaHistoria;
   if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
   const tabla = RUTA_TABLA.exec(ruta)?.[1];
   if (tabla !== undefined && Object.hasOwn(TABLAS, tabla)) return rutaTabla(TABLAS[tabla]!);

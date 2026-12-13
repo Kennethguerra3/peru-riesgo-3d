@@ -92,6 +92,77 @@ export async function consultarSismos(
   return { total, sismos: (filas ?? []) as unknown as Sismo[] };
 }
 
+// ---------------------------------------------------------------- historia de sismos (todos los años)
+
+/** Columnas de cada fila de /sismos/historia, en orden. */
+export const CAMPOS_HISTORIA = ["fecha_lima", "lat", "lon", "prof_km", "mag", "ubigeo", "en_mar"] as const;
+
+export interface AnioHistoria {
+  anio: number;
+  total: number;
+  mag_max: number | null;
+}
+
+export interface HistoriaSismos {
+  campos: readonly string[];
+  /** Una fila por sismo, en el orden de `campos`, de la más antigua a la más reciente. */
+  filas: unknown[][];
+  total: number;
+  /** Solo los años con algún sismo, en orden. */
+  anios: AnioHistoria[];
+}
+
+const SUFIJO_LIMA = /-05:00$/;
+
+/** Redondea a `decimales`; lo que no es un número finito queda en null. */
+export function redondear(valor: unknown, decimales: number): number | null {
+  if (valor === null || valor === undefined || valor === "") return null;
+  const n = Number(valor);
+  if (!Number.isFinite(n)) return null;
+  const f = 10 ** decimales;
+  // + 0 quita el -0 de los valores que redondean a cero.
+  return Math.round(n * f) / f + 0;
+}
+
+/**
+ * Todos los sismos de fact_sismos con fecha y posición, en forma compacta por columnas (lat y lon a 3
+ * decimales, magnitud a 1, profundidad a 0; fecha_lima sin el sufijo -05:00) y el resumen por año de
+ * Lima. Sin filtro de zona: es el catálogo completo que muestra el modo "por año" de la línea de tiempo.
+ */
+export async function consultarHistoriaSismos(db: BaseDatos, magMin: number | null): Promise<HistoriaSismos> {
+  const partes = ["s.fecha_lima IS NOT NULL", "s.lat IS NOT NULL", "s.lon IS NOT NULL"];
+  const valores: unknown[] = [];
+  if (magMin !== null) {
+    partes.push("s.mag >= ?");
+    valores.push(magMin);
+  }
+  const sql = `SELECT ${CAMPOS_HISTORIA.map((c) => `s.${c}`).join(", ")} FROM fact_sismos s
+WHERE ${partes.join(" AND ")}
+ORDER BY s.fecha_utc NULLS FIRST, s.sismo_id`;
+  const [, ...crudas] = await db.tabla(sql, valores);
+  const filas: unknown[][] = [];
+  const porAnio = new Map<number, AnioHistoria>();
+  for (const c of crudas) {
+    // Toda fecha_lima lleva -05:00 (Lima no tiene horario de verano): se quita para no pasar de ~1,5 MB.
+    const fecha = (typeof c[0] === "string" ? c[0] : String(c[0])).replace(SUFIJO_LIMA, "");
+    const anio = Number(fecha.slice(0, 4));
+    const mag = redondear(c[4], 1);
+    const enMar = c[6] === null || c[6] === undefined ? null : Number(c[6]);
+    filas.push([fecha, redondear(c[1], 3), redondear(c[2], 3), redondear(c[3], 0), mag, c[5] ?? null, enMar]);
+    if (!Number.isInteger(anio)) continue;
+    const a = porAnio.get(anio) ?? { anio, total: 0, mag_max: null };
+    a.total += 1;
+    if (mag !== null && (a.mag_max === null || mag > a.mag_max)) a.mag_max = mag;
+    porAnio.set(anio, a);
+  }
+  return {
+    campos: CAMPOS_HISTORIA,
+    filas,
+    total: filas.length,
+    anios: [...porAnio.values()].sort((a, b) => a.anio - b.anio),
+  };
+}
+
 // ---------------------------------------------------------------- riesgos
 
 const SQL_CONTEO_RIESGOS = `SELECT substr(ubigeo, 1, 2) AS dep,

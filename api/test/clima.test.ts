@@ -73,6 +73,12 @@ describe("validarClima", () => {
     expect(u.searchParams.get("longitude")).toBe("-77.04,-73.25");
     expect(u.searchParams.get("timezone")).toBe("America/Lima");
     expect(u.searchParams.get("current")).toContain("precipitation");
+    // Etapa 11: la dirección del viento, al final y en el mismo orden que web/src/app/climaVivo.ts.
+    expect(u.searchParams.get("current")).toBe(
+      "temperature_2m,apparent_temperature,precipitation,rain,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m",
+    );
+    // La clave del dato guardado cambia de versión para no servir respuestas sin el campo nuevo.
+    expect(claveClima([{ lat: -12.05, lon: -77.04 }])).toBe("clima:v2:-12.05,-77.04");
   });
 
   it("respuestaCompleta exige current.time en cada punto pedido", () => {

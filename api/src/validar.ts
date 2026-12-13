@@ -75,6 +75,16 @@ function fechaValida(valor: string, parametro: string): string {
   return valor;
 }
 
+/** Magnitud mínima opcional: un número de 0 a 10 (misma regla en /sismos y /sismos/historia). */
+function leerMagMin(p: Map<string, string>): number | null {
+  const magTexto = p.get("mag_min");
+  if (magTexto === undefined) return null;
+  if (!/^\d+(\.\d+)?$/.test(magTexto)) throw invalido("mag_min", "debe ser un número entre 0 y 10");
+  const mag = Number(magTexto);
+  if (mag < 0 || mag > 10) throw invalido("mag_min", "debe ser un número entre 0 y 10");
+  return mag;
+}
+
 const PARAMETROS_SISMOS = ["desde", "hasta", "mag_min", "departamento", "zona", "limite"] as const;
 
 export function validarSismos(url: URL, ahora: Date): FiltroSismos {
@@ -89,13 +99,7 @@ export function validarSismos(url: URL, ahora: Date): FiltroSismos {
   const hasta = hastaTexto !== undefined ? fechaValida(hastaTexto, "hasta") : null;
   if (hasta !== null && hasta < desde) throw invalido("hasta", "no puede ser anterior a desde");
 
-  let mag_min: number | null = null;
-  const magTexto = p.get("mag_min");
-  if (magTexto !== undefined) {
-    if (!/^\d+(\.\d+)?$/.test(magTexto)) throw invalido("mag_min", "debe ser un número entre 0 y 10");
-    mag_min = Number(magTexto);
-    if (mag_min < 0 || mag_min > 10) throw invalido("mag_min", "debe ser un número entre 0 y 10");
-  }
+  const mag_min = leerMagMin(p);
 
   const depTexto = p.get("departamento");
   const dep = depTexto !== undefined ? resolverDepartamento(depTexto) : null;
@@ -112,6 +116,18 @@ export function validarSismos(url: URL, ahora: Date): FiltroSismos {
   }
 
   return { desde, hasta, mag_min, dep, zona: zonaTexto, limite };
+}
+
+const PARAMETROS_HISTORIA = ["mag_min"] as const;
+
+/**
+ * /sismos/historia: solo `mag_min`; cualquier otro parámetro da 400. La magnitud se redondea a un
+ * decimal (la de las filas también va a uno) antes de la clave de caché y de la consulta, así 4.5,
+ * 4.50 y 4.51 comparten una sola entrada en vez de llenar la caché con variantes del mismo pedido.
+ */
+export function validarHistoria(url: URL): { mag_min: number | null } {
+  const mag = leerMagMin(leerParametros(url, PARAMETROS_HISTORIA));
+  return { mag_min: mag === null ? null : Math.round(mag * 10) / 10 };
 }
 
 export const CLAVES_NIVEL: readonly ClaveNivel[] = ["muy_alto", "alto", "medio", "bajo", "muy_bajo"];

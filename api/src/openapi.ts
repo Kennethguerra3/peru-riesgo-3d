@@ -116,6 +116,56 @@ export const DOCUMENTO_OPENAPI = {
         },
       },
     },
+    "/api/v1/sismos/historia": {
+      get: {
+        summary: "Todos los sismos del catálogo, por columnas, para recorrerlos año por año",
+        description:
+          "Todas las filas de fact_sismos con fecha y posición (sin filtro de zona), de la más antigua a la más " +
+          "reciente, en forma compacta: cada fila sigue el orden de `campos`. lat y lon con 3 decimales, mag con 1 " +
+          "y prof_km sin decimales; fecha_lima es la hora de Lima (UTC-5) sin el sufijo -05:00. `anios` resume " +
+          "solo los años de Lima que tienen algún sismo. Caché de una hora.",
+        parameters: [
+          {
+            name: "mag_min", in: "query", required: false, schema: { type: "number", minimum: 0, maximum: 10 },
+            description: "Magnitud mínima, redondeada a un decimal (4.51 se trata como 4.5). Cualquier otro parámetro da 400.",
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Catálogo completo",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["campos", "filas", "total", "anios"],
+                  properties: {
+                    campos: {
+                      type: "array", items: texto,
+                      description: "fecha_lima, lat, lon, prof_km, mag, ubigeo, en_mar",
+                    },
+                    filas: {
+                      type: "array",
+                      items: { type: "array", items: { type: ["string", "number", "null"] }, minItems: 7, maxItems: 7 },
+                    },
+                    total: { type: "integer", description: "Número de filas" },
+                    anios: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["anio", "total", "mag_max"],
+                        properties: { anio: { type: "integer" }, total: { type: "integer" }, mag_max: numeroNulo },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          ...r304,
+          ...errores,
+        },
+      },
+    },
     "/api/v1/riesgos.geojson": {
       get: {
         summary: "Departamentos con el conteo de escenarios de riesgo por nivel",
