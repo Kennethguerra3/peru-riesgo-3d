@@ -59,7 +59,7 @@ ENTRADA = RAIZ / "etl" / "data" / "distritos.geojson"
 SALIDA = RAIZ / "web" / "public" / "geo" / "distritos.json"
 SALIDA_MUESTRA = RAIZ / "web" / "public" / "mock" / "escenarios_riesgo_muestra.csv"
 
-API = "https://peru-riesgo-3d.warypos.workers.dev"
+API = "https://peru-riesgo-3d.riesgo-peru.workers.dev"
 RUTA_CSV = "/api/v1/tablas/escenarios_riesgo.csv"
 AGENTE = "peru-riesgo-3d-validador/0.1"
 
