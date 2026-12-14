@@ -1,0 +1,56 @@
+name: Pronóstico de sismos (emisión y evaluación)
+
+on:
+  schedule:
+    - cron: "17 15 25 * *"   # emisión: día 25, 10:17 de Lima
+    - cron: "17 15 8 * *"    # evaluación: día 8, 10:17 de Lima
+  workflow_dispatch:
+    inputs:
+      paso:
+        description: "emitir o evaluar"
+        required: true
+        type: choice
+        options: [emitir, evaluar]
+        default: "evaluar"
+
+permissions:
+  contents: write            # para guardar las huellas en estado/pronosticos/
+
+concurrency:
+  group: pronostico-sismos
+  cancel-in-progress: false
+
+jobs:
+  pronostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-pronostico.txt
+      - name: Emitir la ventana siguiente
+        if: ${{ github.event.schedule == '17 15 25 * *' || inputs.paso == 'emitir' }}
+        run: python -m etl.pronostico.emitir --huellas estado/pronosticos
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Evaluar las ventanas cerradas
+        if: ${{ github.event.schedule == '17 15 8 * *' || inputs.paso == 'evaluar' }}
+        run: python -m etl.pronostico.evaluar --huellas estado/pronosticos
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Guardar las huellas si cambiaron
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add estado/pronosticos
+          if git diff --cached --quiet; then
+            echo "Sin huellas nuevas; no hay commit."
+          else
+            git commit -m "Registra huellas de pronósticos y evaluaciones de sismos"
+            git pull --rebase
+            git push
+          fi
