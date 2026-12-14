@@ -1,6 +1,7 @@
 // Documento OpenAPI 3.1 de la API (descripciones en español).
 
 import { TABLAS } from "./consultas";
+import { VENTANAS_POR_OMISION } from "./pronosticos";
 
 /** Versión del contrato de la API. */
 export const VERSION = "2.0.0";
@@ -160,6 +161,54 @@ export const DOCUMENTO_OPENAPI = {
                 },
               },
             },
+          },
+          ...r304,
+          ...errores,
+        },
+      },
+    },
+    "/api/v1/sismos/pronosticos/vigente": {
+      get: {
+        summary: "Pronóstico mensual vigente de sismos (registro congelado)",
+        description:
+          "Modelo mostrado: el campeón o, si no hay, el de referencia más reciente. Emisión: la mensual de ese modelo " +
+          "cuya ventana contiene el instante actual (null si no hay). Probabilidades de al menos un sismo de magnitud " +
+          "mag_min o más en la ventana, para el país y los 25 departamentos; sin celdas. Sin modelo registrado, " +
+          "modelo, emision y ultima_emision_utc van en null y las listas vacías. Es una probabilidad para todo " +
+          "el mes, no un aviso de cuándo ni dónde ocurrirá un sismo. Se ignora la cadena de consulta. Caché de una hora.",
+        responses: {
+          "200": {
+            description: "Pronóstico vigente",
+            content: { "application/json": { schema: ref("PronosticoVigente") } },
+          },
+          ...r304,
+          ...errores,
+        },
+      },
+    },
+    "/api/v1/sismos/pronosticos/evaluaciones": {
+      get: {
+        summary: "Ventanas mensuales ya evaluadas contra los sismos reales y su resumen",
+        description:
+          "Una entrada por emisión mensual evaluada, de la más reciente a la más antigua, con la evaluación que " +
+          "cuenta (revisión o definitiva antes que preliminar). rango_95: cuantiles 2,5 % y 97,5 % del número de " +
+          "sismos según la distribución usada (binomial negativa si hay sus deltas; si no, Poisson). " +
+          "dentro_del_rango: ambas colas de la prueba N con al menos 0,025. departamentos.n_observado se cuenta " +
+          "con los sismos observados de la fila de departamento. resumen: solo evaluaciones definitivas o en " +
+          "revisión de las ventanas devueltas; confiabilidad agrupa los pares departamento-ventana por décimas de " +
+          "probabilidad (solo clases con casos). Caché de una hora.",
+        parameters: [
+          {
+            name: "desde", in: "query", required: false, schema: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+            description:
+              "Mes AAAA-MM: ventanas que empiezan desde el inicio de ese mes en Lima (AAAA-MM-01T05:00:00Z). " +
+              `Por omisión, las últimas ${VENTANAS_POR_OMISION}.`,
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Ventanas evaluadas",
+            content: { "application/json": { schema: ref("EvaluacionesPronostico") } },
           },
           ...r304,
           ...errores,
@@ -356,6 +405,140 @@ export const DOCUMENTO_OPENAPI = {
             },
           },
           mock: { type: "boolean", const: false },
+        },
+      },
+      PronosticoVigente: {
+        type: "object",
+        required: ["modelo", "emision", "pais", "departamentos", "ultima_emision_utc", "aviso"],
+        properties: {
+          modelo: {
+            oneOf: [
+              {
+                type: "object",
+                properties: {
+                  modelo: texto, version: texto,
+                  rol: { type: "string", enum: ["campeon", "referencia"] },
+                  hash_parametros: { ...texto, description: "SHA-256 de los parámetros del modelo" },
+                  registrado_utc: texto,
+                },
+              },
+              { type: "null" },
+            ],
+          },
+          emision: {
+            oneOf: [
+              {
+                type: "object",
+                properties: {
+                  emision_id: texto, emitido_utc: texto, ventana_inicio_utc: texto,
+                  ventana_fin_utc: { ...texto, description: "Exclusivo" },
+                  plazo: { type: "string", const: "mes" },
+                  hash_contenido: { ...texto, description: "SHA-256 de las filas emitidas" },
+                  catalogo_hasta_utc: { ...texto, description: "Último sismo del catálogo usado para emitir" },
+                },
+              },
+              { type: "null" },
+            ],
+          },
+          pais: { type: "array", items: ref("ProbabilidadPronostico") },
+          departamentos: {
+            type: "array",
+            items: {
+              allOf: [
+                ref("ProbabilidadPronostico"),
+                { type: "object", properties: { unidad: { ...texto, description: "Código de 2 dígitos" }, nombre: textoNulo } },
+              ],
+            },
+          },
+          ultima_emision_utc: { ...textoNulo, description: "Última emisión mensual del modelo, aunque su ventana no haya empezado" },
+          aviso: texto,
+        },
+      },
+      ProbabilidadPronostico: {
+        type: "object",
+        properties: {
+          mag_min: numeroNulo,
+          tasa_esperada: { ...numeroNulo, description: "Sismos esperados en la ventana" },
+          probabilidad: { ...numeroNulo, description: "Probabilidad de al menos uno, de 0 a 1" },
+        },
+      },
+      EvaluacionesPronostico: {
+        type: "object",
+        required: ["ventanas", "resumen"],
+        properties: {
+          ventanas: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                emision_id: texto, modelo: texto, version: texto, ventana_inicio_utc: texto, ventana_fin_utc: texto,
+                tipo: {
+                  type: "string", enum: ["preliminar", "definitiva", "revision"],
+                  description: "La menos firme de las evaluaciones vigentes de la ventana",
+                },
+                evaluado_utc: textoNulo,
+                magnitudes: { type: "array", items: ref("MagnitudEvaluada") },
+              },
+            },
+          },
+          resumen: {
+            type: "object",
+            properties: {
+              ventanas_definitivas: { type: "integer" },
+              por_magnitud: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: { mag_min: { type: "number" }, ventanas: { type: "integer" }, dentro_del_rango: { type: "integer" } },
+                },
+              },
+              confiabilidad: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    mag_min: { type: "number" },
+                    clases: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          desde: { type: "number" }, hasta: { type: "number" },
+                          casos: { type: "integer" }, ocurrio: { type: "integer" },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      MagnitudEvaluada: {
+        type: "object",
+        properties: {
+          mag_min: { type: "number" },
+          n_observado: enteroNulo,
+          n_esperado: numeroNulo,
+          distribucion: { type: "string", enum: ["poisson", "binomial_negativa"] },
+          rango_95: {
+            oneOf: [{ type: "array", items: { type: "integer" }, minItems: 2, maxItems: 2 }, { type: "null" }],
+          },
+          dentro_del_rango: { type: ["boolean", "null"] },
+          n_delta1: numeroNulo, n_delta2: numeroNulo, nb_delta1: numeroNulo, nb_delta2: numeroNulo,
+          nb_dispersion: numeroNulo, probabilidad_pais: numeroNulo, brier_departamentos: numeroNulo,
+          l_cuantil_departamentos: numeroNulo, l_cuantil_celdas: numeroNulo, s_cuantil: numeroNulo, m_cuantil: numeroNulo,
+          departamentos: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                unidad: texto, nombre: textoNulo, probabilidad: numeroNulo, tasa_esperada: numeroNulo,
+                n_observado: enteroNulo,
+              },
+            },
+          },
         },
       },
       RiesgosGeoJson: {

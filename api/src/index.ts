@@ -9,12 +9,15 @@ import {
 } from "./consultas";
 import departamentos from "./datos/departamentos.json";
 import { DOCUMENTO_OPENAPI, VERSION } from "./openapi";
+import { consultarEvaluacionesPronostico, consultarPronosticoVigente } from "./pronosticos";
 import {
   ErrorApi, TIPO_CSV, TIPO_GEOJSON, TIPO_JSON, aCsv, claveCache, conCors, condicional, respuestaConEtag, respuestaError, respuestaJson,
   respuestaOpciones, sinCuerpoSiHead,
 } from "./respuestas";
 import type { ClaveNivel, Env, Indice, NivelRiesgo, Snapshot } from "./tipos";
-import { CLAVES_NIVEL, nombreDepartamento, validarHistoria, validarRiesgos, validarSismos } from "./validar";
+import {
+  CLAVES_NIVEL, nombreDepartamento, validarEvaluaciones, validarHistoria, validarRiesgos, validarSismos,
+} from "./validar";
 
 
 /** Lo que una ruta de datos necesita: la clave de caché y cómo producir la respuesta 200. */
@@ -97,6 +100,32 @@ const rutaHistoria: Ruta = (url, bd) => {
   };
 };
 
+// ---------------------------------------------------------------- sismos/pronosticos
+
+/**
+ * Pronóstico mensual vigente del modelo mostrado (campeón o, si no hay, referencia). Como el snapshot, se ignora
+ * la cadena de consulta. La emisión vigente depende de la hora: al cambiar de mes puede tardar hasta una hora.
+ */
+const rutaPronosticoVigente: Ruta = (url, bd, ahora) => ({
+  clave: claveCache(url, {}),
+  producir: async () => {
+    const vigente = await consultarPronosticoVigente(bd, ahora);
+    return respuestaConEtag(JSON.stringify(vigente), TIPO_JSON, 3600);
+  },
+});
+
+/** Ventanas ya evaluadas y su resumen; cambian una vez al mes, se guardan una hora. */
+const rutaEvaluacionesPronostico: Ruta = (url, bd) => {
+  const f = validarEvaluaciones(url);
+  return {
+    clave: claveCache(url, { desde: f.desde }),
+    producir: async () => {
+      const evaluaciones = await consultarEvaluacionesPronostico(bd, f.desde);
+      return respuestaConEtag(JSON.stringify(evaluaciones), TIPO_JSON, 3600);
+    },
+  };
+};
+
 // ---------------------------------------------------------------- riesgos.geojson
 
 const ETIQUETA_NIVEL: Record<ClaveNivel, NivelRiesgo> = {
@@ -159,6 +188,8 @@ function buscarRuta(ruta: string): Ruta | null {
   if (ruta === "/api/v1/snapshot") return rutaSnapshot;
   if (ruta === "/api/v1/sismos") return rutaSismos;
   if (ruta === "/api/v1/sismos/historia") return rutaHistoria;
+  if (ruta === "/api/v1/sismos/pronosticos/vigente") return rutaPronosticoVigente;
+  if (ruta === "/api/v1/sismos/pronosticos/evaluaciones") return rutaEvaluacionesPronostico;
   if (ruta === "/api/v1/riesgos.geojson") return rutaRiesgos;
   const tabla = RUTA_TABLA.exec(ruta)?.[1];
   if (tabla !== undefined && Object.hasOwn(TABLAS, tabla)) return rutaTabla(TABLAS[tabla]!);

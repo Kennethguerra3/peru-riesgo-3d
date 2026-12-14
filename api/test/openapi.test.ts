@@ -6,6 +6,8 @@ const RUTAS = [
   "/api/v1/snapshot",
   "/api/v1/sismos",
   "/api/v1/sismos/historia",
+  "/api/v1/sismos/pronosticos/vigente",
+  "/api/v1/sismos/pronosticos/evaluaciones",
   "/api/v1/riesgos.geojson",
   "/api/v1/tablas/{nombre}.csv",
   "/api/v1/openapi.json",
@@ -30,6 +32,7 @@ describe("GET /api/v1/openapi.json", () => {
     const nombres = (ruta: string) => doc.paths[ruta].get.parameters.map((p: any) => p.name).sort();
     expect(nombres("/api/v1/sismos")).toEqual(["departamento", "desde", "hasta", "limite", "mag_min", "zona"]);
     expect(nombres("/api/v1/sismos/historia")).toEqual(["mag_min"]);
+    expect(nombres("/api/v1/sismos/pronosticos/evaluaciones")).toEqual(["desde"]);
     expect(nombres("/api/v1/riesgos.geojson")).toEqual(["departamento", "nivel"]);
     const tabla = doc.paths["/api/v1/tablas/{nombre}.csv"].get.parameters[0];
     expect(tabla.in).toBe("path");

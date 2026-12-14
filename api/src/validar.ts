@@ -130,6 +130,21 @@ export function validarHistoria(url: URL): { mag_min: number | null } {
   return { mag_min: mag === null ? null : Math.round(mag * 10) / 10 };
 }
 
+const PARAMETROS_EVALUACIONES = ["desde"] as const;
+
+/** /sismos/pronosticos/evaluaciones: solo `desde`, un mes AAAA-MM; cualquier otro parámetro da 400. */
+export function validarEvaluaciones(url: URL): { desde: string | null } {
+  const desde = leerParametros(url, PARAMETROS_EVALUACIONES).get("desde");
+  if (desde === undefined) return { desde: null };
+  const m = /^(\d{4})-(\d{2})$/.exec(desde);
+  if (!m) throw invalido("desde", "use el formato AAAA-MM");
+  const anio = Number(m[1]);
+  if (anio < ANIO_MIN || anio > ANIO_MAX) throw invalido("desde", `el año debe estar entre ${ANIO_MIN} y ${ANIO_MAX}`);
+  const mes = Number(m[2]);
+  if (mes < 1 || mes > 12) throw invalido("desde", "el mes debe estar entre 01 y 12");
+  return { desde };
+}
+
 export const CLAVES_NIVEL: readonly ClaveNivel[] = ["muy_alto", "alto", "medio", "bajo", "muy_bajo"];
 
 const PARAMETROS_RIESGOS = ["departamento", "nivel"] as const;
