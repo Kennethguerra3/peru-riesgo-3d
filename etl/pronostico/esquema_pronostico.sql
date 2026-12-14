@@ -93,9 +93,17 @@ CREATE TABLE IF NOT EXISTS pron_evaluaciones (
   ganancia_info_bits      DOUBLE PRECISION,    -- por sismo, frente a la referencia, en esta ventana
   brier_referencia        DOUBLE PRECISION,
   sismos_json             TEXT NOT NULL,       -- sismos observados: [[sismo_id, fecha_utc, lat, lon, mag, unidad], ...]
+  -- Prueba N con binomial negativa (al final de la tabla para que una base nueva y una migrada coincidan).
+  nb_delta1               DOUBLE PRECISION,    -- P(X >= observado)
+  nb_delta2               DOUBLE PRECISION,    -- P(X <= observado)
+  nb_dispersion           DOUBLE PRECISION,    -- índice de dispersión (varianza / media) usado
   UNIQUE (emision_id, tipo, mag_min, unidad_tipo, catalogo_hash)
 );
 CREATE INDEX IF NOT EXISTS idx_pron_evaluaciones_emision ON pron_evaluaciones (emision_id);
+-- Migración 2 (2026-12-14): bases creadas antes de la binomial negativa.
+ALTER TABLE pron_evaluaciones ADD COLUMN IF NOT EXISTS nb_delta1 DOUBLE PRECISION;
+ALTER TABLE pron_evaluaciones ADD COLUMN IF NOT EXISTS nb_delta2 DOUBLE PRECISION;
+ALTER TABLE pron_evaluaciones ADD COLUMN IF NOT EXISTS nb_dispersion DOUBLE PRECISION;
 
 -- 5. Decisiones de campeón y retador (bitácora).
 CREATE TABLE IF NOT EXISTS pron_decisiones (
@@ -147,7 +155,9 @@ CREATE OR REPLACE TRIGGER pron_modelos_solo_rol BEFORE UPDATE OR DELETE ON pron_
 CREATE OR REPLACE TRIGGER pron_modelos_sin_truncar BEFORE TRUNCATE ON pron_modelos EXECUTE FUNCTION pron_inmutable();
 
 -- 7. Vista para el tablero: última evaluación de cada emisión (definitiva o revisión antes que preliminar).
-CREATE OR REPLACE VIEW pron_evaluacion_vigente AS
+-- DROP y CREATE, no CREATE OR REPLACE: e.* cambia cuando la tabla suma columnas y REPLACE no admite columnas en medio.
+DROP VIEW IF EXISTS pron_evaluacion_vigente;
+CREATE VIEW pron_evaluacion_vigente AS
 SELECT DISTINCT ON (e.emision_id, e.mag_min, e.unidad_tipo)
        e.*, m.modelo, m.version, m.plazo, m.ventana_inicio_utc, m.ventana_fin_utc
 FROM pron_evaluaciones e

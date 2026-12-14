@@ -5,6 +5,9 @@ Solo lee D1 (no escribe) y deja un JSON con dos listas:
   - Fuente fallando: sus últimas 3 corridas en `etl_runs` tienen un estado distinto de `ok`. Clave `fuente-<fuente>`.
   - Sismo rojo: un sismo de `fact_sismos` en la zona del tablero (`zona_peru = 1`), con nivel `rojo` y de las
     últimas 6 horas. Clave `sismo-<sismo_id>`.
+  - Registro de pronósticos (si existen las tablas `pron_*`): mes de Lima en curso sin emisión mensual (clave
+    `pronostico-sin-emision-AAAA-MM`) y emisiones sin evaluación preliminar a los 10 días del cierre o sin
+    definitiva a los 40 (clave `pronostico-sin-evaluar-<emision_id>-<tipo>`).
 - `fuentes_ok`: fuentes cuya última corrida terminó en `ok`; `etl.publicar_alertas` cierra sus issues abiertos.
 
 Los textos usan solo datos públicos y horas de Lima. El error de cada corrida ya llega sin secretos a
@@ -27,6 +30,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from etl.common.config import secreto
+from etl.common.errores import ErrorD1
 from etl.common.logs import limpiar_texto
 from etl.fase0_puente import crear_cliente
 from etl.load.d1 import BaseD1
@@ -38,10 +42,20 @@ CORRIDAS_SEGUIDAS = 3
 HORAS_SISMO = 6
 AVISO_SISMO = "Información referencial. Consulta al IGP y a INDECI."
 README_ETL = "etl/README.md"
+LIMA = timedelta(hours=5)
+PRIMERA_VENTANA = "2027-01-01T05:00:00Z"   # enero de 2027 en Lima: la primera ventana del registro (se emite el 25-12-2026)
+DIAS_SIN_PRELIMINAR = 10
+# 40 y no 38: la definitiva la escribe el cron del segundo día 8 tras el cierre (15:17 UTC), que cae entre
+# fin + 35,4 y fin + 38,4 días; con 38 la alerta saltaba horas antes de que corriera.
+DIAS_SIN_DEFINITIVA = 40
+WORKFLOW_PRONOSTICO = "Pronóstico de sismos (emisión y evaluación)"
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 MAX_ERROR = 300
 
 _RE_BEARER = re.compile(r"(?i)\bbearer\s+\S+")
 _RE_SENSIBLE = re.compile(r"(?i)\S*(?:token|bearer|cfat_)\S*")
+# Mensajes de SQLite/D1 ("no such table: pron_x") y de PostgreSQL ("relation "pron_x" does not exist").
+_RE_SIN_TABLA = re.compile(r"(?i)no such table|relation .* does not exist|UndefinedTable")
 
 
 @dataclass
@@ -149,9 +163,98 @@ def alertas_de_sismos(d1: BaseD1, ahora: datetime) -> list[Alerta]:
     return [_alerta_sismo(f) for f in filas]
 
 
+def _mes_lima(texto_utc_inicio: str) -> str:
+    """'2027-01-01T05:00:00Z' -> 'enero de 2027' (mes de Lima de ese instante)."""
+    local = datetime.strptime(texto_utc_inicio, "%Y-%m-%dT%H:%M:%SZ") - LIMA
+    return f"{MESES[local.month - 1]} de {local.year}"
+
+
+def _consultar_pron(d1: BaseD1, sql: str, params: list) -> list[dict] | None:
+    """Filas de una consulta sobre las tablas `pron_*`, o None si esas tablas no existen (base sin migrar).
+
+    Solo se captura el error de tabla inexistente; cualquier otro error de la base se propaga.
+    """
+    try:
+        return d1.consultar(sql, params).filas
+    except ErrorD1 as exc:
+        if _RE_SIN_TABLA.search(str(exc)) and "pron_" in str(exc):
+            return None
+        raise
+
+
+def _alerta_sin_emision(inicio: str) -> Alerta:
+    mes = _mes_lima(inicio)
+    cuerpo = (
+        f"No hay una emisión mensual del pronóstico de sismos para {mes}: la ventana ya empezó y la tabla `pron_emisiones` "
+        f"no tiene ninguna fila con plazo `mes` que empiece el {inicio}.\n\n"
+        f"La emisión corre el día 25 de cada mes con el workflow «{WORKFLOW_PRONOSTICO}». "
+        "Una ventana ya empezada no se puede emitir hacia atrás: el registro exige que el pronóstico se fije antes de que "
+        "empiece. La siguiente ventana se emitirá el día 25.\n\n"
+        "Conviene revisar por qué no corrió o falló la emisión de este mes para que no se repita. Deja este issue "
+        "abierto hasta que termine el mes: si se cierra antes, la siguiente revisión lo vuelve a abrir.\n"
+    )
+    return Alerta(f"pronostico-sin-emision-{inicio[:7]}", f"Pronóstico de sismos sin emitir para {mes}", cuerpo)
+
+
+def _alerta_sin_evaluar(fila: dict, tipo: str) -> Alerta:
+    mes = _mes_lima(fila["ventana_inicio_utc"])
+    emision = _sin_secretos(fila["emision_id"])
+    if tipo == "preliminar":
+        dias, detalle = DIAS_SIN_PRELIMINAR, "ninguna evaluación"
+    else:
+        dias, detalle = DIAS_SIN_DEFINITIVA, "evaluación definitiva"
+    cuerpo = (
+        f"La emisión `{emision}` (ventana de {mes}, cerrada el {fila['ventana_fin_utc']}) lleva más de {dias} días "
+        f"desde el cierre y no tiene {detalle} en `pron_evaluaciones`.\n\n"
+        f"La evaluación corre el día 8 de cada mes con el workflow «{WORKFLOW_PRONOSTICO}»: la preliminar a los 7 días del "
+        "cierre y la definitiva a los 35. Revisa la última corrida de ese workflow. Este issue no se cierra solo: "
+        "ciérralo a mano cuando la evaluación quede registrada.\n"
+    )
+    return Alerta(f"pronostico-sin-evaluar-{fila['emision_id']}-{tipo}", f"Evaluación {tipo} del pronóstico de {mes} atrasada", cuerpo)
+
+
+def alertas_de_pronosticos(d1: BaseD1, ahora: datetime) -> list[Alerta]:
+    """Alertas del registro de pronósticos: mes en curso sin emitir y evaluaciones atrasadas. [] si no hay tablas `pron_*`."""
+    resultado: list[Alerta] = []
+    local = ahora.astimezone(timezone.utc) - LIMA
+    inicio_dt = datetime(local.year, local.month, 1, tzinfo=timezone.utc) + LIMA
+    if inicio_dt <= ahora:
+        inicio = texto_utc(inicio_dt)
+        # La emisión se exige desde la primera ventana del registro (los meses anteriores nunca pudieron emitirse).
+        # No depende de `pron_modelos`: el modelo se registra junto con su primera emisión, así que si esa emisión
+        # falla no habría modelo y la falta pasaría inadvertida. Solo deja de exigirse si todos los modelos
+        # registrados están retirados.
+        roles = _consultar_pron(d1, "SELECT rol FROM pron_modelos", [])
+        if roles is None:
+            return []
+        todos_retirados = bool(roles) and all(f["rol"] == "retirado" for f in roles)
+        emitidas = _consultar_pron(
+            d1, "SELECT emision_id FROM pron_emisiones WHERE plazo = 'mes' AND ventana_inicio_utc = ? LIMIT 1", [inicio])
+        if emitidas is None:
+            return []
+        if inicio >= PRIMERA_VENTANA and not todos_retirados and not emitidas:
+            resultado.append(_alerta_sin_emision(inicio))
+    cerradas = _consultar_pron(
+        d1,
+        "SELECT m.emision_id, m.ventana_inicio_utc, m.ventana_fin_utc, COUNT(e.emision_id) AS evaluaciones, "
+        "COALESCE(SUM(CASE WHEN e.tipo = 'definitiva' THEN 1 ELSE 0 END), 0) AS definitivas "
+        "FROM pron_emisiones m LEFT JOIN pron_evaluaciones e ON e.emision_id = m.emision_id "
+        "WHERE m.ventana_fin_utc <= ? GROUP BY m.emision_id, m.ventana_inicio_utc, m.ventana_fin_utc "
+        "ORDER BY m.ventana_fin_utc, m.emision_id", [texto_utc(ahora - timedelta(days=DIAS_SIN_PRELIMINAR))])
+    if cerradas is None:
+        return resultado
+    for fila in cerradas:
+        fin = datetime.strptime(fila["ventana_fin_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if fila["evaluaciones"] == 0:
+            resultado.append(_alerta_sin_evaluar(fila, "preliminar"))
+        if fin + timedelta(days=DIAS_SIN_DEFINITIVA) <= ahora and fila["definitivas"] == 0:
+            resultado.append(_alerta_sin_evaluar(fila, "definitiva"))
+    return resultado
+
+
 def revisar(d1: BaseD1, ahora: datetime, enlace_readme: str = README_ETL) -> list[Alerta]:
-    """Alertas vigentes: primero las de fuentes (por nombre) y después las de sismos (por hora)."""
-    return [*alertas_de_fuentes(d1, enlace_readme), *alertas_de_sismos(d1, ahora)]
+    """Alertas vigentes: fuentes (por nombre), sismos (por hora) y registro de pronósticos."""
+    return [*alertas_de_fuentes(d1, enlace_readme), *alertas_de_sismos(d1, ahora), *alertas_de_pronosticos(d1, ahora)]
 
 
 def _enlace_readme() -> str:
