@@ -18,7 +18,7 @@ from etl.common.errores import DescuadreTotales
 from etl.common.logs import reiniciar_cache
 from etl.common.lote import Lote
 from etl.load.d1 import D1Local, aplicar_esquema, upsert
-from etl.sources import s15_dengue
+from etl.sources import s15_dengue, sala_dengue_shiny
 from etl.sources.s11_limites import extraer_dim_ubigeo
 from etl.transform.dengue import IndiceNombres, a_ubigeo, cuadrar, limpiar_nombre
 
@@ -90,6 +90,8 @@ def _cliente_sala(cuerpo: str | bytes | None = None, estado: int = 200) -> httpx
     def manejar(req: httpx.Request) -> httpx.Response:
         if str(req.url) == s15_dengue.SALA:
             return httpx.Response(estado, content=cuerpo.encode() if isinstance(cuerpo, str) else cuerpo)
+        if str(req.url).startswith(sala_dengue_shiny.SALA_SHINY):
+            return httpx.Response(200, text="<html>la sala nueva tampoco trae datos</html>")
         return httpx.Response(404)
     return httpx.Client(transport=httpx.MockTransport(manejar))
 
@@ -332,6 +334,115 @@ def test_sala_caida_es_fallo_de_fuente_sin_escribir(dim_real):
     assert _paso_diario(ctx) == 0
     assert _corrida(ctx.d1, "S15", "diario")["estado"] == "fallo_fuente"
     assert _n(ctx.d1, "fact_dengue_diario") == 0
+
+
+# ---------------------------------------------------------------- sala nueva (Shiny)
+REDIRECCION = '<html><script>window.location.replace("https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue");</script></html>'
+NOTA = "Fuente: CDC - MINSA.\n(*) Hasta el 14 de diciembre del 2026  Hora de corte: 08:00\n** Se consideran casos"
+ENC_DEP_SHINY = ["N°", "DIRIS/GERESA/DIRESA", "Confirmados", "Probables", "Total de casos", "%", "Incidencia x 100 mil",
+                 "En investigación", "Relacionados a dengue", "Total de fallecidos", "% de fallecidos", "Letalidad (%)"]
+DEP_SHINY = [
+    ["1", "AMAZONAS****", "1000", "98", "1098", "99.9", "1", "0", "1", "1", "100", "0.09"],
+    ["2", "TACNA****", "0", "2", "2", "0.1", "0.49", "0", "0", "0", "0", "0"],
+    ["3", "TOTAL", "1000", "100", "1100", "100", "1", "0", "1", "1", "100", "0.09"],
+]
+ENC_DIS_SHINY = ["Departamento", "Provincia", "Distrito", "Sin signos de alarma", "Con signos de alarma", "Grave", "Casos**",
+                 "Incidencia** x100mil", "Fallecidos***", "Letalidad*** (%)"]
+DIS_SHINY = [
+    ["AMAZONAS", "BAGUA", "ARAMANGO", "128", "28", "0", "156", "1578.79", "0", "0"],
+    ["AMAZONAS", "BAGUA", "BAGUA", "624", "312", "6", "942", "3090.86", "1", "0.11"],
+    ["TACNA", "TACNA", "TACNA", "2", "0", "0", "2", "0.49", "0", "0"],
+]
+
+
+def _cliente_shiny(tramas: list[str] | None = None, estado: int = 200, pedidas: list | None = None, **cambios) -> httpx.Client:
+    """Sala antigua que redirige y sala nueva por SockJS (`xhr`). `cambios` reemplaza valores de las salidas."""
+    ruta = "session/ab12/download/{}?w="
+    valores = {"tab-dl_tbl_dep": ruta.format("tab-dl_tbl_dep"), "tab-dl_tbl_dis": ruta.format("tab-dl_tbl_dis"),
+               "tab-foot_tbl_dep": NOTA, "tab-foot_tbl_dis": NOTA, "tab-ctx_enf": "Dengue", "tab-ctx_ambito": "Perú"}
+    valores.update({k.replace("__", "-"): v for k, v in cambios.items()})
+    valores = {k: v for k, v in valores.items() if v is not None}
+    primera = {k: v for k, v in valores.items() if "dis" in k}
+    resto = {k: v for k, v in valores.items() if k not in primera}
+    if tramas is None:
+        tramas = ["o", "h", "a" + json.dumps(['0#0|m|{"busy":"busy"}', "1#0|m|" + json.dumps({"values": primera})]),
+                  "a" + json.dumps(["2#0|m|" + json.dumps({"values": resto})]), 'c[3000,"Go away!"]']
+    cola = iter(tramas)
+    excels = {"tab-dl_tbl_dep": _xlsx([ENC_DEP_SHINY, *DEP_SHINY]), "tab-dl_tbl_dis": _xlsx([ENC_DIS_SHINY, *DIS_SHINY])}
+
+    def manejar(req: httpx.Request) -> httpx.Response:
+        url = str(req.url)
+        if pedidas is not None:
+            pedidas.append((req.method, url, req.content.decode()))
+        if url == s15_dengue.SALA:
+            return httpx.Response(200, text=REDIRECCION)
+        assert url.startswith(sala_dengue_shiny.SALA_SHINY)
+        if estado != 200:
+            return httpx.Response(estado)
+        if url.endswith("/xhr_send"):
+            return httpx.Response(204)
+        if url.endswith("/xhr"):
+            return httpx.Response(200, text=next(cola) + "\n")
+        return httpx.Response(200, content=next(c for b, c in excels.items() if b in url))
+    return httpx.Client(transport=httpx.MockTransport(manejar))
+
+
+def test_sala_nueva_carga_departamentos_distritos_y_forma_clinica(dim_real):
+    pedidas: list = []
+    ctx = _ctx(dim_real, _cliente_shiny(pedidas=pedidas))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert corrida["estado"] == "ok" and corrida["filas_escritas"] == 5
+    filas = {f["ubigeo"]: f for f in ctx.d1.consultar("SELECT * FROM fact_dengue_diario").filas}
+    assert {f["fecha_corte"] for f in filas.values()} == {"2026-12-14"}
+    assert (filas["01"]["confirmados"], filas["01"]["probables"], filas["01"]["total_casos"], filas["01"]["fallecidos"]) == (1000, 98, 1098, 1)
+    bagua = filas["010201"]
+    assert (bagua["total_casos"], bagua["sin_signos_alarma"], bagua["con_signos_alarma"], bagua["graves"], bagua["fallecidos"]) == (942, 624, 312, 6, 1)
+    salud = ctx.d1.consultar("SELECT * FROM source_health WHERE fuente = 'S15'").filas[0]
+    assert salud["fecha_ultimo_dato_utc"] == "2026-12-14T13:00:00Z"
+    # Solo se piden los dos botones agregados y se declara dengue, todo el país.
+    descargas = [u for m, u, _ in pedidas if "/download/" in u]
+    assert len(descargas) == 2 and all("dl_tbl_dep" in u or "dl_tbl_dis" in u for u in descargas)
+    envios = [c for _, u, c in pedidas if u.endswith("/xhr_send")]
+    assert json.loads(envios[0]) == ["0#0|o|"] and json.loads(envios[1])[0].startswith("1#0|m|")
+    inicio = json.loads(json.loads(envios[1])[0].split("|m|", 1)[1])
+    assert inicio["data"]["tab-sel_enf"] == "DENGUE" and inicio["data"]["tab-sel_dep"] == "TODOS"
+
+
+@pytest.mark.parametrize("cambios", [
+    {"tab__foot_tbl_dis": NOTA.replace("14 de", "13 de")},     # cortes distintos
+    {"tab__foot_tbl_dep": "Sin fecha", "tab__foot_tbl_dis": "Sin fecha"},
+    {"tab__ctx_enf": "Leptospirosis"},
+    {"tab__ctx_ambito": "Loreto"},
+    {"tab__dl_tbl_dep": "https://otro.sitio/archivo.xlsx"},
+    {"tab__dl_tbl_dep": "session/ab12/download/tab-dl_def_sem?w="},
+    {"tab__foot_tbl_dep": None},                               # falta una salida y la sala cierra
+    {"tramas": ["<html>mantenimiento</html>"]},
+    {"tramas": ["o", "a[no es json"]},
+])
+def test_sala_nueva_incompleta_o_cambiada_no_escribe_nada(dim_real, cambios):
+    ctx = _ctx(dim_real, _cliente_shiny(**cambios))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert corrida["estado"] == "sin_datos" and "no se escribió nada" in corrida["error"]
+    assert _n(ctx.d1, "fact_dengue_diario") == 0
+
+
+def test_sala_nueva_caida_es_fallo_de_fuente(dim_real):
+    ctx = _ctx(dim_real, _cliente_shiny(estado=503))
+    assert _paso_diario(ctx) == 0
+    corrida = _corrida(ctx.d1, "S15", "diario")
+    assert corrida["estado"] == "fallo_fuente" and "503" in corrida["error"]
+
+
+@pytest.mark.parametrize("nota, esperado", [
+    ("Hasta el 1 de setiembre de 2027", {"fecha": "2027-09-01", "hora": None}),
+    ("Hasta el 05 de Enero del 2027  Hora de corte: 08:00", {"fecha": "2027-01-05", "hora": "08:00"}),
+    ("Hasta el 5 de brumario del 2027", None),
+    ("", None),
+])
+def test_corte_de_la_nota(nota, esperado):
+    assert sala_dengue_shiny.corte_de_la_nota(nota) == esperado
 
 
 def test_sin_dim_ubigeo_es_fallo_de_fuente_sin_escribir():

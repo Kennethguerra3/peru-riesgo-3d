@@ -1,8 +1,10 @@
 """S15 · Dengue (CDC MINSA): sala situacional diaria (`fact_dengue_diario`) e histórico 2000-2025 agregado.
 
-Sala diaria (`extraer`, grupo `diario`): el HTML trae los Excel en base64. Se leen tres tablas ya agregadas:
-departamentos (confirmados, probables, total de casos, fallecidos), distritos (casos y fallecidos) y forma
-clínica por distrito (con signos de alarma, sin ellos y graves). Los nombres se limpian y se cruzan con
+Sala diaria (`extraer`, grupo `diario`): se leen tres tablas ya agregadas: departamentos (confirmados, probables,
+total de casos, fallecidos), distritos (casos y fallecidos) y forma clínica por distrito (con signos de alarma,
+sin ellos y graves). La página antigua las traía como Excel en base64 dentro del HTML; desde el 13/12/2026 solo
+redirige a la sala nueva, que se lee con `sala_dengue_shiny`. Allí la forma clínica viene en el mismo Excel de
+distritos. Los nombres se limpian y se cruzan con
 `dim_ubigeo`; los totales por departamento se cuadran contra la fila TOTAL. Nunca se lee `defunciones_dengue.xlsx`
 (una fila por persona): las muertes salen solo de las columnas de fallecidos de las tablas agregadas.
 
@@ -28,6 +30,7 @@ from etl.fase0_puente import (
     normalizar, pedir, PATRON_XLSX_DENGUE,
 )
 from etl.load.d1 import costo_por_fila
+from etl.sources.sala_dengue_shiny import leer_sala
 from etl.transform.dengue import IndiceNombres, cuadrar, limpiar_nombre
 
 SALA = SALA_DENGUE
@@ -56,6 +59,8 @@ COLUMNAS_DISTRITOS = {"departamento": "departamento", "provincia": "provincia", 
 COLUMNAS_FORMA = {"departamento": "departamento", "provincia": "provincia", "distrito": "distrito",
                   "con signos de alarma": "con_signos_alarma", "sin signos de alarma": "sin_signos_alarma",
                   "grave": "graves"}
+# La sala nueva titula así la primera columna de la tabla de departamentos.
+EQUIVALENTES = {"diris/geresa/diresa": "departamento"}
 NUMERICAS = ("confirmados", "probables", "total_casos", "fallecidos", "con_signos_alarma", "sin_signos_alarma", "graves")
 ERRORES_XLSX = (zipfile.BadZipFile, ET.ParseError, KeyError, IndexError, ValueError)
 
@@ -104,7 +109,7 @@ def _leer_tabla(filas: list[list[str]], columnas: dict[str, str]) -> _Tabla:
     """Filas de datos, fila TOTAL y encabezados que faltan. Los números pasan a entero (None si no se leen)."""
     if not filas:
         return _Tabla(faltan=list(columnas))
-    encabezado = [normalizar(c) for c in filas[0]]
+    encabezado = [EQUIVALENTES.get(c, c) for c in map(normalizar, filas[0])]
     faltan = [c for c in columnas if c not in encabezado]
     if faltan:
         return _Tabla(faltan=faltan)
@@ -278,7 +283,7 @@ def _excels_necesarios(html: str) -> dict[str, bytes]:
 def extraer(ctx: Contexto) -> list[Lote]:
     """Sala diaria -> `fact_dengue_diario` (departamentos y distritos al último corte).
 
-    Si la sala no responde sube `FuenteNoDisponible` (`fallo_fuente`). Si responde 200 pero vacía, sin fecha de
+    Si el HTML no trae fecha de corte se lee la sala nueva. Si la sala no responde sube `FuenteNoDisponible` (`fallo_fuente`). Si responde 200 pero vacía, sin fecha de
     corte, sin los Excel o con columnas cambiadas, el lote queda sin filas y con aviso (`sin_datos`). Si los
     totales por departamento no cuadran con la fila TOTAL sube `DescuadreTotales` y no se escribe nada.
     """
@@ -288,10 +293,17 @@ def extraer(ctx: Contexto) -> list[Lote]:
     indice = _dim_ubigeo(ctx)
     html = resp.texto()
     corte = fecha_corte(html)
-    if not corte:
-        return _vacio("La sala de dengue llegó vacía o sin fecha de corte; no se escribió nada")
+    if corte:
+        excels = _excels_necesarios(html)
+    else:
+        sala = leer_sala(ctx.cliente)
+        if isinstance(sala, str):
+            return _vacio(sala)
+        corte = sala.corte
+        excels = {ARCHIVO_DEPARTAMENTOS: sala.departamentos, ARCHIVO_DISTRITOS: sala.distritos,
+                  ARCHIVO_FORMA: sala.distritos}
     avisos: list[str] = []
-    tablas = _tablas_de_la_sala(_excels_necesarios(html), avisos)
+    tablas = _tablas_de_la_sala(excels, avisos)
     if isinstance(tablas, str):
         return _vacio(tablas)
     departamentos, distritos, forma = tablas
