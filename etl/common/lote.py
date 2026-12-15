@@ -17,6 +17,8 @@ class Lote:
       y con al menos una fila en `filas`; recibe la base D1 (`BaseD1`, Tarea 2).
     - `filas_borradas`: solo en pasos de mantenimiento que borran filas (sin filas que escribir). Con un valor,
       el ejecutor lo suma a `filas_escritas` y el paso queda en `ok` aunque no haya leído filas.
+    - `sin_novedad`: la fuente respondió bien y no tiene registros nuevos (p. ej. USGS sin sismos en la
+      ventana). El paso queda en `ok` sin filas y conserva la fecha del último dato.
     """
 
     fuente: str
@@ -28,3 +30,4 @@ class Lote:
     aviso: str | None = None
     al_escribir: Callable[[Any], None] | None = None
     filas_borradas: int | None = None
+    sin_novedad: bool = False

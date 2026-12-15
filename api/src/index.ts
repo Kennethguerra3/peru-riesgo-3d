@@ -8,6 +8,7 @@ import {
   consultarSnapshot, consultarTabla,
 } from "./consultas";
 import departamentos from "./datos/departamentos.json";
+import { dispararTramo } from "./disparador";
 import { DOCUMENTO_OPENAPI, VERSION } from "./openapi";
 import { consultarEvaluacionesPronostico, consultarPronosticoVigente } from "./pronosticos";
 import {
@@ -283,5 +284,14 @@ export default {
       }
     }
     return sinCuerpoSiHead(request, conCors(request, env, condicional(request, respuesta)));
+  },
+
+  // Cron del Worker: pide a GitHub los flujos del ETL que tocan en este tramo de 15 min (src/disparador.ts).
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      dispararTramo(new Date(controller.scheduledTime), env.GITHUB_DISPATCH_TOKEN).then((flujos) => {
+        if (flujos.length > 0) console.log(`Disparador: ${flujos.join(", ")}`);
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;

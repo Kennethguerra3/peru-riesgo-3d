@@ -4,7 +4,7 @@ Este paquete descarga datos públicos de sismos, El Niño, lluvia y dengue en Pe
 
 Si una fuente no responde o cambia de formato, no se escribe nada de esa fuente y sus datos anteriores quedan intactos. Hay una excepción: el pronóstico de WeatherAPI (S12) no puede conservarse más de 24 horas por sus condiciones de uso, así que al empezar cada corrida borra las filas extraídas hace más de 24 horas, aunque la descarga falle o venga vacía.
 
-Las descargas de S1, S2, S4b, S6, S7, S8, S12, S13, S14 y S16 pasan por `etl/common/descarga.py`: reintenta ante 429, 5xx y errores de red con esperas de 1, 2 y 4 segundos y corta cuerpos que superan el tope de tamaño de cada fuente. S3, S11 y S15 llaman a `pedir` (Fase 0) directamente: reintenta igual, pero sin ese tope salvo la sala de dengue. Si una descarga no se recupera, el resultado depende de la fuente: la mayoría queda en `fallo_fuente`; S8 recurre al comunicado de SENAMHI; S13 conserva las zonas anteriores de cada aviso y avisa; S4b deja el lote vacío, con aviso, si el ZIP o el PDF supera el tamaño permitido; S12 y S14 y el WFS de S13 dejan de pedir tras el primer fallo de red para no pasarse del tiempo del job.
+Las descargas de S1, S2, S4b, S6, S7, S8, S12, S13, S14 y S16 pasan por `etl/common/descarga.py`: reintenta ante 429, 5xx y errores de red con esperas de 1, 2 y 4 segundos y corta cuerpos que superan el tope de tamaño de cada fuente. S3, S11 y S15 llaman a `pedir` (Fase 0) directamente: reintenta igual, pero sin ese tope salvo la sala de dengue. Si una descarga no se recupera, el resultado depende de la fuente: la mayoría queda en `fallo_fuente`; S8 usa el comunicado en PDF de SENAMHI; S13 conserva las zonas anteriores de cada aviso y avisa; S4b deja el lote vacío, con aviso, si el ZIP o el PDF supera el tamaño permitido; S12 y S14 y el WFS de S13 dejan de pedir tras el primer fallo de red para no pasarse del tiempo del job.
 
 ## Cómo correrlo en local
 
@@ -24,7 +24,7 @@ python -m etl.cargas_unicas --carga esquema
 python -m etl.salud --salida estado/salud.json
 ```
 
-Los grupos válidos son `sismos`, `cada6h`, `cada12h`, `diario`, `semanal` y `senamhi_pc`. Todos aplican primero el esquema de `etl/load/esquema.sql`, que solo crea lo que falte. Repetir una corrida con los mismos datos escribe 0 filas.
+Los grupos válidos son `sismos`, `cada6h`, `diario`, `semanal` y `senamhi_pc`. Todos aplican primero el esquema de `etl/load/esquema.sql`, que solo crea lo que falte. Repetir una corrida con los mismos datos escribe 0 filas.
 
 ## Workflows
 
@@ -34,14 +34,13 @@ Los horarios de `cron` de GitHub están en UTC. Lima está cinco horas atrás.
 | --- | --- | --- | --- |
 | `etl-sismos.yml` | `sismos` | minutos 7, 22, 37 y 52 de cada hora | USGS e IGP, y su consolidación en `fact_sismos` |
 | `etl-cada6h.yml` | `cada6h` | minuto 17 cada 6 horas | pronóstico de lluvia (WeatherAPI y OpenWeather) |
-| `etl-cada12h.yml` | `cada12h` | 02:27 y 14:27 | estado del comunicado ENFEN |
 | `etl-diario.yml` | `diario` | 14:43 | índices de El Niño (ICEN, NOAA), dengue diario y temperatura del mar de la DHN; al final, el paso `RETENCION` borra las filas de `etl_runs` de más de 30 días |
 | `etl-semanal.yml` | `semanal` | lunes a las 15:53 | distritos del INEI y escenarios de riesgo de FONDES; después escribe `estado/salud.json` y lo sube si cambió |
 | `etl-carga-unica.yml` | `carga_unica` | solo a mano | las cargas únicas y la verificación |
 | `alertas.yml` | (no es un grupo) | al terminar cualquiera de los anteriores, y a mano | `python -m etl.alertas` y `python -m etl.publicar_alertas`: issues con la etiqueta `alerta` para fuentes con 3 corridas seguidas sin `ok` y sismos rojos de las últimas 6 horas |
 | `respaldo.yml` | (no es un grupo) | 06:29 | `python -m etl.respaldo`: exporta la base con `pg_dump` a un `.sql.gz` y lo guarda 30 días como artefacto; si no hay `DATABASE_URL`, exporta D1 |
 
-Los avisos de SENAMHI (`senamhi_pc`) no corren en GitHub: el servidor de SENAMHI no respondió a GitHub Actions en ninguna corrida del 2026-12-11 y sí responde desde una conexión en el Perú. Los trae una tarea programada de Windows en la PC del proyecto, cada 6 horas desde las 00:47 hora local, con `scripts/senamhi-pc.ps1`. Para crearla se corre una vez `scripts/instalar-tarea-senamhi.ps1`. El script lee la variable de usuario de Windows `PERU_RIESGO_PG_URL` y la pasa como `DATABASE_URL`; si no existe, usa `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` y `CLOUDFLARE_API_TOKEN` para escribir en D1. Deja su registro en `etl/_registros/`, que no se versiona. Si la PC está apagada, los avisos no se actualizan y la salud de S13 lo muestra como desactualizada.
+Los avisos de SENAMHI (S13) y el estado ENFEN (S8) forman el grupo `senamhi_pc` y no corren en GitHub: el servidor de SENAMHI no respondió a GitHub Actions en ninguna corrida del 2026-12-11 y sí responde desde una conexión en el Perú. Desde el comunicado N°18-2026 la API de ENFEN ya no trae el estado de alerta, que solo figura en el PDF que enlaza SENAMHI; desde la PC esa API responde 403 con Cloudflare y S8 toma el PDF. Hasta el 14/12/2026 S8 corría en GitHub (`etl-cada12h.yml`, ya retirado) y se quedaba en el N°17. Los trae una tarea programada de Windows en la PC del proyecto, cada 6 horas desde las 00:47 hora local, con `scripts/senamhi-pc.ps1`. Para crearla se corre una vez `scripts/instalar-tarea-senamhi.ps1`. El script lee la variable de usuario de Windows `PERU_RIESGO_PG_URL` y la pasa como `DATABASE_URL`; si no existe, usa `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` y `CLOUDFLARE_API_TOKEN` para escribir en D1. Deja su registro en `etl/_registros/`, que no se versiona. Si la PC está apagada, los avisos y el estado ENFEN no se actualizan, y la salud de S13 y S8 lo muestra como desactualizada.
 
 Todos tienen permiso `contents: read`, salvo el semanal, que usa `contents: write` para subir `estado/salud.json`. El de alertas suma `issues: write` y usa el `GITHUB_TOKEN` que GitHub crea en cada corrida. Qué hacer ante una alerta, cómo restaurar un respaldo y cómo rotar credenciales está en el [manual de operación](../docs/RUNBOOK.md).
 

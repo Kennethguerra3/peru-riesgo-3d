@@ -14,6 +14,9 @@ export interface Env {
   ASSETS?: Fetcher;
   // Workers KV donde /api/v1/clima guarda 15 min el tiempo de Open-Meteo. Opcional: sin él, solo memoria.
   CLIMA?: KVNamespace;
+  // Token de GitHub para pedir los flujos del ETL desde el cron del Worker (src/disparador.ts). Secreto del
+  // Worker (`npx wrangler secret put GITHUB_DISPATCH_TOKEN`); nunca va en wrangler.jsonc.
+  GITHUB_DISPATCH_TOKEN?: string;
 }
 
 export type NivelRiesgo = "Muy Alto" | "Alto" | "Medio" | "Bajo" | "Muy Bajo";

@@ -39,7 +39,7 @@ FUENTES = [
     _f("S7", "NOAA CPC, índices RONI y Rnino34", "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt",
        POR_CONFIRMAR, "Diaria (el dato es mensual o trimestral)"),
     _f("S8", "ENFEN, estado de alerta y comunicado oficial", "https://www.senamhi.gob.pe/?p=fenomeno-el-nino",
-       POR_CONFIRMAR, "Cada 12 h"),
+       POR_CONFIRMAR, "Cada 6 h, desde la PC del proyecto"),
     _f("S11", "INEI e IGN, límites y ubigeo", None, POR_CONFIRMAR, "Una vez"),
     _f("S12", "WeatherAPI, pronóstico de lluvia", "https://api.weatherapi.com/v1",
        ("Términos de WeatherAPI: exige crédito por nombre o logo, un aviso (disclaimer) visible a los usuarios "

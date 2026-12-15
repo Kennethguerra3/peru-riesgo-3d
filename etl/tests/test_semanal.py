@@ -331,4 +331,4 @@ def test_dos_enlaces_con_la_misma_fecha_y_contenido_distinto_no_escriben(monkeyp
 
 def test_el_umbral_de_s4b_es_el_de_los_datos_mensuales():
     from etl.registro import UMBRAL_DIAS
-    assert UMBRAL_DIAS["S4b"] == 45 == UMBRAL_DIAS["S6"]
+    assert UMBRAL_DIAS["S4b"] == 45 == UMBRAL_DIAS["S7"]

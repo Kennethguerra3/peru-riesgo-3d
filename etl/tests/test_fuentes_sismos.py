@@ -139,6 +139,38 @@ def test_extraer_dos_veces_escribe_cero():
     assert segunda["SISMOS"]["filas_escritas"] == 0
 
 
+USGS_SIN_SISMOS = json.dumps({"type": "FeatureCollection", "metadata": {"count": 0}, "features": []})
+
+
+def _salud(d1, fuente):
+    return d1.consultar("SELECT * FROM source_health WHERE fuente = ?", [fuente]).filas[0]
+
+
+def test_usgs_sin_sismos_nuevos_queda_ok_y_conserva_la_fecha_del_ultimo():
+    # En el último año USGS pasó 32 veces más de 3 días sin sismos en el recuadro: no es una falla.
+    ctx = _ctx(_cliente())
+    run.ejecutar_grupo("sismos", ctx)
+    fecha_previa = _salud(ctx.d1, "S1")["fecha_ultimo_dato_utc"]
+    ctx.d1.consultar("DELETE FROM etl_runs")
+    ctx.cliente = _cliente(usgs=(200, USGS_SIN_SISMOS))
+    ctx.ahora_utc = AHORA + timedelta(days=9)
+    assert run.ejecutar_grupo("sismos", ctx) == 0
+    corrida = _corridas(ctx.d1)["S1"]
+    assert (corrida["estado"], corrida["filas_leidas"], corrida["error"]) == ("ok", 0, None)
+    salud = _salud(ctx.d1, "S1")
+    assert salud["estado"] == "ok" and salud["ultimo_exito_utc"] == texto_utc(ctx.ahora_utc)
+    assert salud["fecha_ultimo_dato_utc"] == fecha_previa
+    assert salud["desactualizada"] == 0
+
+
+def test_usgs_vacio_o_ilegible_sigue_siendo_sin_datos():
+    for cuerpo in ("", "{}", json.dumps({"type": "FeatureCollection"})):
+        ctx = _ctx(_cliente(usgs=(200, cuerpo)))
+        run.ejecutar_grupo("sismos", ctx)
+        corrida = _corridas(ctx.d1)["S1"]
+        assert corrida["estado"] == "sin_datos" and corrida["error"], cuerpo
+
+
 def test_s2_caido_s1_sigue():
     ctx = _ctx(_cliente(igp=(503, "caído")))
     assert run.ejecutar_grupo("sismos", ctx) == 0

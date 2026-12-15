@@ -11,7 +11,15 @@ DIAS_RETENCION_RUNS = 30
 
 # Días sin dato nuevo a partir de los cuales una fuente se marca como desactualizada.
 # S8: ENFEN no publica a diario (entre comunicados pasaron 14 y 17 días) y puede pasar a ritmo mensual.
-UMBRAL_DIAS = {"S16": 7, "S6": 45, "S7": 45, "S4b": 45, "S8": 35}
+# S6: el ICEN de un mes es la media de tres meses centrada en él, así que sale cuando ya terminó el mes
+# siguiente; el dato lleva fecha del día 1 y llega a tener unos 97 días antes del próximo (cálculo con el
+# calendario de ERSST, no con fechas de publicación observadas en IGP). 105 días dejan unos 8 de margen
+# sobre ese retraso; si IGP se salta un mes, el dato llega a unos 128. El 13/12/2026 el archivo seguía
+# en septiembre (103 días): si octubre no sale antes del 15/12, S6 se marcará con razón.
+# S1: el dato es la fecha del último sismo de USGS en el recuadro de Perú. Entre el 14/12/2025 y el
+# 14/12/2026 hubo 70 tramos de más de 2 días sin sismos (32 de más de 3) y el más largo fue de 9,3 días;
+# con 14 solo se marca si USGS deja de reportar de verdad.
+UMBRAL_DIAS = {"S1": 14, "S16": 7, "S6": 105, "S7": 45, "S4b": 45, "S8": 35}
 UMBRAL_POR_DEFECTO = 2
 # Fuentes de carga única: su dato es histórico y no vence.
 SIN_VENCIMIENTO = frozenset({"S3", "dengue_hist", "S2_anio"})

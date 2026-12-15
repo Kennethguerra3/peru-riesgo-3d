@@ -27,8 +27,10 @@ GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
     # SENAMHI no responde desde los servidores de GitHub (ConnectTimeout en todas las corridas del
     # 2026-12-11) y sí desde una conexión en el Perú: este grupo lo corre una tarea programada de
     # Windows (scripts/senamhi-pc.ps1), no GitHub Actions.
-    "senamhi_pc": [("S13", s13_senamhi.extraer)],
-    "cada12h": [("S8", s8_enfen.extraer)],
+    # S8 también va aquí: desde el N°18-2026 el estado de alerta solo está en el PDF que enlaza SENAMHI.
+    # Desde la PC la API de ENFEN responde 403 con Cloudflare, así que S8 usa el PDF y no se intenta
+    # pasar el desafío. Antes S8 corría en GitHub (grupo `cada12h`) y se quedaba en el N°17.
+    "senamhi_pc": [("S13", s13_senamhi.extraer), ("S8", s8_enfen.extraer)],
     # RETENCION no es una fuente: borra las filas de `etl_runs` de más de 30 días.
     "diario": [("S6", s6_icen.extraer), ("S7", s7_noaa.extraer), ("S15", s15_dengue.extraer),
                ("S16", s16_dhn.extraer), ("RETENCION", purgar_etl_runs)],
@@ -58,6 +60,8 @@ def _ejecutar_paso(fuente: str, extractor: Extractor, ctx: Contexto) -> dict:
             if lote.filas_borradas is not None:   # paso que solo borra (p. ej. RETENCION)
                 mantenimiento = True
                 res["escritas"] += lote.filas_borradas
+            if lote.sin_novedad:   # la fuente respondió bien y no tiene registros nuevos
+                mantenimiento = True
             if lote.filas and lote.al_escribir:
                 lote.al_escribir(ctx.d1)
             if lote.aviso:

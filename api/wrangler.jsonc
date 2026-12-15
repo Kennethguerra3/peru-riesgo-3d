@@ -29,6 +29,12 @@
   "observability": {
     "enabled": true
   },
+  // Cada 15 min el Worker pide a GitHub los flujos del ETL que tocan (src/disparador.ts), porque GitHub
+  // retrasa o se salta sus cron. Necesita el secreto GITHUB_DISPATCH_TOKEN; sin él, el cron no hace nada.
+  // `triggers` se hereda en los entornos, pero "pruebas" solo corre en local y no tiene el secreto.
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
   "env": {
     // Solo para `npm test`: sin Hyperdrive y con una D1 que existe solo en local (no hay D1 en Cloudflare).
     // Estos bindings no se heredan de arriba: si cambian en producción, hay que repetirlos aquí.

@@ -1,8 +1,10 @@
 """S8 · Estado del sistema de alerta ENFEN -> `fact_estado_enfen`.
 
-Camino 1: API WordPress de ENFEN (`fuente="enfen_api"`). Si responde 403, con el desafío de
-Cloudflare, con cualquier otro error o sin ningún comunicado con estado válido, se toma el camino 2: los comunicados en PDF enlazados en la
-página de El Niño de SENAMHI (`fuente="senamhi_pdf"`). Nunca se intenta pasar el desafío.
+Camino 1: API WordPress de ENFEN (`fuente="enfen_api"`). Camino 2: el comunicado en PDF más reciente
+enlazado en la página de El Niño de SENAMHI (`fuente="senamhi_pdf"`). Se consultan los dos: el PDF
+agrega el último comunicado cuando la API no lo trae con estado. Si la API responde 403, con el desafío
+de Cloudflare, con otro error o sin ningún comunicado con estado válido, solo cuenta el PDF. Nunca se
+intenta pasar el desafío.
 Si no respondió ninguno, la fuente queda en `fallo_fuente`; si la API respondió y ninguno dio estado, `sin_datos`. Un estado que no figura en
 `ESTADOS_ENFEN` no se inventa: la fila se descarta y se cuenta en el aviso.
 """
@@ -101,6 +103,10 @@ def _por_senamhi(ctx: Contexto, antecedente: str) -> Lote:
     cab = extraer_cabecera_comunicado(texto)
     estado = detectar_estado_enfen(texto)
     fecha = cab.get("fecha") or ultimo["fecha_enlace"]
+    try:
+        _utc(fecha)
+    except ValueError as exc:  # p. ej. "31 noviembre": el PDF cambió o trae una errata
+        raise FormatoCambiado(f"{antecedente} y el PDF de SENAMHI trae una fecha imposible ({fecha})") from exc
     filas, descartadas = [], 0
     if cab.get("numero") and cab.get("anio") and fecha and estado and estado["estado"] in ESTADOS_VALIDOS:
         filas.append(_fila(cab["anio"], cab["numero"], fecha, estado, ultimo["url"], "senamhi_pdf"))
@@ -110,15 +116,48 @@ def _por_senamhi(ctx: Contexto, antecedente: str) -> Lote:
                  [f"{antecedente}; se usó el respaldo de SENAMHI"])
 
 
-def extraer(ctx: Contexto) -> list[Lote]:
-    """API de ENFEN; si no responde o ningún comunicado trae un estado válido, el PDF de SENAMHI.
+def _completar_con_senamhi(ctx: Contexto, lote_api: Lote) -> Lote:
+    """Filas de la API más el comunicado del PDF de SENAMHI si la API no lo trae con estado.
 
-    Si la API respondió pero SENAMHI falla, queda el lote vacío de la API (`sin_datos`); si no
+    Desde el comunicado N°18-2026 la entrada de la API ya no dice el estado de alerta (solo el PDF),
+    y el N°21-2026 no figura en la API: sin este paso el estado se quedaba en el N°17. Si SENAMHI
+    falla, se conservan las filas de la API con un aviso.
+
+    Límite conocido: solo se lee el PDF más reciente. Los comunicados que la API trae sin estado y que
+    ya no son el último (N°18 a N°20 de 2026) quedan fuera del historial y siguen contando en el aviso
+    de descartados.
+    """
+    avisos = [lote_api.aviso] if lote_api.aviso else []
+    claves = {(f["anio"], f["numero"]) for f in lote_api.filas}
+    try:
+        lote_pdf = _por_senamhi(ctx, "La API de ENFEN respondió")
+    except Exception as exc:  # noqa: BLE001  SENAMHI es complemento: cualquier fallo deja la API con aviso
+        # (incluida una fecha imposible en el PDF, que `_por_senamhi` convierte en FormatoCambiado)
+        detalle = str(exc) if isinstance(exc, FuenteNoDisponible) else f"{type(exc).__name__}: {exc}"
+        avisos.append(f"No se pudo revisar el último comunicado en SENAMHI: {detalle}")
+        lote_api.aviso = "; ".join(avisos)
+        return lote_api
+    nuevas = [f for f in lote_pdf.filas if (f["anio"], f["numero"]) not in claves]
+    if not lote_pdf.filas:
+        avisos.append("El PDF de SENAMHI no trae un estado reconocible")
+    for f in nuevas:
+        avisos.append(f"El comunicado N°{f['numero']}-{f['anio']} salió del PDF de SENAMHI: la API de ENFEN no lo trae con estado")
+    filas = lote_api.filas + nuevas
+    fecha = max((_utc(f["fecha"]) for f in filas if f["fecha"]), default=None)
+    return Lote("S8", "fact_estado_enfen", ["anio", "numero"], filas, fecha_dato_utc=fecha,
+                aviso="; ".join(avisos) or None)
+
+
+def extraer(ctx: Contexto) -> list[Lote]:
+    """API de ENFEN completada con el último comunicado en PDF de SENAMHI.
+
+    Si la API no responde o ningún comunicado trae un estado válido, solo cuenta el PDF de SENAMHI.
+    Si la API respondió pero SENAMHI falla, queda el lote de la API (vacío da `sin_datos`); si no
     respondió ninguno de los dos, sube `FuenteNoDisponible` (`fallo_fuente`).
     """
     lote_api, motivo = _por_api(ctx)
     if lote_api is not None and lote_api.filas:
-        return [lote_api]
+        return [_completar_con_senamhi(ctx, lote_api)]
     try:
         return [_por_senamhi(ctx, motivo)]
     except FuenteNoDisponible as exc:

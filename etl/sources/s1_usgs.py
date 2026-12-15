@@ -58,6 +58,9 @@ def extraer(ctx: Contexto) -> list[Lote]:
     for fila in filas:
         fila["actualizado_utc"] = actualizado
     fecha = max((a_sismo_fuente(f).fecha_utc for f in filas), default=None)
-    sin_filas_validas = not filas and not (isinstance(data, dict) and data.get("features") == [])
+    # Una colección válida sin sismos es un periodo tranquilo, no una falla: en el último año hubo 70 tramos
+    # de más de 2 días sin sismos en el recuadro (32 de más de 3; el más largo, 9,3 días desde el 24/11/2026).
+    sin_novedad = not filas and isinstance(data, dict) and data.get("type") == "FeatureCollection" \
+        and data.get("features") == []
     return [Lote("S1", "stg_sismos_usgs", ["event_id"], filas, fecha_dato_utc=fecha,
-                 aviso=AVISO_FORMATO if sin_filas_validas else None)]
+                 aviso=AVISO_FORMATO if not filas and not sin_novedad else None, sin_novedad=sin_novedad)]

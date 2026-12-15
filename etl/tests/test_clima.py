@@ -452,11 +452,14 @@ def test_grupo_cada6h_corre_s12_y_s14_en_ese_orden():
 
 
 def test_s13_solo_corre_en_el_grupo_de_la_pc():
-    """GitHub no llega a SENAMHI: S13 va en `senamhi_pc` y en ningún grupo de GitHub Actions."""
-    assert [n for n, _ in run.GRUPOS["senamhi_pc"]] == ["S13"]
-    assert all("S13" not in [n for n, _ in pasos] for g, pasos in run.GRUPOS.items() if g != "senamhi_pc")
+    """GitHub no llega a SENAMHI: S13 y S8 (que lee el PDF de SENAMHI) van en `senamhi_pc` y en ningún
+    grupo de GitHub Actions."""
+    assert [n for n, _ in run.GRUPOS["senamhi_pc"]] == ["S13", "S8"]
+    for fuente in ("S13", "S8"):
+        assert all(fuente not in [n for n, _ in pasos] for g, pasos in run.GRUPOS.items() if g != "senamhi_pc")
     ctx = _ctx(_cliente())
-    assert run.ejecutar_grupo("senamhi_pc", ctx) == 0
+    # S8 se prueba en test_enso.py: este cliente simulado no tiene la API de ENFEN ni el PDF.
+    assert run.ejecutar_grupo("senamhi_pc", ctx, pasos=run.GRUPOS["senamhi_pc"][:1]) == 0
     corrida = _corrida(ctx.d1, "S13")
     assert corrida["estado"] == "ok" and corrida["grupo"] == "senamhi_pc"
     for yml in (RAIZ / ".github" / "workflows").glob("*.yml"):

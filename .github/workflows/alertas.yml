@@ -9,7 +9,6 @@ on:
     workflows:
       - ETL sismos
       - ETL cada 6 horas
-      - ETL cada 12 horas
       - ETL diario
       - ETL semanal
       - ETL carga única

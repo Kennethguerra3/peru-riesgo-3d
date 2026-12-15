@@ -48,7 +48,7 @@ FUENTES = [
     ("S6", "diario", s6_icen.extraer, test_enso._cliente, test_enso._ctx, s6_icen),
     ("S7", "diario", s7_noaa.extraer, test_enso._cliente, test_enso._ctx, s7_noaa),
     ("S16", "diario", s16_dhn.extraer, test_enso._cliente, test_enso._ctx, s16_dhn),
-    ("S8", "cada12h", s8_enfen.extraer, test_enso._cliente, test_enso._ctx, s8_enfen),
+    ("S8", "senamhi_pc", s8_enfen.extraer, test_enso._cliente, test_enso._ctx, s8_enfen),
     ("S13", "senamhi_pc", s13_senamhi.extraer, test_clima._cliente, test_clima._ctx, s13_senamhi),
     ("S12", "cada6h", pronostico.extraer_weatherapi, test_clima._cliente, test_clima._ctx, pronostico),
     ("S14", "cada6h", pronostico.extraer_openweather, test_clima._cliente, test_clima._ctx, pronostico),

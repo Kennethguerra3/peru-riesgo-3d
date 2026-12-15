@@ -65,7 +65,7 @@ def _n(d1, tabla="fact_clima_enso"):
 
 
 def test_grupos_registrados():
-    assert {"sismos", "cada6h", "cada12h", "diario", "semanal"} <= set(run.GRUPOS)
+    assert {"sismos", "cada6h", "diario", "semanal", "senamhi_pc"} <= set(run.GRUPOS)
 
 
 def test_ok_escribe_y_registra(d1, ctx, grupo):
@@ -299,11 +299,13 @@ def test_desactualizada_s16(d1, ctx, grupo):
 def test_umbrales_por_fuente(d1):
     hace = AHORA - timedelta(days=8)
     actualizar_salud(d1, "S16", True, AHORA, hace)      # umbral 7 -> desactualizada
-    actualizar_salud(d1, "S6", True, AHORA, hace)       # umbral 45 -> vigente
-    actualizar_salud(d1, "S1", True, AHORA, hace)       # umbral 2 -> desactualizada
-    actualizar_salud(d1, "S4b", True, AHORA, hace)      # umbral 10 -> vigente
+    actualizar_salud(d1, "S6", True, AHORA, hace)       # umbral 105 -> vigente
+    actualizar_salud(d1, "S1", True, AHORA, hace)       # umbral 14 -> vigente
+    actualizar_salud(d1, "S4b", True, AHORA, hace)      # umbral 45 -> vigente
     actualizar_salud(d1, "SX", True, AHORA, AHORA - timedelta(days=1))  # fuente sin umbral: 2 días
-    assert [_salud(d1, f)["desactualizada"] for f in ("S16", "S6", "S1", "S4b", "SX")] == [1, 0, 1, 0, 0]
+    assert [_salud(d1, f)["desactualizada"] for f in ("S16", "S6", "S1", "S4b", "SX")] == [1, 0, 0, 0, 0]
+    actualizar_salud(d1, "S1", True, AHORA, AHORA - timedelta(days=15))  # más que el hueco más largo de USGS
+    assert _salud(d1, "S1")["desactualizada"] == 1
 
 
 def test_registrar_corrida_escribe_fila(d1):

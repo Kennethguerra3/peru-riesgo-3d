@@ -80,7 +80,7 @@ def test_solo_cuentan_las_ultimas_tres_corridas(d1):
 
 
 def test_fuente_con_menos_de_tres_corridas_no_da_alerta(d1):
-    _corrida(d1, "x", "S8", AHORA - timedelta(hours=1), "error", grupo="cada12h")
+    _corrida(d1, "x", "S8", AHORA - timedelta(hours=1), "error", grupo="senamhi_pc")
     assert alertas.revisar(d1, AHORA) == []
 
 

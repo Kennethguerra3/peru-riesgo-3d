@@ -1,4 +1,5 @@
-﻿# Trae los avisos meteorológicos de SENAMHI (S13) desde esta PC y los guarda en la base del tablero.
+﻿# Trae los avisos meteorológicos de SENAMHI (S13) y el estado del comunicado ENFEN (S8, del PDF que
+# enlaza SENAMHI) desde esta PC y los guarda en la base del tablero.
 #
 # Por qué existe: SENAMHI no responde a los servidores de GitHub Actions, pero sí a una conexión
 # en el Perú. Este script corre el grupo `senamhi_pc` del ETL; lo lanza una tarea programada de
