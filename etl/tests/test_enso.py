@@ -326,6 +326,27 @@ def test_enfen_solo_senamhi_con_fecha_imposible_es_formato_cambiado(monkeypatch)
         s8_enfen.extraer(_ctx(_cliente(wp=(403, DESAFIO, {"server": "cloudflare"}))))
 
 
+def test_enfen_solo_senamhi_sin_enlaces_con_fecha_es_formato_cambiado():
+    """API en 403 y la página de SENAMHI sin enlaces fechados: formato cambiado y nada escrito."""
+    pagina = "<html><body><h3>ENFEN - Comunicado Oficial</h3><a href='/docs/x.pdf'>Comunicado</a></body></html>"
+    ctx = _ctx(_cliente(wp=(403, DESAFIO, {"server": "cloudflare"}), senamhi=(200, pagina)))
+    with pytest.raises(FormatoCambiado, match="no trae enlaces"):
+        s8_enfen.extraer(ctx)
+    assert run.ejecutar_grupo("senamhi_pc", ctx, pasos=[("S8", s8_enfen.extraer)]) == 0
+    assert _corridas(ctx.d1)["S8"]["estado"] == "fallo_fuente"
+    assert _cuenta(ctx.d1, "fact_estado_enfen") == 0
+
+
+def test_enfen_solo_senamhi_con_el_pdf_caido_es_fallo_de_la_fuente():
+    """API en 403, la página de SENAMHI responde y el PDF da 503: fallo de la fuente, sin filas."""
+    ctx = _ctx(_cliente(wp=(403, DESAFIO, {"server": "cloudflare"}), pdf=(503, "x")))
+    with pytest.raises(FuenteNoDisponible, match="PDF de SENAMHI falló"):
+        s8_enfen.extraer(ctx)
+    assert run.ejecutar_grupo("senamhi_pc", ctx, pasos=[("S8", s8_enfen.extraer)]) == 0
+    assert _corridas(ctx.d1)["S8"]["estado"] == "fallo_fuente"
+    assert _cuenta(ctx.d1, "fact_estado_enfen") == 0
+
+
 def test_enfen_api_con_estado_y_pdf_ilegible_conserva_la_api(monkeypatch):
     def ilegible(contenido):
         raise ValueError("PDF roto")

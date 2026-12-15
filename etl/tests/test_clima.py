@@ -469,9 +469,13 @@ def test_s13_solo_corre_en_el_grupo_de_la_pc():
 def test_script_de_la_pc_corre_el_grupo_sin_claves_en_el_texto():
     texto = (RAIZ / "scripts" / "senamhi-pc.ps1").read_text(encoding="utf-8")
     assert "-m etl.run --grupo senamhi_pc" in texto
+    # Solo el nombre: el valor vive en las variables de usuario de Windows.
+    assert "GetEnvironmentVariable('PERU_RIESGO_PG_URL', 'User')" in texto
+    # La base D1 se borró: sin PERU_RIESGO_PG_URL el script se detiene en vez de escribir en D1.
+    assert "Falta la variable de usuario PERU_RIESGO_PG_URL; no se corre." in texto
     for secreto in ("CLOUDFLARE_ACCOUNT_ID", "D1_DATABASE_ID", "CLOUDFLARE_API_TOKEN"):
-        assert secreto in texto  # solo el nombre: el valor vive en las variables de usuario de Windows
-    assert "cfat_" not in texto and "Bearer" not in texto
+        assert secreto not in texto
+    assert "cfat_" not in texto and "Bearer" not in texto and "postgresql://" not in texto
 
 
 def test_workflow_cada6h():

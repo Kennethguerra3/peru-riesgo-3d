@@ -6,8 +6,8 @@
 # Windows cada 6 horas (ver scripts/instalar-tarea-senamhi.ps1).
 #
 # Las credenciales no están en este archivo: se leen de las variables de usuario de Windows.
-# Si existe PERU_RIESGO_PG_URL, se escribe en PostgreSQL (se pasa al ETL como DATABASE_URL);
-# si no, en Cloudflare D1 con CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID y CLOUDFLARE_API_TOKEN.
+# Escribe en PostgreSQL con PERU_RIESGO_PG_URL (se pasa al ETL como DATABASE_URL). Si falta, no corre:
+# la base D1 de antes ya se borró y el Worker solo lee PostgreSQL.
 
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -30,14 +30,8 @@ if ($urlPostgres) {
     $env:DATABASE_URL = $urlPostgres
     $urlPostgres = $null
 } else {
-    foreach ($nombre in 'CLOUDFLARE_ACCOUNT_ID', 'D1_DATABASE_ID', 'CLOUDFLARE_API_TOKEN') {
-        $valor = [Environment]::GetEnvironmentVariable($nombre, 'User')
-        if (-not $valor) {
-            Escribir-Registro "Falta la variable de usuario $nombre; no se corre."
-            exit 2
-        }
-        Set-Item -Path "Env:$nombre" -Value $valor
-    }
+    Escribir-Registro 'Falta la variable de usuario PERU_RIESGO_PG_URL; no se corre. S13 y S8 aparecerán atrasadas en Salud de fuentes.'
+    exit 2
 }
 
 if (-not (Test-Path $python)) {

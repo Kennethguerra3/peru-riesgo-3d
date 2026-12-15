@@ -23,6 +23,21 @@ La tarea de Windows existe porque el servidor de SENAMHI no responde a GitHub Ac
 powershell -ExecutionPolicy Bypass -File scripts\instalar-tarea-senamhi.ps1
 ```
 
+Sin la variable de usuario `PERU_RIESGO_PG_URL` la tarea no corre: lo anota en el registro y termina con código 2.
+
+### Disparador desde Cloudflare
+
+GitHub retrasa o se salta los `cron` de Actions: entre el 13 y el 14/12/2026 "ETL sismos" corrió 3 veces en unas 29 horas. Por eso el Worker tiene su propio `cron` (`*/15 * * * *` en `api/wrangler.jsonc`) y, cada 15 minutos, pide los flujos de la tabla anterior con `workflow_dispatch`, que GitHub atiende al momento (código en `api/src/disparador.ts`). Los `cron` de GitHub siguen activos como respaldo; si los dos disparan, la segunda corrida no cambia nada.
+
+Las corridas que pidió el disparador aparecen en Actions con el evento `workflow_dispatch`. Para ver qué hizo el Worker en cada tramo:
+
+```powershell
+cd api
+npx wrangler tail peru-riesgo-3d --format json
+```
+
+Cada evento `scheduled` escribe `Disparador: <flujos>`. Si GitHub rechaza un flujo, el evento termina como excepción con `GitHub rechazó <flujo> con HTTP <estado>`: un 401 o un 403 casi siempre es el token vencido o revocado (sección 7). Si falta el secreto, escribe `falta el secreto GITHUB_DISPATCH_TOKEN` y no pide nada.
+
 ## 2. Cómo saber si algo falló
 
 1. **Issues con la etiqueta `alerta`.** El workflow de alertas abre un issue cuando:
@@ -115,6 +130,8 @@ Nunca se escribe el valor de una credencial en el repositorio, en un issue ni en
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
 | `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |
 | `GITHUB_TOKEN` | lo crea GitHub en cada corrida; no se guarda | permite al workflow de alertas crear, comentar y cerrar issues |
+| `GITHUB_DISPATCH_TOKEN` | secreto del Worker en Cloudflare | token de grano fino `peru-riesgo-3d-disparador`: solo este repositorio, "Actions: Read and write" (más "Metadata: Read-only", que GitHub exige). **Vence el 14/12/2027** |
+| `PERU_RIESGO_GH_DISPATCH` | variable de usuario de Windows en la PC | copia del mismo token, para volver a cargarlo en el Worker |
 
 Pasos para cambiar la clave del rol de escritura:
 
@@ -124,6 +141,23 @@ Pasos para cambiar la clave del rol de escritura:
 4. Lanza a mano "ETL sismos" y "Respaldo diario de la base" y comprueba que terminan en verde.
 
 Para el rol de solo lectura `peru_riesgo_lector`, cambia su clave y después la de la configuración de Hyperdrive en el panel de Cloudflare (o con `npx wrangler hyperdrive update`). Luego abre `/api/v1/health` y comprueba que responde `bd: ok`. Las claves de WeatherAPI y OpenWeather se cambian igual que `DATABASE_URL`, en el panel de cada servicio.
+
+Pasos para renovar el token del disparador (antes del 14/12/2027, o si `wrangler tail` muestra un 401 o un 403):
+
+1. En GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, crea un token con el nombre `peru-riesgo-3d-disparador`, "Only select repositories" con este repositorio y solo el permiso "Actions: Read and write". El vencimiento máximo es de un año.
+2. Guárdalo en la variable de usuario sin que quede en el historial:
+
+   ```powershell
+   $s = Read-Host -AsSecureString 'Token'; [Environment]::SetEnvironmentVariable('PERU_RIESGO_GH_DISPATCH', [Net.NetworkCredential]::new('', $s).Password, 'User'); Remove-Variable s
+   ```
+
+3. Cárgalo en el Worker desde la carpeta `api` (con las credenciales de despliegue de Cloudflare en el entorno):
+
+   ```powershell
+   [Environment]::GetEnvironmentVariable('PERU_RIESGO_GH_DISPATCH', 'User') | npx wrangler secret put GITHUB_DISPATCH_TOKEN
+   ```
+
+4. Espera el siguiente tramo de 15 minutos y comprueba en Actions que "ETL sismos" tiene una corrida nueva con el evento `workflow_dispatch`. Después borra el token viejo en GitHub.
 
 ## 8. Retención de registros y artefactos de Actions
 

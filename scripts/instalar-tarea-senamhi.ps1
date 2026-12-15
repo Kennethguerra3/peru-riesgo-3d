@@ -18,5 +18,5 @@ $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatte
 $usuario = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive
 
 Register-ScheduledTask -TaskName $nombre -Action $accion -Trigger $disparador -Settings $ajustes `
-    -Principal $usuario -Description 'Trae los avisos de SENAMHI a Cloudflare D1 (proyecto peru-riesgo-3d).' -Force | Out-Null
+    -Principal $usuario -Description 'Trae los avisos de SENAMHI (S13) y el comunicado ENFEN (S8) a la base PostgreSQL (proyecto peru-riesgo-3d).' -Force | Out-Null
 Get-ScheduledTask -TaskName $nombre | Select-Object TaskName, State
