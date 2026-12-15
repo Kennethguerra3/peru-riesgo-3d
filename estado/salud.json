@@ -10,112 +10,119 @@
     "desactualizada": false,
     "estado": "ok",
     "fuente": "RETENCION",
-    "ultima_corrida_utc": "2026-12-12T00:12:53Z",
-    "ultimo_exito_utc": "2026-12-12T00:12:53Z"
+    "ultima_corrida_utc": "2026-12-15T11:43:45Z",
+    "ultimo_exito_utc": "2026-12-15T11:43:45Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S1",
-    "ultima_corrida_utc": "2026-12-11T23:32:54Z",
-    "ultimo_exito_utc": "2026-12-11T23:32:54Z"
+    "ultima_corrida_utc": "2026-12-15T12:15:35Z",
+    "ultimo_exito_utc": "2026-12-15T12:15:35Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S11",
-    "ultima_corrida_utc": "2026-12-12T00:13:50Z",
-    "ultimo_exito_utc": "2026-12-12T00:13:50Z"
+    "ultima_corrida_utc": "2026-12-15T12:17:42Z",
+    "ultimo_exito_utc": "2026-12-15T12:17:42Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S12",
-    "ultima_corrida_utc": "2026-12-11T23:18:32Z",
-    "ultimo_exito_utc": "2026-12-11T23:18:32Z"
+    "ultima_corrida_utc": "2026-12-15T12:15:34Z",
+    "ultimo_exito_utc": "2026-12-15T12:15:34Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S13",
-    "ultima_corrida_utc": "2026-12-11T23:47:10Z",
-    "ultimo_exito_utc": "2026-12-11T23:47:10Z"
+    "ultima_corrida_utc": "2026-12-15T12:10:20Z",
+    "ultimo_exito_utc": "2026-12-15T12:10:20Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S14",
-    "ultima_corrida_utc": "2026-12-11T23:18:32Z",
-    "ultimo_exito_utc": "2026-12-11T23:18:32Z"
+    "ultima_corrida_utc": "2026-12-15T12:15:34Z",
+    "ultimo_exito_utc": "2026-12-15T12:15:34Z"
   },
   {
-    "desactualizada": false,
-    "estado": "ok",
+    "desactualizada": true,
+    "estado": "sin_datos",
     "fuente": "S15",
-    "ultima_corrida_utc": "2026-12-12T00:12:53Z",
+    "ultima_corrida_utc": "2026-12-15T11:43:45Z",
     "ultimo_exito_utc": "2026-12-12T00:12:53Z"
   },
   {
     "desactualizada": true,
     "estado": "ok",
     "fuente": "S16",
-    "ultima_corrida_utc": "2026-12-12T00:12:53Z",
-    "ultimo_exito_utc": "2026-12-12T00:12:53Z"
+    "ultima_corrida_utc": "2026-12-15T11:43:45Z",
+    "ultimo_exito_utc": "2026-12-15T11:43:45Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S2",
-    "ultima_corrida_utc": "2026-12-11T23:32:54Z",
-    "ultimo_exito_utc": "2026-12-11T23:32:54Z"
+    "ultima_corrida_utc": "2026-12-15T12:15:35Z",
+    "ultimo_exito_utc": "2026-12-15T12:15:35Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
+    "fuente": "S2_anio",
+    "ultima_corrida_utc": "2026-12-13T04:33:54Z",
+    "ultimo_exito_utc": "2026-12-13T04:33:54Z"
+  },
+  {
+    "desactualizada": false,
+    "estado": "sin_datos",
     "fuente": "S3",
-    "ultima_corrida_utc": "2026-12-11T22:22:12Z",
+    "ultima_corrida_utc": "2026-12-12T00:14:50Z",
     "ultimo_exito_utc": "2026-12-11T22:22:12Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S4b",
-    "ultima_corrida_utc": "2026-12-12T00:13:50Z",
-    "ultimo_exito_utc": "2026-12-12T00:13:50Z"
+    "ultima_corrida_utc": "2026-12-15T12:17:42Z",
+    "ultimo_exito_utc": "2026-12-15T12:17:42Z"
   },
   {
     "desactualizada": true,
     "estado": "ok",
     "fuente": "S6",
-    "ultima_corrida_utc": "2026-12-12T00:12:53Z",
-    "ultimo_exito_utc": "2026-12-12T00:12:53Z"
+    "ultima_corrida_utc": "2026-12-15T11:43:45Z",
+    "ultimo_exito_utc": "2026-12-15T11:43:45Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S7",
-    "ultima_corrida_utc": "2026-12-12T00:12:53Z",
-    "ultimo_exito_utc": "2026-12-12T00:12:53Z"
+    "ultima_corrida_utc": "2026-12-15T11:43:45Z",
+    "ultimo_exito_utc": "2026-12-15T11:43:45Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "S8",
-    "ultima_corrida_utc": "2026-12-11T22:43:32Z",
-    "ultimo_exito_utc": "2026-12-11T22:43:32Z"
+    "ultima_corrida_utc": "2026-12-15T12:10:20Z",
+    "ultimo_exito_utc": "2026-12-15T12:10:20Z"
   },
   {
     "desactualizada": false,
     "estado": "ok",
     "fuente": "SISMOS",
-    "ultima_corrida_utc": "2026-12-11T23:32:54Z",
-    "ultimo_exito_utc": "2026-12-11T23:32:54Z"
+    "ultima_corrida_utc": "2026-12-15T12:15:35Z",
+    "ultimo_exito_utc": "2026-12-15T12:15:35Z"
   },
   {
     "desactualizada": false,
-    "estado": "ok",
+    "estado": "sin_datos",
     "fuente": "dengue_hist",
-    "ultima_corrida_utc": "2026-12-11T22:23:09Z",
+    "ultima_corrida_utc": "2026-12-12T00:15:40Z",
     "ultimo_exito_utc": "2026-12-11T22:23:09Z"
   }
 ]
