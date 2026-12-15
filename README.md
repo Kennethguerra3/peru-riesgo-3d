@@ -12,7 +12,7 @@ Tablero público sobre sismos y El Niño en el Perú. Reúne datos abiertos de s
 
 ```
 Fuentes públicas ──► ETL en Python (GitHub Actions) ─────┐
-SENAMHI ───────────► ETL en la PC del proyecto ──────────┤
+SENAMHI ───────────► ETL en Python (Railway) ────────────┤
                                                          ▼
                                 PostgreSQL 18 (base peru-riesgo-3d)
                                                          │
@@ -23,7 +23,7 @@ SENAMHI ───────────► ETL en la PC del proyecto ───
 | Pieza | Qué hace | Dónde está |
 | --- | --- | --- |
 | ETL | Descarga cada fuente en su horario y escribe en PostgreSQL. Cada corrida queda en `etl_runs` y la salud de cada fuente en `source_health`. | [`etl/`](etl/README.md) |
-| SENAMHI en la PC | El servidor de SENAMHI no responde a GitHub Actions, así que sus avisos los trae una tarea programada de Windows. | `scripts/senamhi-pc.ps1` |
+| SENAMHI en Railway | El servidor de SENAMHI no respondió a GitHub Actions, así que sus avisos y el estado ENFEN los trae un servicio programado de Railway, cada 3 horas. | servicio `senamhi` ([manual](docs/RUNBOOK.md)) |
 | Base | PostgreSQL 18 en un proyecto propio de Railway (no comparte servidor con otras aplicaciones), con un rol de escritura para el ETL y uno de solo lectura para la API. La API llega a ella por Cloudflare Hyperdrive. | `etl/load/esquema.sql` |
 | API | Solo lectura (`/api/v1/...`), con caché, CORS restringido y límite de solicitudes. | `api/` |
 | Operación | Alertas como issues de GitHub, respaldo diario de la base con `pg_dump` y retención de 30 días. | [Manual de operación](docs/RUNBOOK.md) |
@@ -39,7 +39,7 @@ La escena 3D y el tablero de Power BI no forman parte de este repositorio.
 3. Guardar los secretos del repositorio en GitHub (tabla de abajo); `DATABASE_URL` lleva la cadena del rol de escritura.
 4. Lanzar "ETL carga única" con `esquema`, `ubigeo` y `catalogo`. Al día siguiente, `dengue_hist` hasta que termine.
 5. Comprobar que los workflows programados corren en verde (pestaña Actions) y lanzar `verificar`.
-6. En la PC del proyecto: definir las variables de usuario de Windows y correr una vez `scripts/instalar-tarea-senamhi.ps1`.
+6. Crear en el proyecto de Railway el servicio `senamhi` desde este repositorio, con inicio `python -m etl.run --grupo senamhi_pc`, horario `10 */3 * * *`, reinicio "Never" y la variable `DATABASE_URL`; lanzarlo una vez y comprobar S13 y S8 en `source_health`.
 7. Desplegar el Worker con `npx wrangler deploy` dentro de `api/`.
 8. Abrir `/api/v1/health` y comprobar que responde.
 9. Lanzar a mano "Respaldo diario de la base" y "Alertas" y comprobar que terminan en verde.
@@ -53,7 +53,8 @@ Solo se guardan los nombres; los valores nunca van al repositorio.
 | Nombre | Dónde vive | Para qué |
 | --- | --- | --- |
 | `DATABASE_URL` | secreto del repositorio en GitHub | cadena de conexión de PostgreSQL con el rol de escritura (ETL, alertas y respaldo) |
-| `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la misma cadena, para la tarea de SENAMHI |
+| `DATABASE_URL` | variable del servicio `senamhi` en Railway | conexión para SENAMHI, armada con referencias al servicio Postgres |
+| `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la cadena del rol de escritura, solo para consultas a mano |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | ya no se usan: la base D1 se borró |
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
 | `OPENWEATHER_KEY` | secreto del repositorio | pronóstico de OpenWeather (S14) |

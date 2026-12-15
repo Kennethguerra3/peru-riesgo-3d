@@ -15,15 +15,13 @@ Todas las horas de `cron` de GitHub están en UTC. Lima está cinco horas atrás
 | GitHub Actions | `etl-carga-unica.yml` (ETL carga única) | solo a mano | cargas grandes que se hacen una vez (ver la sección 5) |
 | GitHub Actions | `alertas.yml` (Alertas) | al terminar cualquiera de los cinco anteriores, y a mano | abre o cierra los issues con la etiqueta `alerta` |
 | GitHub Actions | `respaldo.yml` (Respaldo diario de la base) | 06:29 (01:29 en Lima) | exporta la base PostgreSQL con `pg_dump` y la guarda 30 días como artefacto del workflow |
-| PC del proyecto (Windows) | tarea `peru-riesgo-3d SENAMHI` | cada 6 horas desde las 00:47 hora local | trae los avisos de SENAMHI (S13) y el estado del comunicado ENFEN (S8) con `scripts/senamhi-pc.ps1` |
+| Railway | servicio `senamhi` | minuto 10 cada 3 horas (`10 */3 * * *`) | trae los avisos de SENAMHI (S13) y el estado del comunicado ENFEN (S8) con `python -m etl.run --grupo senamhi_pc` |
 
-La tarea de Windows existe porque el servidor de SENAMHI no responde a GitHub Actions y sí a una conexión en el Perú. Si la PC está apagada, los avisos no se actualizan; la tarea se pone al día cuando la PC vuelve a estar encendida. Su registro queda en `etl/_registros/senamhi-pc.log` (no se sube al repositorio). Para crearla o recrearla se corre una vez, en PowerShell y desde la carpeta del proyecto:
+SENAMHI va aparte porque su servidor no respondió a GitHub Actions y sí responde a Railway. El servicio `senamhi` está en el mismo proyecto de Railway que la base, toma el código de `master` y se vuelve a construir cuando cambian `etl/`, `fase0/` o `requirements.txt`. Arranca, corre el grupo y termina. El grupo conserva el nombre `senamhi_pc` porque así figura en el historial de `etl_runs`.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\instalar-tarea-senamhi.ps1
-```
+Su variable `DATABASE_URL` se arma con referencias al servicio Postgres y va por la red privada. Usa la credencial de administrador de ese servicio, pero la sesión toma el rol `peru_riesgo_etl`. Para correrlo fuera de horario: panel de Railway, servicio `senamhi`, "Run now". Los registros de cada corrida están en ese mismo servicio.
 
-Sin la variable de usuario `PERU_RIESGO_PG_URL` la tarea no corre: lo anota en el registro y termina con código 2.
+Hasta el 14/12/2026 lo corría una tarea programada de Windows, que se borró. `scripts/senamhi-pc.ps1` y `scripts/instalar-tarea-senamhi.ps1` quedan solo como respaldo, por si SENAMHI deja de responder a Railway.
 
 ### Disparador desde Cloudflare
 
@@ -124,7 +122,8 @@ Nunca se escribe el valor de una credencial en el repositorio, en un issue ni en
 | Variable | Dónde vive | Para qué |
 | --- | --- | --- |
 | `DATABASE_URL` | secreto del repositorio en GitHub | cadena de conexión de PostgreSQL con el rol de escritura `peru_riesgo_etl` (ETL, alertas y respaldo) |
-| `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la misma cadena, para la tarea de SENAMHI |
+| `DATABASE_URL` | variable del servicio `senamhi` en Railway | conexión para S13 y S8; se arma con referencias al servicio Postgres, sin la clave escrita |
+| `PERU_RIESGO_PG_URL` | variable de usuario de Windows en la PC | la cadena del rol de escritura, para consultas a mano y los scripts de respaldo de SENAMHI; ninguna corrida programada la usa |
 | Configuración de Hyperdrive | Cloudflare, enlazada en `api/wrangler.jsonc` (`HYPERDRIVE`) | conexión de la API con el rol de solo lectura `peru_riesgo_lector` |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` | secretos del repositorio | ya no se usan: la base D1 se borró |
 | `WEATHERAPI_KEY` | secreto del repositorio | pronóstico de WeatherAPI (S12) |
@@ -137,7 +136,7 @@ Pasos para cambiar la clave del rol de escritura:
 
 1. En PostgreSQL, cambia la clave del rol `peru_riesgo_etl` (`ALTER ROLE peru_riesgo_etl PASSWORD '...'`, desde una sesión que no deje historial).
 2. Guarda la cadena nueva en GitHub con `gh secret set DATABASE_URL`, que pide el valor en la terminal (así no queda en el historial).
-3. En la PC de SENAMHI, actualiza la variable de usuario `PERU_RIESGO_PG_URL` (Configuración de Windows, "Editar las variables de entorno de esta cuenta").
+3. Si usas la PC para consultas a mano, actualiza la variable de usuario `PERU_RIESGO_PG_URL` (Configuración de Windows, "Editar las variables de entorno de esta cuenta"). El servicio `senamhi` de Railway no usa esta clave: solo hay que volver a desplegarlo si cambia la del administrador de Postgres.
 4. Lanza a mano "ETL sismos" y "Respaldo diario de la base" y comprueba que terminan en verde.
 
 Para el rol de solo lectura `peru_riesgo_lector`, cambia su clave y después la de la configuración de Hyperdrive en el panel de Cloudflare (o con `npx wrangler hyperdrive update`). Luego abre `/api/v1/health` y comprueba que responde `bd: ok`. Las claves de WeatherAPI y OpenWeather se cambian igual que `DATABASE_URL`, en el panel de cada servicio.

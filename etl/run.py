@@ -25,10 +25,10 @@ GRUPOS: dict[str, list[tuple[str, Extractor]]] = {
     "sismos": [("S1", s1_usgs.extraer), ("S2", s2_igp.extraer), ("SISMOS", sismos.extraer)],
     "cada6h": [("S12", pronostico.extraer_weatherapi), ("S14", pronostico.extraer_openweather)],
     # SENAMHI no responde desde los servidores de GitHub (ConnectTimeout en todas las corridas del
-    # 2026-12-11) y sí desde una conexión en el Perú: este grupo lo corre una tarea programada de
-    # Windows (scripts/senamhi-pc.ps1), no GitHub Actions.
+    # 2026-12-11) y sí desde Railway: este grupo lo corre el servicio `senamhi` de Railway cada
+    # 3 horas, no GitHub Actions. Conserva el nombre de cuando lo corría una PC (hasta el 14/12/2026).
     # S8 también va aquí: desde el N°18-2026 el estado de alerta solo está en el PDF que enlaza SENAMHI.
-    # Desde la PC la API de ENFEN responde 403 con Cloudflare, así que S8 usa el PDF y no se intenta
+    # Si la API de ENFEN responde 403 con Cloudflare, S8 usa solo el PDF y no se intenta
     # pasar el desafío. Antes S8 corría en GitHub (grupo `cada12h`) y se quedaba en el N°17.
     "senamhi_pc": [("S13", s13_senamhi.extraer), ("S8", s8_enfen.extraer)],
     # RETENCION no es una fuente: borra las filas de `etl_runs` de más de 30 días.

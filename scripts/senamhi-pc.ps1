@@ -3,7 +3,7 @@
 #
 # Por qué existe: SENAMHI no responde a los servidores de GitHub Actions, pero sí a una conexión
 # en el Perú. Este script corre el grupo `senamhi_pc` del ETL; lo lanza una tarea programada de
-# Windows cada 6 horas (ver scripts/instalar-tarea-senamhi.ps1).
+# Windows cada 3 horas (ver scripts/instalar-tarea-senamhi.ps1).
 #
 # Las credenciales no están en este archivo: se leen de las variables de usuario de Windows.
 # Escribe en PostgreSQL con PERU_RIESGO_PG_URL (se pasa al ETL como DATABASE_URL). Si falta, no corre:
