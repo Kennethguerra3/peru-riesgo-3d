@@ -44,7 +44,7 @@ FUENTES = [
     _f("S12", "WeatherAPI, pronóstico de lluvia", "https://api.weatherapi.com/v1",
        ("Términos de WeatherAPI: exige crédito por nombre o logo, un aviso (disclaimer) visible a los usuarios "
         "y caché de pronóstico de hasta 24 horas"), "Cada 6 h"),
-    _f("S13", "SENAMHI, avisos meteorológicos", "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
+    _f("S13", "SENAMHI, avisos meteorológicos", "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
        POR_CONFIRMAR, "Cada 3 h"),
     _f("S14", "OpenWeatherMap, pronóstico de lluvia", "https://api.openweathermap.org/data/2.5",
        ('ODbL (datos) y CC BY-SA 4.0 (servicios); atribución obligatoria: "Weather data provided by OpenWeather", '

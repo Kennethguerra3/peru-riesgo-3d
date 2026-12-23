@@ -84,7 +84,7 @@ def test_agota_reintentos_y_la_fuente_queda_en_fallo_fuente(fuente, grupo, extra
 @pytest.mark.parametrize("fuente,grupo,extractor,cliente,ctx,modulo", [f for f in FUENTES if f[0] not in ("S8", "S4b")],
                          ids=[f[0] for f in FUENTES if f[0] not in ("S8", "S4b")])
 def test_corta_un_cuerpo_demasiado_grande(fuente, grupo, extractor, cliente, ctx, modulo, monkeypatch):
-    for nombre in ("MAX_BYTES", "MAX_PAGINA_BYTES", "MAX_WFS_BYTES"):
+    for nombre in ("MAX_BYTES", "MAX_PAGINA_BYTES", "MAX_LISTA_BYTES", "MAX_WFS_BYTES"):
         if hasattr(modulo, nombre):
             monkeypatch.setattr(modulo, nombre, 10)
     contexto = ctx(cliente())

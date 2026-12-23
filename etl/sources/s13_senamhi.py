@@ -1,17 +1,21 @@
-"""S13 · Avisos meteorológicos vigentes de SENAMHI -> `fact_avisos_senamhi`.
+"""S13 · Avisos meteorológicos vigentes y emitidos de SENAMHI -> `fact_avisos_senamhi`.
 
-La lista sale de la página de avisos (variable `AVMET_FILAS`) y las zonas de cada aviso, del WFS
+La lista sale de la API pública del Observatorio de SENAMHI (`API_AVISOS`, sin clave; la usa la página
+`PAGINA_AVISOS`). Hasta diciembre de 2026 salía de la variable `AVMET_FILAS` de la página antigua
+`?p=aviso-meteorologico`, que ahora lleva al Observatorio y ya no la trae. Se guardan los avisos "Vigente"
+y los "Emitido" (publicados, con inicio en los días siguientes); los cancelados y cualquier otro estado no.
+Las zonas de cada aviso salen del WFS
 público de IDESEP (un mapa por día). Las zonas se cruzan con los distritos y se guardan como
 `ubigeos_json` (lista ordenada). De cada zona solo se toman la geometría y `nivel` (la zona "Nivel 1" es
 el resto del país, sin aviso, y se descarta): el resto de sus propiedades, incluida `respons` (usuario del
 funcionario que emitió el aviso), no se lee ni se guarda.
-Si la página viene vacía o con otras columnas, el lote queda sin filas y no se toca nada. Si el WFS
+Si la lista viene vacía o con otro formato, el lote queda sin filas y no se toca nada. Si el WFS
 falla o no trae zonas para un aviso, se conservan las que ya había; si no había, queda sin zonas.
 """
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import shapely
@@ -23,15 +27,21 @@ from etl.common.descarga import MB, descargar, es_fallo_de_red
 from etl.common.errores import FuenteNoDisponible
 from etl.common.logs import limpiar_texto
 from etl.common.lote import Lote
-from etl.fase0_puente import PAGINA_AVISOS, WFS_AVISOS, extraer_avisos, params_wfs
+from etl.fase0_puente import WFS_AVISOS, params_wfs
 from etl.transform.ubigeo import indice_por_defecto
 
 TABLA = "fact_avisos_senamhi"
 CLAVE = ["anio", "nro_aviso"]
 ZONA_LIMA = ZoneInfo("America/Lima")
+API_AVISOS = "https://servicios.senamhi.gob.pe/api/risks/weather-warnings"
+PAGINA_AVISOS = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+ESTADOS_GUARDADOS = {"Vigente", "Emitido"}
+# Etiquetas que daba la página antigua por nivel; la API trae otro nombre (visto: "Fuerte" en 3, "Extrema" en 4). La API, el
+# visual y el modelo de Power BI leen estas etiquetas, así que se conservan. Un nivel nuevo usa el nombre de la API.
+ETIQUETAS_NIVEL = {1: "NIVEL 1", 2: "AMARILLO", 3: "NARANJA", 4: "ROJO"}
 # Un aviso trae un mapa por día (hasta 4 en los avisos vistos); se pide mapa a mapa hasta el primero vacío.
 MAX_MAPAS = 8
-MAX_PAGINA_BYTES = 5 * MB
+MAX_LISTA_BYTES = 5 * MB
 MAX_WFS_BYTES = 10 * MB
 # Lo que lanzan `shape` y `make_valid` con una geometría rara (comprobado con shapely 2.2): GeometryTypeError y
 # GEOSException (ambas ShapelyError), KeyError, TypeError, ValueError y AttributeError.
@@ -43,15 +53,45 @@ def _texto_utc(fecha: datetime) -> str:
     return fecha.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _inicio_utc(dia: str) -> str:
-    """00:00 de Lima del día indicado, en UTC."""
-    return _texto_utc(datetime.combine(date.fromisoformat(dia), datetime.min.time(), tzinfo=ZONA_LIMA))
+def _fecha_lima(texto) -> datetime:
+    """Fecha de la API ("22/12/2026 16:08 horas", hora de Lima) con su zona. ValueError si no tiene ese formato."""
+    if not isinstance(texto, str):
+        raise ValueError("fecha que no es texto")
+    return datetime.strptime(texto.strip().removesuffix("horas").strip(), "%d/%m/%Y %H:%M").replace(tzinfo=ZONA_LIMA)
 
 
-def _fin_utc(dia: str) -> str:
-    """23:59:59 de Lima del día indicado, en UTC (así termina la vigencia en el WFS)."""
-    siguiente = datetime.combine(date.fromisoformat(dia) + timedelta(days=1), datetime.min.time(), tzinfo=ZONA_LIMA)
-    return _texto_utc(siguiente - timedelta(seconds=1))
+def _es_entero(valor) -> bool:
+    return isinstance(valor, int) and not isinstance(valor, bool)
+
+
+def _leer_lista(texto: str) -> list[dict]:
+    """Avisos vigentes y emitidos de la respuesta de la API, ya como filas (sin zonas).
+
+    Lanza ValueError si la respuesta no es la esperada: entonces no se escribe nada.
+    """
+    datos = json.loads(texto)
+    if not isinstance(datos, dict) or datos.get("status") is not True or not isinstance(datos.get("data"), list):
+        raise ValueError("la API no devolvió la lista de avisos")
+    filas = []
+    for aviso in datos["data"]:
+        if not isinstance(aviso, dict):
+            raise ValueError("aviso que no es un objeto")
+        estado, cancelado = aviso.get("status"), aviso.get("cancelled")
+        if not (_es_entero(aviso.get("number")) and _es_entero(aviso.get("year")) and isinstance(estado, str)
+                and isinstance(cancelado, bool)):
+            raise ValueError("aviso sin número, año, estado o marca de cancelado")
+        if cancelado or estado not in ESTADOS_GUARDADOS:
+            continue
+        nivel, titulo = aviso.get("level"), aviso.get("title")
+        if not isinstance(nivel, dict) or not _es_entero(nivel.get("code")) or not isinstance(titulo, str):
+            raise ValueError("aviso sin nivel o sin título")
+        etiqueta = ETIQUETAS_NIVEL.get(nivel["code"]) or nivel.get("name") or f"Nivel {nivel['code']}"
+        filas.append({"anio": aviso["year"], "nro_aviso": aviso["number"], "titulo": titulo, "nivel": str(etiqueta),
+                      "inicio_utc": _texto_utc(_fecha_lima(aviso.get("startDate"))),
+                      # "23:59" cierra el minuto: la vigencia termina a las 23:59:59, como en el WFS.
+                      "fin_utc": _texto_utc(_fecha_lima(aviso.get("endDate")) + timedelta(seconds=59)),
+                      "url": PAGINA_AVISOS, "emision": _fecha_lima(aviso.get("emissionDate"))})
+    return filas
 
 
 def _es_nivel_1(zona: dict) -> bool:
@@ -106,23 +146,15 @@ def _vacio(aviso: str) -> list[Lote]:
 
 
 def extraer(ctx: Contexto) -> list[Lote]:
-    """Avisos vigentes con sus zonas. Un error HTTP de la página sube como excepción."""
-    pagina = descargar(ctx.cliente, PAGINA_AVISOS, max_bytes=MAX_PAGINA_BYTES)
+    """Avisos vigentes y emitidos con sus zonas. Un error HTTP de la API sube como excepción."""
+    lista = descargar(ctx.cliente, API_AVISOS, max_bytes=MAX_LISTA_BYTES)
     try:
-        avisos, niveles = extraer_avisos(pagina.texto())
-    except ValueError:  # ErrorFormato y JSON ilegible
+        base = _leer_lista(lista.texto())
+    except ValueError:  # JSON ilegible (JSONDecodeError es ValueError) o campos con otro formato
         return _vacio(AVISO_FORMATO)
-    vigentes = [a for a in avisos if a["estado"] == "v"]
-    if not vigentes:
-        return _vacio("SENAMHI no tiene avisos vigentes; no se escribió nada")
-    try:
-        emision = max(datetime.fromisoformat(a["emision"]).replace(tzinfo=timezone.utc) for a in avisos)
-        base = [{"anio": a["anio"], "nro_aviso": a["nro"], "titulo": a["titulo"],
-                 "nivel": (niveles.get(str(a["nivel"])) or {}).get("etiqueta") or f"Nivel {a['nivel']}",
-                 "inicio_utc": _inicio_utc(a["inicio"]), "fin_utc": _fin_utc(a["fin"]), "url": PAGINA_AVISOS}
-                for a in vigentes]
-    except (ValueError, TypeError, AttributeError):
-        return _vacio(AVISO_FORMATO)
+    if not base:
+        return _vacio("SENAMHI no tiene avisos vigentes ni emitidos; no se escribió nada")
+    emision = max(fila.pop("emision") for fila in base).astimezone(timezone.utc)
 
     previas: dict[tuple[int, int], str | None] | None = None
     avisos_texto: list[str] = []

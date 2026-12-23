@@ -18,7 +18,8 @@ from etl.sources import pronostico, s13_senamhi
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fase0" / "tests" / "fixtures"
 RAIZ = Path(__file__).resolve().parents[2]
-AVISOS = json.loads((FIXTURES / "senamhi_avisos_fragmento.json").read_text(encoding="utf-8"))
+# Respuesta real de la API de avisos de SENAMHI del 22/12/2026 (3 avisos vigentes y 4 emitidos).
+AVISOS = json.loads((FIXTURES / "senamhi_avisos_api.json").read_text(encoding="utf-8"))
 ZONA = json.loads((FIXTURES / "senamhi_wfs_zona.json").read_text(encoding="utf-8"))
 WEATHERAPI = json.loads((FIXTURES / "weatherapi_forecast_fragmento.json").read_text(encoding="utf-8"))
 OPENWEATHER = json.loads((FIXTURES / "openweather_forecast5_fragmento.json").read_text(encoding="utf-8"))
@@ -32,11 +33,13 @@ ZONA_CON_RESPONS = {**ZONA, "features": [{**f, "properties": {**f["properties"],
 ZONA_VACIA = {"type": "FeatureCollection", "features": []}
 
 
-def _pagina(filas=None, niveles=None) -> str:
-    filas = AVISOS["AVMET_FILAS"] if filas is None else filas
-    niveles = AVISOS["AVMET_NIVELES"] if niveles is None else niveles
-    return (f"<html><script>\nvar AVMET_FILAS = {json.dumps(filas)};\n"
-            f"var AVMET_NIVELES = {json.dumps(niveles)};\n</script></html>")
+def _lista(avisos=None) -> str:
+    """Respuesta de la API de avisos con la lista indicada (por defecto, la del fixture)."""
+    return json.dumps({**AVISOS, "data": AVISOS["data"] if avisos is None else avisos})
+
+
+def _aviso(numero: int, **cambios) -> dict:
+    return {**next(a for a in AVISOS["data"] if a["number"] == numero), **cambios}
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +55,7 @@ def _claves(monkeypatch):
     monkeypatch.setattr(pronostico, "secreto", lambda nombre: CLAVE_FALSA)
 
 
-def _cliente(pagina=None, wfs=None, weatherapi=None, openweather=None, peticiones=None):
+def _cliente(lista=None, wfs=None, weatherapi=None, openweather=None, peticiones=None):
     """Cliente con descarga simulada. Cada fuente es (status, cuerpo), una función (req) -> respuesta o None (fixture)."""
     def respuesta(valor, req):
         if callable(valor):
@@ -64,8 +67,8 @@ def _cliente(pagina=None, wfs=None, weatherapi=None, openweather=None, peticione
         if peticiones is not None:
             peticiones.append(req)
         host = req.url.host
-        if host == "www.senamhi.gob.pe":
-            return respuesta(pagina if pagina is not None else (200, _pagina()), req)
+        if host == "servicios.senamhi.gob.pe":
+            return respuesta(lista if lista is not None else (200, _lista()), req)
         if host == "idesep.senamhi.gob.pe":
             if wfs is not None:
                 return respuesta(wfs, req)
@@ -170,30 +173,46 @@ def test_un_mapa_con_solo_nivel_1_no_corta_los_mapas_siguientes():
     assert [f["ubigeos_json"] for f in lote.filas] == [f["ubigeos_json"] for f in referencia.filas]
 
 
-def test_solo_avisos_vigentes_con_fechas_en_utc_y_nivel():
+def test_avisos_vigentes_y_emitidos_con_fechas_en_utc_y_nivel():
     (lote,) = s13_senamhi.extraer(_ctx(_cliente()))
-    assert sorted(f["nro_aviso"] for f in lote.filas) == [506, 507, 508, 509]
-    fila = next(f for f in lote.filas if f["nro_aviso"] == 509)
-    assert fila["anio"] == 2026 and fila["titulo"] == "INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA"
-    assert fila["nivel"] == "ROJO"
-    # Las fechas de la lista son días de Lima: el aviso empieza a las 00:00 de Lima y termina a las 23:59:59.
-    assert (fila["inicio_utc"], fila["fin_utc"]) == ("2026-12-11T05:00:00Z", "2026-12-15T04:59:59Z")
-    assert lote.fecha_dato_utc == datetime(2026, 12, 10, tzinfo=timezone.utc)
+    # Los "Emitido" ya están publicados y empiezan después: se guardan también, con su fecha de inicio.
+    assert sorted(f["nro_aviso"] for f in lote.filas) == [525, 526, 529, 530, 531, 532, 533]
+    fila = next(f for f in lote.filas if f["nro_aviso"] == 529)
+    assert fila["anio"] == 2026 and fila["titulo"] == "PRECIPITACIONES EN LA COSTA NORTE Y SIERRA"
+    assert fila["nivel"] == "NARANJA"  # misma etiqueta que daba la página antigua para el nivel 3
+    # Las horas de la API son de Lima; la vigencia termina al cerrar el minuto 23:59.
+    assert (fila["inicio_utc"], fila["fin_utc"]) == ("2026-12-21T05:00:00Z", "2026-12-24T04:59:59Z")
+    assert {f["nivel"] for f in lote.filas if f["nro_aviso"] != 529} == {"ROJO"}
+    assert {f["url"] for f in lote.filas} == {s13_senamhi.PAGINA_AVISOS}
+    # Emisión más reciente: aviso 533, 22/12/2026 16:08 de Lima.
+    assert lote.fecha_dato_utc == datetime(2026, 12, 22, 21, 8, tzinfo=timezone.utc)
     assert lote.columnas_sin_comparar == ("actualizado_utc",)
+
+
+def test_avisos_cancelados_o_finalizados_no_se_guardan():
+    lista = [_aviso(529), _aviso(533, cancelled=True), _aviso(532, status="Finalizado")]
+    (lote,) = s13_senamhi.extraer(_ctx(_cliente(lista=(200, _lista(lista)))))
+    assert [f["nro_aviso"] for f in lote.filas] == [529]
+
+
+def test_nivel_desconocido_usa_el_nombre_de_la_api():
+    lista = [_aviso(529, level={"code": 9, "name": "Nuevo"})]
+    (lote,) = s13_senamhi.extraer(_ctx(_cliente(lista=(200, _lista(lista)))))
+    assert lote.filas[0]["nivel"] == "Nuevo"
 
 
 def test_pide_las_zonas_de_cada_mapa_hasta_el_primero_vacio():
     peticiones = []
     s13_senamhi.extraer(_ctx(_cliente(peticiones=peticiones)))
     consultas = sorted(p.url.params["viewparams"] for p in peticiones if p.url.host == "idesep.senamhi.gob.pe")
-    assert consultas == sorted(f"qry:{n}_{m}_2026" for n in (506, 507, 508, 509) for m in (1, 2))
+    assert consultas == sorted(f"qry:{n}_{m}_2026" for n in (525, 526, 529, 530, 531, 532, 533) for m in (1, 2))
 
 
 def test_repetir_la_corrida_escribe_cero_filas():
     ctx = _ctx(_cliente())
     primera = run._ejecutar_paso("S13", s13_senamhi.extraer, ctx)
     segunda = run._ejecutar_paso("S13", s13_senamhi.extraer, _ctx(_cliente(), d1=ctx.d1))
-    assert primera["escritas"] == 4 and primera["estado"] == "ok"
+    assert primera["escritas"] == 7 and primera["estado"] == "ok"
     assert segunda["escritas"] == 0 and segunda["escrituras_d1"] == 0 and segunda["estado"] == "ok"
 
 
@@ -210,35 +229,37 @@ def test_si_el_wfs_falla_se_conservan_las_zonas_anteriores():
 def test_si_el_wfs_falla_el_aviso_nuevo_se_guarda_sin_zonas():
     ctx = _ctx(_cliente(wfs=(503, "x")))
     res = run._ejecutar_paso("S13", s13_senamhi.extraer, ctx)
-    assert res["estado"] == "ok" and res["escritas"] == 4
+    assert res["estado"] == "ok" and res["escritas"] == 7
     assert {f["ubigeos_json"] for f in _filas(ctx.d1, "fact_avisos_senamhi")} == {None}
 
 
-@pytest.mark.parametrize("pagina", [
-    "", "<html>cambió</html>", _pagina(filas=[["v", "1", 2026, "x", 5, "2026-12-10", "2026-12-11", "2026-12-12", 24]]),
-    _pagina(filas=[["v", 1, 2026, "x", 5, "2026-12-10", "2026-12-11", "2026-12-12", 24, 2]]),
+@pytest.mark.parametrize("cuerpo", [
+    "", "<html>cambió</html>", json.dumps({"data": "x"}), json.dumps({**AVISOS, "status": False}),
+    json.dumps([]), _lista([{k: v for k, v in _aviso(529).items() if k != "level"}]),
+    _lista([_aviso(529, startDate="2026-12-21")]), _lista([_aviso(529, number="529")]),
+    _lista([_aviso(529, emissionDate=None)]),
 ])
-def test_pagina_vacia_o_con_columnas_cambiadas_no_borra_nada(pagina):
+def test_lista_vacia_o_con_formato_cambiado_no_borra_nada(cuerpo):
     ctx = _ctx(_cliente())
     assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
     antes = _filas(ctx.d1, "fact_avisos_senamhi")
-    cambiado = _ctx(_cliente(pagina=(200, pagina)), d1=ctx.d1)
+    cambiado = _ctx(_cliente(lista=(200, cuerpo)), d1=ctx.d1)
     assert _paso(cambiado, "S13", s13_senamhi.extraer) == 0
     assert _corrida(ctx.d1, "S13")["estado"] == "sin_datos"
     assert _filas(ctx.d1, "fact_avisos_senamhi") == antes
 
 
-def test_sin_avisos_vigentes_es_sin_datos():
-    filas = [f for f in AVISOS["AVMET_FILAS"] if f[0] != "v"]
-    ctx = _ctx(_cliente(pagina=(200, _pagina(filas=filas))))
+@pytest.mark.parametrize("avisos", [[], [_aviso(529, cancelled=True)]])
+def test_sin_avisos_vigentes_es_sin_datos(avisos):
+    ctx = _ctx(_cliente(lista=(200, _lista(avisos))))
     (lote,) = s13_senamhi.extraer(ctx)
     assert lote.filas == [] and "vigentes" in lote.aviso
     assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
     assert _corrida(ctx.d1, "S13")["estado"] == "sin_datos"
 
 
-def test_pagina_con_error_http_es_fallo_de_la_fuente():
-    ctx = _ctx(_cliente(pagina=(503, "x")))
+def test_lista_con_error_http_es_fallo_de_la_fuente():
+    ctx = _ctx(_cliente(lista=(503, "x")))
     assert _paso(ctx, "S13", s13_senamhi.extraer) == 0
     assert _corrida(ctx.d1, "S13")["estado"] == "fallo_fuente"
 
